@@ -9,6 +9,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 | [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the approvals MCP server and two skills. |
+| [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
 
 The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
 

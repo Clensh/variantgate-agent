@@ -1,0 +1,2 @@
+variantgate>=0.9
+langchain-core>=0.3

@@ -1,0 +1,3 @@
+variantgate>=0.9
+langgraph>=1.0
+flask>=3.0  # only for webhook.py

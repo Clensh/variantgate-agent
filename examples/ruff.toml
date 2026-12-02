@@ -1,0 +1,10 @@
+# The examples are standalone programs: their own modules are first-party,
+# variantgate and the frameworks are third-party.
+target-version = "py310"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N"]
+
+[lint.isort]
+known-first-party = ["refund_graph", "send_invoice", "shop"]
