@@ -9,6 +9,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 | [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the approvals MCP server and two skills. |
+| [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. |
 | [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
 
 The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
@@ -31,6 +32,12 @@ Create a free workspace at [variantgate.com](https://variantgate.com/login), the
 
 ```sh
 npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-code
+```
+
+**Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
+
+```sh
+gemini extensions install https://github.com/Clensh/variantgate-agent
 ```
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).

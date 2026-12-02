@@ -1,0 +1,21 @@
+{
+  "name": "variantgate",
+  "version": "0.23.0",
+  "description": "Ask a person before Gemini CLI runs a shell command, writes or edits a file. Approve from the VariantGate inbox, Slack, Teams, Telegram or email; rules answer the routine calls.",
+  "contextFileName": "variantgate-context.md",
+  "mcpServers": {
+    "variantgate": {
+      "type": "http",
+      "url": "https://api.variantgate.com/mcp",
+      "headers": { "Authorization": "Bearer ${VARIANTGATE_KEY}" }
+    }
+  },
+  "settings": [
+    {
+      "name": "Agent key",
+      "description": "An agent key (gl_...) from the Agents page of your workspace at https://variantgate.com/login. Free for 100 requests a month.",
+      "envVar": "VARIANTGATE_KEY",
+      "sensitive": true
+    }
+  ]
+}
