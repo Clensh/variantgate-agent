@@ -1,0 +1,98 @@
+# VariantGate agent tools
+
+Human approval for the actions your AI agents take. Before an agent sends an email, moves money, deploys or deletes data, it asks. A person approves or denies it from the inbox, Slack, Teams, Telegram or email. Standing rules answer the routine cases, and every decision is recorded.
+
+This repository holds the open-source (MIT) clients that agents use to ask:
+
+| Path | What it is |
+|---|---|
+| [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
+| [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
+| [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the approvals MCP server and two skills. |
+
+The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
+
+![The VariantGate inbox: requests from several agents waiting for a decision, each showing who asks, what for and what the agent sees until someone answers.](https://variantgate.com/product/inbox.webp)
+
+## How it works
+
+1. The agent posts a request: who it is, the action (`payment.refund`), a summary a person can read, and optionally the details, an amount and what it read.
+2. Until someone answers, the API returns `"allowed": false`. Pending, denied and expired all mean *don't act*.
+3. A person decides, or a rule the workspace owner wrote does. The agent acts only when `allowed` is `true`.
+
+Before anyone decides, VariantGate checks the request. It flags a summary that doesn't match the details (`"Refund €20"` over an amount of 2,000), untrusted input that steered the request, and actions that are unusual for that agent. A flagged request is never approved by a rule on its own.
+
+## Quick start
+
+Create a free workspace at [variantgate.com](https://variantgate.com/login), then pick the path that fits.
+
+**A coding agent (Claude Code, Codex, Cursor, Gemini CLI and others):** one command signs in from the terminal and installs the hook.
+
+```sh
+npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-code
+```
+
+**Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
+
+**Claude Code plugin:**
+
+```
+/plugin marketplace add Clensh/variantgate-agent
+/plugin install variantgate@variantgate
+```
+
+**TypeScript:**
+
+```ts
+import { ApprovalClient } from "@variantgate/agent";
+
+const approvals = new ApprovalClient({
+  agent: "billing-bot",
+  apiUrl: "https://api.variantgate.com",
+  key: process.env.VARIANTGATE_KEY!,
+});
+
+await approvals.guard(
+  { action: "payment.refund", summary: "Refund €49.00 to ana@example.com", amount: "49.00", currency: "EUR" },
+  () => refundOrder(order) // runs only after a yes
+);
+```
+
+**Python** (`pip install variantgate`):
+
+```python
+from variantgate import require_approval
+
+@require_approval("deploy.production", "Deploy v2.14 to production")
+def deploy():
+    ...
+```
+
+**Shell or CI:**
+
+```sh
+variantgate run --action deploy.production --summary "Deploy v2.14" -- ./deploy.sh
+```
+
+The Python package is on [PyPI](https://pypi.org/project/variantgate/). Until the TypeScript package is on npm, it installs from variantgate.com, as shown above. Setup guides for 30+ agents and frameworks (LangGraph, OpenAI Agents SDK, CrewAI, Pydantic AI, Vercel AI SDK, Mastra, n8n, GitHub Actions and more) are at [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations).
+
+## Try it without an account
+
+The [playground](https://variantgate.com/playground) runs the whole loop in your browser: an agent asks, you decide, and you see what the agent sees.
+
+## Development
+
+```sh
+cd packages/agent && npm install && npm test
+cd packages/python && uv run pytest
+```
+
+This repository is a mirror of the client code from VariantGate's main repository. Issues and pull requests are welcome here.
+
+## Security
+
+Report a vulnerability to support@variantgate.com. See [variantgate.com/docs/security](https://variantgate.com/docs/security).
+
+## License
+
+MIT

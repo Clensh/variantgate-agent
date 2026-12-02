@@ -1,0 +1,25 @@
+{
+  "name": "variantgate",
+  "displayName": "VariantGate approvals",
+  "version": "0.1.0",
+  "description": "Ask a person before Claude sends, spends, deletes or deploys. Adds the approvals MCP server and two skills: one for asking, one for adding approval checks to code you are building.",
+  "author": {
+    "name": "VariantGate"
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "license": "MIT",
+  "keywords": ["approvals", "human-in-the-loop", "audit", "mcp", "safety"],
+  "userConfig": {
+    "api_url": {
+      "type": "string",
+      "title": "API address",
+      "description": "The approvals API address, such as https://api.example.com"
+    },
+    "agent_key": {
+      "type": "string",
+      "title": "Agent key",
+      "description": "An agent key (gl_\u2026) from the Agents page of your workspace",
+      "sensitive": true
+    }
+  }
+}

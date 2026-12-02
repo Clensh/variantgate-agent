@@ -1,0 +1,14 @@
+{
+  "name": "variantgate",
+  "owner": { "name": "VariantGate" },
+  "description": "Approvals for AI agents: ask a person before acting, with a record of every decision.",
+  "plugins": [
+    {
+      "name": "variantgate",
+      "source": "./integrations/claude-code",
+      "description": "The approvals MCP server and skills for asking before risky actions.",
+      "category": "security",
+      "tags": ["approvals", "human-in-the-loop", "mcp"]
+    }
+  ]
+}

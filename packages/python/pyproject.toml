@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variantgate"
+dynamic = ["version"]
+description = "Ask a person before your agent acts: a small client and a command-line tool for the VariantGate approvals API."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ai agents", "approvals", "human in the loop", "variantgate"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://variantgate.com"
+Documentation = "https://variantgate.com/docs/sdk"
+
+[project.scripts]
+variantgate = "variantgate.cli:entry"
+
+[tool.hatch.version]
+path = "src/variantgate/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/variantgate"]
+
+[dependency-groups]
+dev = ["coverage>=7.6", "mypy>=1.15", "pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+# A test that needs longer than this is doing too much.
+timeout = 2
+
+[tool.coverage.run]
+source = ["variantgate"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "if __name__ == .__main__.:"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "N"]
