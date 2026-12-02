@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
 dependencies = []
-keywords = ["ai agents", "approvals", "human in the loop", "variantgate"]
+keywords = ["ai agents", "approvals", "human in the loop", "langgraph", "langchain", "guardrails", "variantgate"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Typing :: Typed",
@@ -19,6 +19,9 @@ classifiers = [
 [project.urls]
 Homepage = "https://variantgate.com"
 Documentation = "https://variantgate.com/docs/sdk"
+Source = "https://github.com/Clensh/variantgate-agent"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+Changelog = "https://variantgate.com/changelog"
 
 [project.scripts]
 variantgate = "variantgate.cli:entry"

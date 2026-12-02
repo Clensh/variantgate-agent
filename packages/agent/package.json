@@ -2,6 +2,23 @@
   "name": "@variantgate/agent",
   "version": "0.23.0",
   "description": "Ask a person before your agent acts: a small client and a command-line tool for the VariantGate approvals API.",
+  "keywords": [
+    "ai agents",
+    "approvals",
+    "human in the loop",
+    "mcp",
+    "claude code",
+    "guardrails"
+  ],
+  "homepage": "https://variantgate.com/docs/sdk",
+  "bugs": {
+    "url": "https://github.com/Clensh/variantgate-agent/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Clensh/variantgate-agent.git",
+    "directory": "packages/agent"
+  },
   "license": "MIT",
   "type": "module",
   "exports": {
