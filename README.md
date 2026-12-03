@@ -8,7 +8,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 |---|---|
 | [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
-| [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the approvals MCP server and two skills. |
+| [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval, the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
@@ -69,12 +69,15 @@ Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook un
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
 
-**Claude Code plugin:**
+**Claude Code plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
+```sh
+npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz login
+claude plugin marketplace add Clensh/variantgate-agent
+claude plugin install variantgate@variantgate
 ```
-/plugin marketplace add Clensh/variantgate-agent
-/plugin install variantgate@variantgate
-```
+
+Restart Claude Code. Before it runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer or a missing key blocks the command, and Claude is told why. If the hook cannot start at all, the command is blocked too (`onFailure: block`, Claude Code 2.1.295 or later). Paste the key into the plugin's settings (`/plugin configure variantgate@variantgate`) for the MCP server. Details: [Claude Code guide](https://variantgate.com/docs/integrations/claude-code#plugin).
 
 **TypeScript:**
 

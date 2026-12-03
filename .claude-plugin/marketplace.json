@@ -6,7 +6,7 @@
     {
       "name": "variantgate",
       "source": "./integrations/claude-code",
-      "description": "The approvals MCP server and skills for asking before risky actions.",
+      "description": "Every shell command waits for a person's approval, plus the approvals MCP server and skills for asking before risky actions.",
       "category": "security",
       "tags": ["approvals", "human-in-the-loop", "mcp"]
     }

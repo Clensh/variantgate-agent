@@ -1,11 +1,15 @@
 {
   "name": "variantgate",
   "displayName": "VariantGate approvals",
-  "version": "0.1.0",
-  "description": "Ask a person before Claude sends, spends, deletes or deploys. Adds the approvals MCP server and two skills: one for asking, one for adding approval checks to code you are building.",
+  "version": "0.26.0",
+  "description": "Ask a person before Claude runs a shell command, sends, spends, deletes or deploys. Adds a hook that sends every shell command to your approvals inbox, the approvals MCP server, and two skills: one for asking, one for adding approval checks to code you are building.",
   "author": {
     "name": "VariantGate"
   },
+  "homepage": "https://variantgate.com",
+  "documentationUrl": "https://variantgate.com/docs/integrations/claude-code#plugin",
+  "supportUrl": "https://github.com/Clensh/variantgate-agent/issues",
+  "privacyPolicyUrl": "https://variantgate.com/privacy",
   "icon": "./.claude-plugin/icon.png",
   "license": "MIT",
   "keywords": ["approvals", "human-in-the-loop", "audit", "mcp", "safety"],
@@ -13,12 +17,13 @@
     "api_url": {
       "type": "string",
       "title": "API address",
-      "description": "The approvals API address, such as https://api.example.com"
+      "description": "The approvals API address. Leave it as it is unless you run VariantGate yourself.",
+      "default": "https://api.variantgate.com"
     },
     "agent_key": {
       "type": "string",
       "title": "Agent key",
-      "description": "An agent key (gl_\u2026) from the Agents page of your workspace",
+      "description": "An agent key (gl_…) from the Agents page of your workspace. The approvals MCP server needs it. The shell-command hook uses VARIANTGATE_KEY if your shell sets it, then this key, then the one `npx … login` saved on this computer.",
       "sensitive": true
     }
   }

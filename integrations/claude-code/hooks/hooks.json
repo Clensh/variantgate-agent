@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "command": "VARIANTGATE_KEY=\"${VARIANTGATE_KEY:-$CLAUDE_PLUGIN_OPTION_AGENT_KEY}\" VARIANTGATE_API_URL=\"${VARIANTGATE_API_URL:-$CLAUDE_PLUGIN_OPTION_API_URL}\" npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz hook claude-code",
+            "onFailure": "block",
+            "shell": "bash",
+            "timeout": 180,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
