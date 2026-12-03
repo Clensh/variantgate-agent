@@ -9,7 +9,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 | [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval, the approvals MCP server and two skills. |
-| [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. |
+| [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
 | [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
@@ -41,6 +41,15 @@ npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz setup claude-cod
 ```sh
 gemini extensions install https://github.com/Clensh/variantgate-agent
 ```
+
+**Qwen Code extension:** sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
+
+```sh
+npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz login
+qwen extensions install Clensh/variantgate-agent:variantgate
+```
+
+Before Qwen Code runs a shell command, changes a file, fetches a page or calls an MCP tool, the hook asks and waits up to 25 seconds (Qwen Code lets a call run when a hook has not answered after 60). A no, no answer or a missing key blocks the call, also under `--yolo`. The key Qwen Code asks for while installing goes only to the MCP server. Details: [Qwen Code guide](https://variantgate.com/docs/integrations/qwen-code).
 
 **GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
 
