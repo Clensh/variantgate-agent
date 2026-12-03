@@ -60,6 +60,9 @@ export function printable(
   if (kind === "cline") {
     return clineAnswer(plain, reason);
   }
+  if (kind === "codex") {
+    return codexAnswer(plain, reason);
+  }
   if (kind === "droid") {
     return droidAnswer(plain, reason);
   }
@@ -95,6 +98,24 @@ export function answer(permission: Permission, reason: string) {
       hookEventName: "PreToolUse",
       permissionDecision: permission,
       permissionDecisionReason: reason,
+    },
+  };
+}
+
+/**
+ * The JSON Codex reads from a `PreToolUse` hook. A deny blocks the call with
+ * the reason. Codex takes `permissionDecision: "allow"` only with an
+ * `updatedInput` and otherwise marks the hook as failed (and runs the call),
+ * so an approval carries no decision, only who approved, for the model.
+ */
+export function codexAnswer(permission: "allow" | "deny", reason: string) {
+  if (permission === "deny") {
+    return answer(permission, reason);
+  }
+  return {
+    hookSpecificOutput: {
+      additionalContext: reason,
+      hookEventName: "PreToolUse",
     },
   };
 }

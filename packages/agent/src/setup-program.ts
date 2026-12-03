@@ -13,7 +13,7 @@ import type { Tool } from "./setup-targets.js";
 import { NPX_COMMAND } from "./version.js";
 
 /** The hook timeout Claude Code and Codex get unless the wait needs longer. */
-const HOOK_TIMEOUT_SECONDS = 180;
+export const HOOK_TIMEOUT_SECONDS = 180;
 /** Room after the hook's wait for its grace, its withdrawal and starting up. */
 const TIMEOUT_MARGIN_SECONDS = 15;
 /** The same, with time for npx to find or fetch the package first. */

@@ -89,6 +89,7 @@ describe("the Claude Code hook on a permission request", () => {
   it("answers a permission request from Codex the PreToolUse way", async () => {
     const { output } = await runHook(ASKING, [APPROVED], [], "codex");
 
-    expect(output.permissionDecision).toBe("allow");
+    expect(output.permissionDecision).toBeUndefined();
+    expect(output.additionalContext).toContain("Approved by");
   });
 });
