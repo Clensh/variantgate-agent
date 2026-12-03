@@ -7,7 +7,7 @@
 
 import { isAbsolute, join } from "node:path";
 import type { Io } from "./cli.js";
-import { ranThroughNpx } from "./login.js";
+import { ranThroughNpx } from "./command-name.js";
 import type { HookSpec } from "./setup-json.js";
 import type { Tool } from "./setup-targets.js";
 import { NPX_COMMAND } from "./version.js";

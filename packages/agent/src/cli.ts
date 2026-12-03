@@ -18,10 +18,11 @@ import {
   type System,
   UsageError,
 } from "./command.js";
-import { apiUrlOf, findKey } from "./credentials.js";
+import { apiUrlOf } from "./credentials.js";
 import { approvedVersion, describe, RunStoppedError } from "./errors.js";
 import type { Host } from "./hook.js";
 import { printable } from "./hook-answer.js";
+import { hookKey } from "./hook-no-key.js";
 import type { McpPipes } from "./mcp-proxy.js";
 import { isTool } from "./setup-targets.js";
 import type { ApprovalRequest, Decision, Outcome } from "./types.js";
@@ -228,9 +229,8 @@ async function hook(io: Io, [kind]: string[]): Promise<number> {
     throw new UsageError(NO_TOOL);
   }
   const { toolHook } = await import("./hook.js");
-  // A saved key that cannot be read counts as none, as an unset one does.
   const agent = io.env.VARIANTGATE_AGENT ?? kind;
-  const found = await findKey(io, true);
+  const found = await hookKey(io, kind);
   const apiUrl = "missing" in found ? apiUrlOf(io) : found.apiUrl;
   // Cursor and Copilot CLI run Claude Code's hooks too: their calls are
   // named for them.

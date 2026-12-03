@@ -15,8 +15,9 @@ import {
   MISTAKE_EXIT,
   UsageError,
 } from "./command.js";
+import { commandName } from "./command-name.js";
 import { apiUrlOf, credentialsPath } from "./credentials.js";
-import { commandName, type LoginOptions } from "./login.js";
+import type { LoginOptions } from "./login.js";
 import { fetchCatalog } from "./mcp-catalog.js";
 import {
   MCP_CLIENT_INFO,

@@ -33,7 +33,7 @@ Create a free workspace at [variantgate.com](https://variantgate.com/login), the
 **A coding agent (Claude Code, Codex, Cursor, Gemini CLI and others):** one command signs in from the terminal and installs the hook.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.25.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz setup claude-code
 ```
 
 **Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
@@ -45,7 +45,7 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 **GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.25.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz login
 copilot plugin marketplace add Clensh/variantgate-agent
 copilot plugin install variantgate@variantgate
 ```
@@ -60,7 +60,7 @@ What it does, and what it doesn't:
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.25.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.26.0.tgz login
 codex plugin marketplace add Clensh/variantgate-agent
 codex plugin add variantgate@variantgate
 ```

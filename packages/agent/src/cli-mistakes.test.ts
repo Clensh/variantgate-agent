@@ -3,6 +3,7 @@ import { type Io, main } from "./cli.js";
 import { DEFAULT_API_URL, MISTAKE_EXIT } from "./command.js";
 import { fakeApi, refusal } from "./test-support.js";
 import { fakeSystem } from "./test-system.js";
+import { NPX_COMMAND } from "./version.js";
 
 const ENV = {
   VARIANTGATE_API_URL: "https://api.example.com",
@@ -110,6 +111,15 @@ describe("mistakes", () => {
     expect(err[0]).toContain(
       "Set VARIANTGATE_KEY to an agent key, or run `variantgate login`."
     );
+  });
+
+  it("names the npx login for a missing key when it came through npx", async () => {
+    const { err, fake } = io({});
+    fake.script = "/home/ada/.npm/_npx/4f2a/node_modules/.bin/variantgate";
+
+    await main(["withdraw", "r1"], fake);
+
+    expect(err[0]).toContain(`\`${NPX_COMMAND} login\``);
   });
 
   it("says a missing key in one line, without the usage text", async () => {

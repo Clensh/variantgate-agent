@@ -2,7 +2,8 @@
 
 import type { Io } from "./cli.js";
 import { ApprovalClient } from "./client.js";
-import { findKey, type KeyLookup } from "./credentials.js";
+import { withLoginCommand } from "./command-name.js";
+import { apiUrlOf, findKey, type KeyLookup } from "./credentials.js";
 
 /**
  * The client for VARIANTGATE_KEY, or else the key `variantgate login` saved.
@@ -25,7 +26,7 @@ export function clientOf(
   if ("missing" in found) {
     // Not a mistake in the command, so no usage text: a hook's client shows
     // this line to the person, such as in Cursor's chat.
-    throw new Error(found.missing);
+    throw new Error(withLoginCommand(io, apiUrlOf(io), found.missing));
   }
   const { apiUrl, key } = found;
   const name = agent ?? io.env.VARIANTGATE_AGENT ?? "cli";

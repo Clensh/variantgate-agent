@@ -104,14 +104,14 @@ describe("which agent key a hook uses", () => {
       const { code, err } = await used(["hook", "codex"], {}, text);
 
       expect(code).toBe(MISTAKE_EXIT);
-      expect(err[0]).toContain("Set VARIANTGATE_KEY to an agent key");
+      expect(err[0]).toContain("No VariantGate agent key on this computer");
     }
   );
 
   it("a hook treats a saved file it cannot read as no key", async () => {
     const { err } = await used(["hook", "gemini"], {}, SAVED, true);
 
-    expect(err[0]).toContain("Set VARIANTGATE_KEY to an agent key");
+    expect(err[0]).toContain("No VariantGate agent key on this computer");
   });
 });
 

@@ -10,11 +10,11 @@ import type { Io } from "./cli.js";
 import { messageOf } from "./client.js";
 import {
   APPROVED_EXIT,
-  DEFAULT_API_URL,
   MISTAKE_EXIT,
   NOT_APPROVED_EXIT,
   UsageError,
 } from "./command.js";
+import { commandName } from "./command-name.js";
 import {
   apiUrlOf,
   credentialsPath,
@@ -24,7 +24,6 @@ import {
 } from "./credentials.js";
 import { type StartedLogin, startLogin } from "./device-login.js";
 import { type Ended, poll } from "./login-poll.js";
-import { NPX_COMMAND } from "./version.js";
 
 export interface LoginOptions {
   name?: string;
@@ -69,24 +68,6 @@ function ending(status: Ended, again: string, name: string): [string, number] {
         MISTAKE_EXIT,
       ];
   }
-}
-
-const NPX_FOLDER = /[/\\]_npx[/\\]/u;
-
-/** Whether this run came through npx, so `variantgate` is not on the PATH. */
-export function ranThroughNpx(io: Io): boolean {
-  return NPX_FOLDER.test(io.script);
-}
-
-/**
- * The command to type next: the npx form when this run came through npx,
- * where `variantgate` is not on the PATH, and the API is the hosted one,
- * whose website serves the package.
- */
-export function commandName(io: Io, apiUrl: string): string {
-  return ranThroughNpx(io) && apiUrl === DEFAULT_API_URL
-    ? NPX_COMMAND
-    : "variantgate";
 }
 
 /** Starts a login, waits for the person to approve it, and saves the key. */

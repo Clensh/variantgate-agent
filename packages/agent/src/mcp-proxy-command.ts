@@ -7,7 +7,8 @@
 import type { Io } from "./cli.js";
 import { clientOf } from "./client-for.js";
 import { UsageError } from "./command.js";
-import { findKey } from "./credentials.js";
+import { withLoginCommand } from "./command-name.js";
+import { apiUrlOf, findKey } from "./credentials.js";
 import { Gate } from "./mcp-gate.js";
 import { Pins } from "./mcp-pins.js";
 import { relay } from "./mcp-proxy.js";
@@ -80,7 +81,7 @@ export async function mcpProxy(
   const found = await findKey(io, true);
   if ("missing" in found) {
     io.stderr(
-      `variantgate mcp-proxy: ${found.missing} Until then every tool but the look-only ones is refused.`
+      `variantgate mcp-proxy: ${withLoginCommand(io, apiUrlOf(io), found.missing)} Until then every tool but the look-only ones is refused.`
     );
   }
   const named = values.agent ?? io.env.VARIANTGATE_AGENT;

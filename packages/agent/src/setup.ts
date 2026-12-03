@@ -13,8 +13,9 @@
 
 import type { Io } from "./cli.js";
 import { APPROVED_EXIT, DEFAULT_API_URL, MISTAKE_EXIT } from "./command.js";
+import { commandName } from "./command-name.js";
 import { apiUrlOf, findKey, readCredentials } from "./credentials.js";
-import { commandName, type LoginOptions, login } from "./login.js";
+import { type LoginOptions, login } from "./login.js";
 import { replaceFile } from "./replace-file.js";
 import type { HookSpec } from "./setup-json.js";
 import { hookSpec } from "./setup-program.js";

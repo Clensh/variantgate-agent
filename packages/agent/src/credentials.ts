@@ -28,7 +28,8 @@ const FOLDER_NAME = "variantgate";
 const PRIVATE_FILE = 0o600;
 const TRAILING_SLASHES = /\/+$/u;
 
-const NO_KEY =
+/** Why there is no key, and the two ways to add one. */
+export const NO_KEY =
   "Set VARIANTGATE_KEY to an agent key, or run `variantgate login`.";
 
 /** A saved key that is there but cannot be used. */

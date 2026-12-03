@@ -6,7 +6,7 @@
 import { join } from "node:path";
 import type { Io } from "./cli.js";
 import type { System } from "./command.js";
-import { ranThroughNpx } from "./login.js";
+import { ranThroughNpx } from "./command-name.js";
 import type { ProxyCommand } from "./mcp-wrap.js";
 import { installed } from "./setup-program.js";
 import { PACKAGE_SITE, VERSION } from "./version.js";
