@@ -10,6 +10,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. |
+| [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
 | [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
 
 The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
@@ -31,7 +32,7 @@ Create a free workspace at [variantgate.com](https://variantgate.com/login), the
 **A coding agent (Claude Code, Codex, Cursor, Gemini CLI and others):** one command signs in from the terminal and installs the hook.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz setup claude-code
 ```
 
 **Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
@@ -39,6 +40,20 @@ npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-cod
 ```sh
 gemini extensions install https://github.com/Clensh/variantgate-agent
 ```
+
+**GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
+
+```sh
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz login
+copilot plugin install Clensh/variantgate-agent
+```
+
+What it does, and what it doesn't:
+
+- Before Copilot runs a shell command, creates or edits a file, fetches a page or calls an MCP tool, the hook asks and waits up to 100 seconds for a person (or a rule) to answer. Tools that only look (`view`, `grep`, `glob` and the like) are not asked about.
+- A no, an expired request, no answer in time, a missing key or an unreachable service all block the call, and Copilot is told why. The hook never answers yes for Copilot: an approved call still goes through Copilot's own permission checks and `--deny-tool` rules.
+- The two skills come along. `adding-approvals-to-code` helps when you build an agent of your own; `asking-for-approval` stays idle in Copilot, because it needs the approvals MCP server, and with the hook every call waits anyway.
+- It needs a VariantGate workspace (free for 100 requests a month). The hook runs the MIT client in [`packages/agent`](packages/agent) through `npx`, pinned to one version. Details: [Copilot CLI guide](https://variantgate.com/docs/integrations/copilot-cli).
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
 

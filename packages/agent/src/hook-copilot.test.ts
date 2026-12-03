@@ -229,3 +229,16 @@ describe("the matcher setup writes", () => {
     expect(picks(tool)).toBe(false);
   });
 });
+
+describe("the Copilot CLI hook without a key", () => {
+  it("refuses the call and says how to add a key, so Copilot shows why", async () => {
+    const { answer, code } = await copilot([], [], SHELL, {
+      VARIANTGATE_CONFIG_DIR: "/nowhere",
+      VARIANTGATE_KEY: undefined,
+    });
+
+    expect(code).toBe(0);
+    expect(answer.permissionDecision).toBe("deny");
+    expect(answer.permissionDecisionReason).toContain("VARIANTGATE_KEY");
+  });
+});

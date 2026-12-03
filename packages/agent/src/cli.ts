@@ -236,11 +236,13 @@ async function hook(io: Io, [kind]: string[]): Promise<number> {
   // named for them.
   const connect = async (host: Host | undefined) =>
     clientOf(io, found, host ? (io.env.VARIANTGATE_AGENT ?? host) : agent);
-  if (!["cline", "opencode", "kilo", "amp"].includes(kind)) {
+  if (!["cline", "opencode", "kilo", "amp", "copilot"].includes(kind)) {
     return toolHook(io, connect, kind, apiUrl);
   }
   // Cline runs a call whose hook fails, and the OpenCode plugin (Kilo's and
   // Amp's too) reads only an answer, so any failure is printed as a no.
+  // Copilot CLI blocks a failed hook too, but tells the model only its exit
+  // code: a printed no carries the reason, such as how to add a key.
   return toolHook(io, connect, kind, apiUrl).catch((error: unknown) => {
     io.stdout(JSON.stringify(printable(kind, false, "deny", messageOf(error))));
     return APPROVED_EXIT;

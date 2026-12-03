@@ -5,7 +5,7 @@ Ask a person before your agent acts. A small TypeScript client for the VariantGa
 ```sh
 npm install https://variantgate.com/sdk/variantgate-agent-latest.tgz
 # or run the command without installing it:
-npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz ask --action deploy.production --summary "Deploy v2.14"
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz ask --action deploy.production --summary "Deploy v2.14"
 ```
 
 Until the package is on npm it is served from our site. The npm name will be `@variantgate/agent`. A Python package with the same features is in `packages/python`.
@@ -36,7 +36,7 @@ Exit codes: 0 approved, 1 not approved, 2 a mistake or an unreachable API, 3 app
 ## Sign in from the terminal
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz login
 ```
 
 npx keeps whatever a URL gave it the first time, so the npx commands name an exact version; `variantgate-agent-latest.tgz` is for `npm install`.
@@ -138,7 +138,7 @@ The request that asks never has `allowed` true; `granted` is true only when an o
 ## Set up a coding agent
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz setup claude-code
 ```
 
 `variantgate setup claude-code`, `setup codex`, `setup gemini`, `setup cursor` and `setup copilot` log in as above when no key is set or saved, then add the approval hook to that agent's settings: a `PreToolUse` hook for `Bash` in `~/.claude/settings.json` (`$CLAUDE_CONFIG_DIR`), the same in `~/.codex/config.toml` (`$CODEX_HOME`), a `BeforeTool` hook for shell commands, writes and edits in `~/.gemini/settings.json`, or `beforeShellExecution` and `beforeMCPExecution` hooks with `failClosed` in `~/.cursor/hooks.json` (Cursor blocks the call when such a hook cannot start or answer in time), or a `preToolUse` hook for every tool but the look-only ones in `~/.copilot/hooks/variantgate.json` (`$COPILOT_HOME`), with a 150 second timeout because Copilot CLI lets a call run when a hook runs out of time. The old file is kept beside it as `<file>.<time>.bak`, and the new one is written to a private file and moved into place. A file that already runs the hook is left as it is. A file it cannot change safely (JSON with comments, a link to another file, or hooks written in a way a new entry would clash with) is not touched: the command prints the entry to add and exits 2. `--print` prints the entry and changes nothing. When the first `variantgate` on your PATH is this package, installed globally, the hook runs it by its full path, so the agent's own PATH does not matter; otherwise it runs the same pinned version through npx, with more time allowed for npx to start. The timeout grows past `VARIANTGATE_HOOK_WAIT` when that is set. A hook that already gates shell commands (PreToolUse for `Bash`, or Claude Code's PermissionRequest, which setup names as questions only) is left as it is. Codex asks you to trust a new hook under `/hooks` before it runs it.
@@ -162,7 +162,7 @@ With `--pin-tools`, every `tools/list` answer is reported to `POST /v1/tool-pins
 One command does this for every server a client already starts:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.23.0.tgz setup claude-desktop
+npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz setup claude-desktop
 ```
 
 `variantgate setup claude-desktop` and `setup vscode` log in as above when no key is saved, then rewrite `claude_desktop_config.json` (`mcpServers`) or VS Code's user `mcp.json` (`servers`) so each stdio server starts behind `mcp-proxy`, named after its key. `setup mcp --file PATH` does the same for any other file that lists servers under `mcpServers` or `servers`, such as `~/.cursor/mcp.json`. For a server variantgate.com has run and sorted tool by tool (matched by its npm or PyPI package or container image, whatever its version), its tools that only read go in `--look-only`; the list comes from `https://variantgate.com/mcp-servers/look-only.json`, and when it cannot be fetched every tool asks. Remote servers, entries already behind the proxy and entries without a command are left alone. The old file is kept beside it as `<file>.<time>.bak`; JSON with comments or a link is not changed, and the file is read again after signing in so edits made meanwhile are kept. A server's npx, uvx or docker options must be ones setup knows, or it counts as unknown and every tool asks. Windows is not supported yet: setup stops there without changing anything. `--print` prints the new file and changes nothing, and `--undo` puts each server back on its own command.

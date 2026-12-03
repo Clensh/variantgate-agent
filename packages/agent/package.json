@@ -1,6 +1,6 @@
 {
   "name": "@variantgate/agent",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Ask a person before your agent acts: a small client and a command-line tool for the VariantGate approvals API.",
   "keywords": [
     "ai agents",

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "variantgate",
+  "version": "0.24.0",
+  "description": "Ask a person before Copilot CLI runs a shell command, changes a file or calls an MCP tool. Approve or deny from the VariantGate inbox, Slack, Teams, Telegram or email; rules answer routine calls. Adds a preToolUse hook and two skills.",
+  "author": {
+    "name": "VariantGate",
+    "url": "https://variantgate.com"
+  },
+  "homepage": "https://variantgate.com/docs/integrations/copilot-cli",
+  "repository": "https://github.com/Clensh/variantgate-agent",
+  "license": "MIT",
+  "keywords": ["approvals", "human-in-the-loop", "hooks", "security", "audit"]
+}
