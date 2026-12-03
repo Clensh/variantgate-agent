@@ -1,0 +1,14 @@
+{
+  "name": "variantgate",
+  "owner": { "name": "VariantGate", "url": "https://variantgate.com" },
+  "metadata": {
+    "description": "Human approval for what Copilot CLI does: shell commands, file changes and MCP tool calls wait for a person's yes."
+  },
+  "plugins": [
+    {
+      "name": "variantgate",
+      "source": "./",
+      "description": "Ask a person before Copilot CLI runs a shell command, changes a file or calls an MCP tool."
+    }
+  ]
+}

@@ -45,7 +45,8 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 
 ```sh
 npx -y https://variantgate.com/sdk/variantgate-agent-0.24.0.tgz login
-copilot plugin install Clensh/variantgate-agent
+copilot plugin marketplace add Clensh/variantgate-agent
+copilot plugin install variantgate@variantgate
 ```
 
 What it does, and what it doesn't:

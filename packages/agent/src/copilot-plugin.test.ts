@@ -34,4 +34,13 @@ describe("the Copilot CLI plugin", () => {
       name: "variantgate",
     });
   });
+
+  it("is the one plugin of the repository's Copilot marketplace, at its root", async () => {
+    const marketplace = await pluginFile(".github/plugin/marketplace.json");
+
+    expect(marketplace).toMatchObject({
+      name: "variantgate",
+      plugins: [{ name: "variantgate", source: "./" }],
+    });
+  });
 });
