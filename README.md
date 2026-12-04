@@ -1,5 +1,7 @@
 # VariantGate agent tools
 
+[![VariantGate on Glama](https://glama.ai/mcp/connectors/com.variantgate/approvals/badges/score.svg)](https://glama.ai/mcp/connectors/com.variantgate/approvals)
+
 Human approval for the actions your AI agents take. Before an agent sends an email, moves money, deploys or deletes data, it asks. A person approves or denies it from the inbox, Slack, Teams, Telegram or email. Standing rules answer the routine cases, and every decision is recorded.
 
 This repository holds the open-source (MIT) clients that agents use to ask:
