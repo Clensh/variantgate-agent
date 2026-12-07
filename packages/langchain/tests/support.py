@@ -91,7 +91,7 @@ class ScriptedModel(GenericFakeChatModel):
         return self
 
 
-def invoice_agent(approvals: FakeApprovals, sent: list[str]) -> Any:
+def invoice_agent(approvals: FakeApprovals, sent: list[str], tools_to_ask: Any = None) -> Any:
     """A real LangChain agent whose model asks to send one invoice, then answers."""
 
     @tool
@@ -113,7 +113,7 @@ def invoice_agent(approvals: FakeApprovals, sent: list[str]) -> Any:
         ]
     )
     model = ScriptedModel(messages=script)
-    return create_agent(model, tools=tools, middleware=[middleware(approvals)])
+    return create_agent(model, tools=tools, middleware=[middleware(approvals, tools_to_ask)])
 
 
 def text(result: Any) -> str:

@@ -25,7 +25,7 @@ agent = create_agent(
 agent.invoke({"messages": [("user", "Invoice Ana for March")]})
 ```
 
-`search_docs` runs as usual. Each `send_invoice` call waits until someone decides in VariantGate. Leave out the list (`VariantGateMiddleware()`) to ask about every tool.
+`search_docs` runs as usual. Each `send_invoice` call waits until someone decides in VariantGate. Leave out the list (`VariantGateMiddleware()`) to ask about every tool. A name on the list that matches none of the agent's tools (`"send_invoise"`) refuses every tool call until it is fixed, so a typo never lets a tool run unasked.
 
 ## Write the request people read
 

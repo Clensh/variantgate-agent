@@ -80,3 +80,35 @@ def test_without_a_key_the_middleware_refuses_to_start(monkeypatch: pytest.Monke
 
     with pytest.raises(ConfigurationError):
         VariantGateMiddleware()
+
+
+def test_a_misspelled_tool_name_refuses_the_call_instead_of_running_it_unasked() -> None:
+    sent: list[str] = []
+    approvals = FakeApprovals(answer())
+
+    state = invoice_agent(approvals, sent, ["send_invoise"]).invoke(
+        {"messages": [("user", "invoice ana")]}
+    )
+
+    assert sent == []
+    assert approvals.asked == []
+    assert "send_invoise" in state["messages"][2].content
+
+
+def test_a_misspelled_tool_name_refuses_the_call_when_run_async() -> None:
+    sent: list[str] = []
+    agent = invoice_agent(FakeApprovals(answer()), sent, ["send_invoise"])
+
+    asyncio.run(agent.ainvoke({"messages": [("user", "invoice ana")]}))
+
+    assert sent == []
+
+
+def test_listed_names_that_all_exist_are_asked_about_as_usual() -> None:
+    sent: list[str] = []
+
+    invoice_agent(FakeApprovals(answer()), sent, ["send_invoice"]).invoke(
+        {"messages": [("user", "invoice ana")]}
+    )
+
+    assert sent == ["ana@example.com"]

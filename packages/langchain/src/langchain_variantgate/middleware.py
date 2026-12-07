@@ -39,6 +39,10 @@ CHANGED = (
     "Not done: it was approved only in a changed form: {summary}. "
     "This tool can only do what it asked; tell the user."
 )
+UNKNOWN_TOOLS = (
+    "Not done: VariantGateMiddleware is set to ask about {names}, but this agent has no "
+    "tool by that name, so no tool runs until the list is fixed. Tell the user."
+)
 NOT_DONE_AS_CHANGED = "not done: approved in a changed form, and the tool only does what it asked"
 
 
@@ -79,6 +83,8 @@ class VariantGateMiddleware(AgentMiddleware):
         handler: Callable[[ToolCallRequest], ToolMessage | Command[Any]],
     ) -> ToolMessage | Command[Any]:
         """Runs the tool only after an approval, then records how it went."""
+        if unknown := self._unknown_names(request):
+            return _refused(request.tool_call, UNKNOWN_TOOLS.format(names=unknown))
         policy = self._policy(request.tool_call["name"])
         if policy is None:
             return handler(request)
@@ -101,6 +107,8 @@ class VariantGateMiddleware(AgentMiddleware):
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
     ) -> ToolMessage | Command[Any]:
         """The same as ``wrap_tool_call``, for agents run with ``ainvoke`` or ``astream``."""
+        if unknown := self._unknown_names(request):
+            return _refused(request.tool_call, UNKNOWN_TOOLS.format(names=unknown))
         policy = self._policy(request.tool_call["name"])
         if policy is None:
             return await handler(request)
@@ -117,6 +125,17 @@ class VariantGateMiddleware(AgentMiddleware):
             raise
         await asyncio.to_thread(self._report, approval, *_outcome(result))
         return result
+
+    def _unknown_names(self, request: ToolCallRequest) -> str:
+        """Names on the list that the agent has no tool for: a typo would otherwise run unasked.
+
+        Empty when every name matches, or when the runtime does not say which tools exist.
+        """
+        available = getattr(request.runtime, "tools", None)
+        if not self._policies or not available:
+            return ""
+        names = {tool.name for tool in available}
+        return ", ".join(sorted(name for name in self._policies if name not in names))
 
     def _policy(self, name: str) -> ToolPolicy | None:
         """The tool's policy, or ``None`` when its calls run without asking."""
