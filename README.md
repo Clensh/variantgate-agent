@@ -10,6 +10,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 |---|---|
 | [`packages/agent`](packages/agent) | `@variantgate/agent`: a TypeScript client with no dependencies, the `variantgate` command for scripts and CI, and the hooks that put Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, Cline, OpenCode, Qwen Code, Kilo Code, Factory Droid and Amp tool calls through approval. |
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
+| [`packages/langchain`](packages/langchain) | `langchain-variantgate`: LangChain 1.x middleware that asks a person before an agent's tool call runs. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval, the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
@@ -117,13 +118,23 @@ def deploy():
     ...
 ```
 
+**LangChain** (`pip install langchain-variantgate`):
+
+```python
+from langchain.agents import create_agent
+from langchain_variantgate import VariantGateMiddleware
+
+agent = create_agent(model, tools=[send_invoice, search_docs],
+                     middleware=[VariantGateMiddleware(["send_invoice"])])
+```
+
 **Shell or CI:**
 
 ```sh
 variantgate run --action deploy.production --summary "Deploy v2.14" -- ./deploy.sh
 ```
 
-The Python package is on [PyPI](https://pypi.org/project/variantgate/). Until the TypeScript package is on npm, it installs from variantgate.com, as shown above. Setup guides for 30+ agents and frameworks (LangGraph, OpenAI Agents SDK, CrewAI, Pydantic AI, Vercel AI SDK, Mastra, n8n, GitHub Actions and more) are at [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations).
+The Python packages are on PyPI: [variantgate](https://pypi.org/project/variantgate/) and [langchain-variantgate](https://pypi.org/project/langchain-variantgate/). Until the TypeScript package is on npm, it installs from variantgate.com, as shown above. Setup guides for 30+ agents and frameworks (LangGraph, OpenAI Agents SDK, CrewAI, Pydantic AI, Vercel AI SDK, Mastra, n8n, GitHub Actions and more) are at [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations).
 
 ## Try it without an account
 
@@ -134,6 +145,7 @@ The [playground](https://variantgate.com/playground) runs the whole loop in your
 ```sh
 cd packages/agent && npm install && npm test
 cd packages/python && uv run pytest
+cd packages/langchain && uv run pytest
 ```
 
 This repository is a mirror of the client code from VariantGate's main repository. Issues and pull requests are welcome here.
