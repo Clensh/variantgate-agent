@@ -19,7 +19,9 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 
 The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
 
-![The VariantGate inbox: requests from several agents waiting for a decision, each showing who asks, what for and what the agent sees until someone answers.](https://variantgate.com/product/inbox.webp)
+![One real run: an agent's terminal runs variantgate run for git push and waits, the request appears in the VariantGate inbox on a phone-sized screen, Approve is tapped, and the push runs.](https://variantgate.com/demo/approval-loop-wide.webp)
+
+*One real run, recorded on a local copy of VariantGate with a demo workspace. The tap mark is drawn in.*
 
 ## How it works
 
