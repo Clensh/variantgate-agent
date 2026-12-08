@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pydantic-ai-variantgate"
+dynamic = ["version"]
+description = "A Pydantic AI capability that asks a person in VariantGate before an agent's tool call runs."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["pydantic-ai-slim>=2.16,<3", "variantgate>=0.9.1"]
+keywords = ["pydantic-ai", "pydantic ai", "capability", "human in the loop", "approvals", "ai agents", "variantgate"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://variantgate.com/docs/integrations/pydantic-ai"
+Documentation = "https://variantgate.com/docs/integrations/pydantic-ai"
+Source = "https://github.com/Clensh/variantgate-agent/tree/main/packages/pydantic-ai"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+
+[tool.hatch.version]
+path = "src/pydantic_ai_variantgate/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pydantic_ai_variantgate"]
+
+[dependency-groups]
+dev = ["coverage>=7.6", "mypy>=1.15", "pytest>=8.3", "pytest-timeout>=2.3", "pytest-asyncio>=0.24", "ruff>=0.11"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+timeout = 5
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["pydantic_ai_variantgate"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pydantic_ai_variantgate", "support"]
