@@ -1,6 +1,6 @@
 {
   "name": "@variantgate/agent",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Ask a person before your agent acts: a small client and a command-line tool for the VariantGate approvals API.",
   "keywords": [
     "ai agents",
@@ -25,6 +25,10 @@
     ".": {
       "types": "./dist/client.d.ts",
       "default": "./dist/client.js"
+    },
+    "./ai-sdk": {
+      "types": "./dist/ai-sdk.d.ts",
+      "default": "./dist/ai-sdk.js"
     },
     "./errors": {
       "types": "./dist/errors.d.ts",

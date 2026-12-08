@@ -1,6 +1,6 @@
 {
   "name": "variantgate",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Ask a person before Gemini CLI runs a shell command, writes or edits a file. Approve from the VariantGate inbox, Slack, Teams, Telegram or email; rules answer the routine calls.",
   "contextFileName": "variantgate-context.md",
   "mcpServers": {
