@@ -1,0 +1,45 @@
+identity:
+  author: variantgate
+  name: variantgate
+  label:
+    en_US: VariantGate
+    zh_Hans: VariantGate
+  description:
+    en_US: Ask a person before your workflow or agent acts. The request reaches their phone, Slack, Telegram or email; rules they wrote can answer routine cases.
+    zh_Hans: 在工作流或智能体执行操作前请人审批。请求会发送到审批人的手机、Slack、Telegram 或邮件；其预设规则可自动处理常规情况。
+  icon: icon.svg
+  tags:
+    - business
+    - productivity
+credentials_for_provider:
+  agent_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Agent key
+      zh_Hans: Agent 密钥
+    placeholder:
+      en_US: Paste a VariantGate agent key
+      zh_Hans: 粘贴 VariantGate agent 密钥
+    help:
+      en_US: Make one under Agents at variantgate.com (free, no card). The key can only ask and read its own requests; it can never approve anything.
+      zh_Hans: 在 variantgate.com 的 Agents 页面创建（免费）。该密钥只能发起和读取自己的请求，永远不能批准任何操作。
+    url: https://variantgate.com/login?from=dify-plugin&start=guest
+  agent_name:
+    type: text-input
+    required: false
+    label:
+      en_US: Agent name
+      zh_Hans: Agent 名称
+    placeholder:
+      en_US: Dify
+      zh_Hans: Dify
+    help:
+      en_US: The name people see on each request, such as "Support workflow". Rules match on the key, not on this name.
+      zh_Hans: 审批人在每个请求上看到的名称，例如“客服工作流”。规则按密钥匹配，而不是按此名称。
+tools:
+  - tools/ask_for_approval.yaml
+  - tools/report_outcome.yaml
+extra:
+  python:
+    source: provider/variantgate.py

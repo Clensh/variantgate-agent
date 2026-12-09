@@ -1,0 +1,40 @@
+version: 0.1.0
+type: plugin
+author: variantgate
+name: variantgate
+repo: https://github.com/Clensh/variantgate-agent/tree/main/integrations/dify
+contact: support@variantgate.com
+label:
+  en_US: VariantGate
+  zh_Hans: VariantGate
+description:
+  en_US: Ask a person before your workflow or agent sends, pays, deletes or publishes. Approve on the phone, Slack, Telegram or email; allowed is true only after an explicit yes.
+  zh_Hans: 在工作流或智能体发送、付款、删除或发布前请人审批。可在手机、Slack、Telegram 或邮件中批准；只有明确同意后 allowed 才为 true。
+icon: icon.svg
+tags:
+  - agent
+  - business
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/variantgate.yaml
+meta:
+  version: 0.1.0
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: "1.0.0"
+created_at: 2026-12-09T07:00:00Z
+privacy: PRIVACY.md
+network:
+  domains:
+    - api.variantgate.com
+    - variantgate.com

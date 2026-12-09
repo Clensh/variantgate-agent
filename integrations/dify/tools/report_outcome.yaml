@@ -1,0 +1,63 @@
+identity:
+  name: report_outcome
+  author: variantgate
+  label:
+    en_US: Report outcome
+    zh_Hans: 报告结果
+description:
+  human:
+    en_US: After an approved action ran, record whether it succeeded, so the record in VariantGate is complete.
+    zh_Hans: 已批准的操作执行后，记录它是否成功，使 VariantGate 中的记录完整。
+  llm: After doing an approved action, report whether it succeeded or failed, using the request_id from Ask for approval.
+parameters:
+  - name: request_id
+    type: string
+    form: llm
+    required: true
+    label:
+      en_US: Request id
+      zh_Hans: 请求 ID
+    human_description:
+      en_US: The request_id that Ask for approval returned.
+      zh_Hans: “请求审批”返回的 request_id。
+    llm_description: The request_id that Ask for approval returned.
+  - name: outcome
+    type: select
+    form: llm
+    required: true
+    options:
+      - value: succeeded
+        label:
+          en_US: Succeeded
+          zh_Hans: 成功
+      - value: failed
+        label:
+          en_US: Failed
+          zh_Hans: 失败
+    label:
+      en_US: Outcome
+      zh_Hans: 结果
+    human_description:
+      en_US: Whether the approved action succeeded.
+      zh_Hans: 已批准的操作是否成功。
+    llm_description: succeeded or failed.
+  - name: note
+    type: string
+    form: llm
+    required: false
+    label:
+      en_US: Note
+      zh_Hans: 备注
+    human_description:
+      en_US: Optional short note, such as a message id or the error.
+      zh_Hans: 可选的简短备注，例如消息 ID 或错误信息。
+    llm_description: Optional short note, such as a message id or the error.
+output_schema:
+  type: object
+  properties:
+    recorded:
+      type: boolean
+      description: Whether VariantGate recorded the outcome.
+extra:
+  python:
+    source: tools/report_outcome.py

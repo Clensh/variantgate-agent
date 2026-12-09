@@ -1,0 +1,102 @@
+identity:
+  name: ask_for_approval
+  author: variantgate
+  label:
+    en_US: Ask for approval
+    zh_Hans: 请求审批
+description:
+  human:
+    en_US: Ask a person (or a rule they wrote) before an action runs, and wait for the answer. allowed is true only after an explicit approval.
+    zh_Hans: 在执行操作前请人审批（或按其预设规则），并等待答复。只有明确批准后 allowed 才为 true。
+  llm: Ask a person for approval BEFORE doing something that matters (sending, paying, deleting, publishing, changing records). Describe exactly what you will do. Waits for the answer. Only when the result says ALLOWED may you do exactly what you asked; anything else means do not do it.
+parameters:
+  - name: action
+    type: string
+    form: llm
+    required: true
+    label:
+      en_US: Action
+      zh_Hans: 操作名称
+    human_description:
+      en_US: A short, stable name for the kind of action, such as email.send or record.delete. Rules in VariantGate match on it.
+      zh_Hans: 操作类型的简短固定名称，例如 email.send 或 record.delete。VariantGate 的规则按它匹配。
+    llm_description: A short, stable name for the kind of action, such as email.send, post.publish or record.delete.
+  - name: summary
+    type: string
+    form: llm
+    required: true
+    label:
+      en_US: Summary
+      zh_Hans: 摘要
+    human_description:
+      en_US: One sentence the person reads before deciding, such as "Email the March newsletter to 4,200 subscribers".
+      zh_Hans: 审批人决定前阅读的一句话，例如“向 4,200 名订阅者发送三月通讯”。
+    llm_description: One plain sentence saying exactly what will happen, with the names, recipients and amounts involved.
+  - name: details
+    type: string
+    form: llm
+    required: false
+    label:
+      en_US: Details
+      zh_Hans: 详情
+    human_description:
+      en_US: Optional longer text the person can open, such as the email body or the records affected.
+      zh_Hans: 可选的较长内容，例如邮件正文或受影响的记录。
+    llm_description: Optional longer text the person should see before deciding, such as the full message or the list of records.
+  - name: amount
+    type: number
+    form: llm
+    required: false
+    label:
+      en_US: Amount
+      zh_Hans: 金额
+    human_description:
+      en_US: Optional money the action moves, so a rule's amount limit applies.
+      zh_Hans: 可选，此操作涉及的金额，以便适用规则中的金额上限。
+    llm_description: The amount of money the action moves, if any, as a number such as 40 or 129.50.
+  - name: currency
+    type: string
+    form: llm
+    required: false
+    label:
+      en_US: Currency
+      zh_Hans: 货币
+    human_description:
+      en_US: Three-letter currency code for the amount, such as EUR or USD.
+      zh_Hans: 金额的三位货币代码，例如 EUR 或 USD。
+    llm_description: Three-letter currency code for the amount, such as EUR or USD.
+  - name: wait_minutes
+    type: number
+    form: llm
+    required: false
+    default: 5
+    min: 1
+    max: 9
+    label:
+      en_US: Wait (minutes)
+      zh_Hans: 等待（分钟）
+    human_description:
+      en_US: How long to wait for a person, 1 to 9 minutes. A request nobody decided in time is withdrawn and counts as not allowed.
+      zh_Hans: 等待审批的时间，1 到 9 分钟。到时无人决定的请求会被撤回，视为不允许。
+    llm_description: Minutes to wait for the answer, 1 to 9. Leave it out to wait 5.
+output_schema:
+  type: object
+  properties:
+    allowed:
+      type: boolean
+      description: True only after an explicit, unchanged approval.
+    status:
+      type: string
+      description: approved, denied, expired, withdrawn, changed, paused, invalid or error.
+    request_id:
+      type: string
+      description: The VariantGate request id, for Report outcome.
+    decided_by:
+      type: string
+      description: Who decided, a person or a rule.
+    reason:
+      type: string
+      description: Why the answer is what it is.
+extra:
+  python:
+    source: tools/ask_for_approval.py
