@@ -1,0 +1,40 @@
+name: variantgate
+version: 0.1.0
+manifest_version: 2
+api_version: 1
+description: "Ask a person before Hermes runs a terminal command or code. Each call goes to your VariantGate inbox (phone notification, Slack, Teams, Telegram or email); it runs only after an explicit yes, and rules you write answer the routine ones."
+author: VariantGate
+license: MIT
+homepage: https://variantgate.com/docs/integrations/hermes
+tags: [ approvals, human-in-the-loop, security ]
+requires_hermes: ">=1.0.0"
+provides_hooks:
+  - pre_tool_call
+python_dependencies:
+  - "variantgate>=0.9.1,<1"
+config_schema:
+  agent_key:
+    type: secret
+    env: VARIANTGATE_KEY
+    label: Agent key
+    description: "An agent key (gl_...) from the Agents page at https://variantgate.com/login. It can ask, never approve. Without one, every gated call is blocked."
+  tools:
+    type: list
+    default: [ terminal, execute_code ]
+    label: Tools to ask about
+    description: "Tool names whose calls wait for a person. A name ending in * covers every tool that starts with it, such as mcp__stripe__*."
+  wait_seconds:
+    type: int
+    default: 25
+    label: Seconds to wait
+    description: "How long one call waits for an answer before it is blocked as still waiting. Keep it under plugins.hook_callback_timeout (30 by default)."
+  agent_name:
+    type: str
+    default: Hermes Agent
+    label: Agent name
+    description: "The name people see on each request."
+  api_url:
+    type: str
+    default: https://api.variantgate.com
+    label: API address
+    description: "Leave it as it is unless you run VariantGate yourself."
