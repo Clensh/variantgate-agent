@@ -7,8 +7,8 @@ Guide: https://variantgate.com/docs/integrations/open-webui
 ## Setup
 
 1. Make a free VariantGate workspace at https://variantgate.com/login (no card; you can start without an email) and make an agent key under **Agents**. The key can only ask and read its own requests; it can never approve anything.
-2. In Open WebUI, open **Workspace > Tools > +**, paste [`variantgate_approval.py`](variantgate_approval.py) and save. Open WebUI installs the `variantgate` package named in the file's header.
-3. Open the tool's **Valves**, paste the key, and pick the wait (1 to 30 minutes, default 5).
+2. In Open WebUI, open **Workspace > Tools > +**, paste [`variantgate_approval.py`](variantgate_approval.py) and save. Open WebUI installs the `variantgate` package named in the file's header. Or press **Get tool** on the [openwebui.com listing](https://openwebui.com/posts/18849562-30e8-4e6b-8028-1b2527ab9417) to import the same file.
+3. Press **Valves** on the tool's row, paste the key, and pick the wait (1 to 30 minutes, default 5).
 4. Turn the tool on for a model and tell it when to ask, for example: "Before you send, pay, delete, publish or change anything outside this chat, call ask_for_approval with the exact values. Go ahead only if its answer starts with ALLOWED."
 
 ## What the model reads
