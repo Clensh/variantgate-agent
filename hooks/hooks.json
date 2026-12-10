@@ -7,7 +7,7 @@
           {
             "name": "variantgate",
             "type": "command",
-            "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz hook gemini",
+            "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz hook gemini",
             "env": { "VARIANTGATE_GEMINI_HOOK_WAIT": "100" },
             "timeout": 150000
           }

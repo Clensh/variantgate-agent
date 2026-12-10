@@ -15,7 +15,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 First sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
 ```
 
 Then one line for your agent:
@@ -36,7 +36,7 @@ hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable && 
 # OpenClaw (the plugin lives in its own repository, Clensh/openclaw-variantgate)
 openclaw plugins install git:github.com/Clensh/openclaw-variantgate && openclaw config set plugins.entries.variantgate.config.agentKey gl_your_key
 # Cursor, Cline, OpenCode, Kilo Code, Factory Droid or Amp (writes the hook into the agent's settings)
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz setup cursor
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz setup cursor
 # Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability
 pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
 ```
@@ -89,7 +89,7 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 **Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): one command signs in from the terminal and writes the hook into the agent's settings. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid` or `amp`.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz setup claude-code
 ```
 
 **Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
@@ -101,7 +101,7 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 **Qwen Code extension:** sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
 qwen extensions install Clensh/variantgate-agent:variantgate
 ```
 
@@ -110,7 +110,7 @@ Before Qwen Code runs a shell command, changes a file, fetches a page or calls a
 **GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
 copilot plugin marketplace add Clensh/variantgate-agent
 copilot plugin install variantgate@variantgate
 ```
@@ -125,7 +125,7 @@ What it does, and what it doesn't:
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
 codex plugin marketplace add Clensh/variantgate-agent
 codex plugin add variantgate@variantgate
 ```
@@ -146,7 +146,7 @@ Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits 
 **Claude Code plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
 claude plugin marketplace add Clensh/variantgate-agent
 claude plugin install variantgate@variantgate
 ```

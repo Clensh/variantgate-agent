@@ -2,7 +2,7 @@
   "hooks": {
     "preToolUse": [
       {
-        "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz hook copilot",
+        "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz hook copilot",
         "env": {
           "VARIANTGATE_COPILOT_HOOK_WAIT": "100"
         },

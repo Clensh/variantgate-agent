@@ -4,6 +4,7 @@
  * Code's own questions for the person at the terminal.
  */
 
+import { editCheck, type Where } from "./claude-self-edit.js";
 import { ampBeforeAsking } from "./hook-amp.js";
 import { PERMISSION_REQUEST, type Permission } from "./hook-answer.js";
 import { clineBeforeAsking } from "./hook-cline.js";
@@ -30,7 +31,8 @@ function namesTool(call: ToolCall): boolean {
 export function answeredBeforeAsking(
   call: ToolCall,
   kind: HookClient,
-  apiUrl: string
+  apiUrl: string,
+  where?: Where
 ): Verdict | null | undefined {
   // Asking through VariantGate's own MCP server needs no approval first;
   // the MCP server may have a key when the hook does not.
@@ -56,6 +58,13 @@ export function answeredBeforeAsking(
     ((kind === "qwen-code" || kind === "droid") && !namesTool(call));
   if (unread) {
     return ["deny", "The hook could not read this call, so it was blocked."];
+  }
+  // The plugin runs the hook before Write and Edit too, only to catch an
+  // edit to Claude Code's own settings; every other edit is left to Claude
+  // Code's own rules.
+  const edit = kind === "claude-code" ? editCheck(call, where) : undefined;
+  if (edit !== undefined) {
+    return edit === "ask" ? undefined : null;
   }
   // Claude Code's own questions to the person at the terminal, such as a
   // multiple-choice question or a plan to accept, stay at the terminal.

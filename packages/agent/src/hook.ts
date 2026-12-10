@@ -85,7 +85,7 @@ export async function toolHook(
     return 0;
   }
   const call = parseCall(text);
-  const early = answeredBeforeAsking(call, kind, apiUrl);
+  const early = answeredBeforeAsking(call, kind, apiUrl, io);
   if (early !== undefined) {
     if (early) {
       io.stdout(JSON.stringify(printable(kind, false, ...early)));

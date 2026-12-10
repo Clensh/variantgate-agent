@@ -27,15 +27,31 @@ async function pluginFile(path: string): Promise<Record<string, unknown>> {
   return JSON.parse(await readFile(url, "utf8"));
 }
 
-/** The plugin's one PreToolUse hook group. */
-async function hookGroup() {
+/** The plugin's PreToolUse hook group for `matcher`. */
+async function hookGroup(matcher = "Bash") {
   const file = await pluginFile("hooks/hooks.json");
   const groups = (file.hooks as Record<string, unknown[]>).PreToolUse as {
     hooks: { command: string; timeout: number; type: string }[];
     matcher: string;
   }[];
-  expect(groups).toHaveLength(1);
-  return groups[0];
+  expect(groups.map((group) => group.matcher)).toEqual([
+    "Bash",
+    "Write|Edit|MultiEdit",
+  ]);
+  return groups.find((group) => group.matcher === matcher);
+}
+
+/** Whether the edit group starts the hook for `call`, which prints "asked". */
+async function editAsks(call: Record<string, unknown>): Promise<boolean> {
+  const group = await hookGroup("Write|Edit|MultiEdit");
+  const command = group?.hooks[0]?.command.replace(
+    `${NPX_COMMAND} hook claude-code`,
+    "sh -c 'cat >/dev/null; printf asked'"
+  );
+  const child = run("bash", ["-c", command ?? ""]);
+  child.child.stdin?.end(JSON.stringify(call));
+  const { stdout } = await child;
+  return stdout === "asked";
 }
 
 /** The key and address the hook command would hand the hook, in `env`. */
@@ -67,6 +83,16 @@ describe("the Claude Code plugin", () => {
       ],
       matcher: "Bash",
     });
+  });
+
+  it("starts the hook before a Write or Edit that may touch Claude Code's settings, and skips other edits without starting npx", async () => {
+    const settings = { tool_input: { file_path: "/u/.claude/Settings.json" } };
+    const plugins = { tool_input: { file_path: "/u/.claude/plugins/x.json" } };
+    const source = { tool_input: { file_path: "src/app.ts" } };
+
+    expect(await editAsks(settings)).toBe(true);
+    expect(await editAsks(plugins)).toBe(true);
+    expect(await editAsks(source)).toBe(false);
   });
 
   it("hands the hook the key and address saved in the plugin's options", async () => {
