@@ -1,0 +1,35 @@
+{
+  "name": "openclaw-variantgate",
+  "version": "0.1.0",
+  "description": "Ask a person in VariantGate before OpenClaw runs a shell command or code.",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "approvals",
+    "human-in-the-loop",
+    "variantgate"
+  ],
+  "homepage": "https://variantgate.com/docs/integrations/openclaw",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Clensh/openclaw-variantgate.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "index.js",
+    "gate.js",
+    "client.js",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.7"
+    }
+  }
+}

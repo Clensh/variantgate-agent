@@ -1,0 +1,51 @@
+{
+  "id": "variantgate",
+  "name": "VariantGate approvals",
+  "description": "Ask a person before OpenClaw runs a shell command or code. Each call goes to your VariantGate inbox (phone notification, Slack, Teams, Telegram or email); it runs only after an explicit yes, and rules you write answer the routine ones.",
+  "categories": ["security"],
+  "activation": { "onStartup": true },
+  "uiHints": {
+    "agentKey": {
+      "label": "Agent key",
+      "placeholder": "gl_...",
+      "sensitive": true
+    },
+    "tools": { "label": "Tools to ask about" },
+    "waitSeconds": { "label": "Seconds to wait" },
+    "agentName": { "label": "Agent name" },
+    "apiUrl": { "label": "API address" }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "agentKey": {
+        "type": "string",
+        "description": "An agent key (gl_...) from the Agents page at https://variantgate.com/login. It can ask, never approve. Without one (and without VARIANTGATE_KEY), every gated call is blocked."
+      },
+      "tools": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": ["exec", "process", "code_execution"],
+        "description": "Tool names whose calls wait for a person. A name ending in * covers every tool that starts with it."
+      },
+      "waitSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 590,
+        "default": 110,
+        "description": "How long one call waits for an answer before it is blocked as still waiting."
+      },
+      "agentName": {
+        "type": "string",
+        "default": "OpenClaw",
+        "description": "The name people see on each request."
+      },
+      "apiUrl": {
+        "type": "string",
+        "default": "https://api.variantgate.com",
+        "description": "Leave it as it is unless you run VariantGate yourself."
+      }
+    }
+  }
+}

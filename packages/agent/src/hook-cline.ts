@@ -1,16 +1,19 @@
 /**
  * What differs for Cline's `PreToolUse` hook (Cline CLI 3).
  *
- * Cline runs every file named `PreToolUse` (with or without an extension
- * such as `.sh`) in its hook folders, `~/.cline/hooks` among them, before
- * every tool call: there is no matcher, so the hook itself lets the tools
- * that only look go ahead. It sends `{ tool_call: { name, input },
- * preToolUse: { toolName, parameters }, workspaceRoots }` and reads
- * `{ cancel, errorMessage }` from the last line of the hook's output.
+ * Cline runs every file named `PreToolUse` (with no extension, or one of a
+ * fixed list such as `.sh` or `.py`) in its hook folders, `~/.cline/hooks`
+ * among them, before every tool call: there is no matcher, so the hook
+ * itself lets the tools that only look go ahead. It sends `{ tool_call:
+ * { name, input }, preToolUse: { toolName, parameters }, workspaceRoots }`
+ * and reads `{ cancel, errorMessage }` from the hook's whole output, which
+ * must be one JSON value (Cline 3.0.76: a line printed before it makes the
+ * output unreadable, and the call runs), so this hook prints nothing else.
  * `cancel: true` stops the whole task, not only the call; Cline has no way
- * for a hook to skip one call. A hook that runs out of time (120 seconds),
- * exits with an error, or prints something that is not JSON is ignored, and
- * the call goes ahead, so this hook prints its answer well inside that time.
+ * for a hook to skip one call. Cline never reads the exit code. A hook that
+ * runs out of time (120 seconds), crashes without printing, or prints
+ * something that is not JSON is ignored, and the call goes ahead, so this
+ * hook prints its answer well inside that time.
  * An MCP tool reaches the hook as `<server>__<tool>`, with characters other
  * than letters, digits, `_` and `-` made `_`. A name with one `__` is split
  * there into `mcp.<server>.<tool>`, the shape the other hooks send; with

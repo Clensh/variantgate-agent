@@ -2,7 +2,7 @@
 
 [![VariantGate on Glama](https://glama.ai/mcp/connectors/com.variantgate/approvals/badges/score.svg)](https://glama.ai/mcp/connectors/com.variantgate/approvals)
 
-**Ask a person before your AI agent acts.** Hooks, plugins and middleware that send an agent's shell commands and tool calls to a person (phone notification, Slack, Teams, Telegram, email or the web inbox) and let the call run only after an explicit yes. For Claude Code, Codex, Gemini CLI, Copilot CLI, Qwen Code, Cursor, Hermes Agent, LangChain, Pydantic AI, Dify, Open WebUI and any MCP client. MIT licensed.
+**Ask a person before your AI agent acts.** Hooks, plugins and middleware that send an agent's shell commands and tool calls to a person (phone notification, Slack, Teams, Telegram, email or the web inbox) and let the call run only after an explicit yes. For Claude Code, Codex, Gemini CLI, Copilot CLI, Qwen Code, Cursor, Hermes Agent, OpenClaw, LangChain, Pydantic AI, Dify, Open WebUI and any MCP client. MIT licensed.
 
 ![One real run: an agent's terminal runs variantgate run for git push and waits, the request appears in the VariantGate inbox on a phone-sized screen, Approve is tapped, and the push runs.](https://variantgate.com/demo/approval-loop-wide.webp)
 
@@ -33,11 +33,22 @@ qwen extensions install Clensh/variantgate-agent:variantgate
 copilot plugin marketplace add Clensh/variantgate-agent && copilot plugin install variantgate@variantgate
 # Hermes Agent (paste an agent key from the Agents page when asked)
 hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable && hermes plugins config variantgate
+# OpenClaw (the plugin lives in its own repository, Clensh/openclaw-variantgate)
+openclaw plugins install git:github.com/Clensh/openclaw-variantgate && openclaw config set plugins.entries.variantgate.config.agentKey gl_your_key
 # Cursor, Cline, OpenCode, Kilo Code, Factory Droid or Amp (writes the hook into the agent's settings)
 npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz setup cursor
 # Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability
 pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
 ```
+
+**OpenClaw plugin:** install it from its own repository (OpenClaw installs a whole repository, so the plugin in `integrations/openclaw` is mirrored there) and give it an agent key:
+
+```sh
+openclaw plugins install git:github.com/Clensh/openclaw-variantgate
+openclaw config set plugins.entries.variantgate.config.agentKey gl_your_key
+```
+
+Before OpenClaw runs an `exec`, `process` or `code_execution` call, the hook asks and waits up to 110 seconds. Only an explicit, unchanged yes lets that one call run; a no, a missing or wrong key and any error block it. A call still waiting is blocked, and the same call made again in the session runs once someone has approved it. Details: [OpenClaw guide](https://variantgate.com/docs/integrations/openclaw?utm_source=github&utm_medium=readme).
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token ([MCP docs](https://variantgate.com/docs/mcp?utm_source=github&utm_medium=readme)). **Open WebUI:** import the tool from [its community listing](https://openwebui.com/posts/18849562-30e8-4e6b-8028-1b2527ab9417). **Dify:** the Marketplace listing is in review; a self-hosted Dify can install [the package file](https://variantgate.com/docs/integrations/dify?utm_source=github&utm_medium=readme) now.
 
@@ -56,6 +67,7 @@ The open-source (MIT) clients that agents use to ask:
 | [`integrations/dify`](integrations/dify) | A Dify tool plugin: Ask for approval returns `allowed`, true only after an explicit yes, for an IF/ELSE gate in front of the node that acts; Report outcome records how it went. |
 | [`integrations/open-webui`](integrations/open-webui) | An Open WebUI tool: the model calls `ask_for_approval` before it acts and reads `ALLOWED` only after an explicit yes. |
 | [`integrations/hermes`](integrations/hermes) | A Hermes Agent plugin: a `pre_tool_call` hook that sends each `terminal` and `execute_code` call to a person and lets it run only after an explicit yes. |
+| [`integrations/openclaw`](integrations/openclaw) | An OpenClaw plugin (also published as [Clensh/openclaw-variantgate](https://github.com/Clensh/openclaw-variantgate) for `openclaw plugins install git:`): a `before_tool_call` hook that sends each `exec`, `process` and `code_execution` call to a person and lets it run only after an explicit yes. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval, the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
