@@ -2,13 +2,15 @@
  * VariantGate approvals for OpenClaw.
  *
  * A `before_tool_call` hook sends each gated tool call (by default `exec`,
- * `process` and `code_execution`) to a person in VariantGate and lets it run
- * only after an explicit yes. A missing key, an error, a no or no answer
+ * `process` and `code_execution`, plus any file change to OpenClaw's own
+ * settings) to a person in VariantGate and lets it run only after an
+ * explicit yes. A missing key, an error, a no or no answer
  * blocks the call.
  */
 
 import { Client } from "./client.js";
 import { DEFAULT_TOOLS, Gate, gated, waitSeconds } from "./gate.js";
+import { touchesOpenClaw } from "./self-edit.js";
 
 const DEFAULT_AGENT = "OpenClaw";
 const DEFAULT_API_URL = "https://api.variantgate.com";
@@ -46,15 +48,17 @@ export function settingsOf(config = {}, env = process.env) {
 export function hookFor(settings, gate) {
   return async (event, ctx = {}) => {
     const toolName = String(event?.toolName ?? "");
-    if (!gated(toolName, settings.tools)) {
+    const params =
+      event?.params && typeof event.params === "object" ? event.params : {};
+    const asked =
+      gated(toolName, settings.tools) || touchesOpenClaw(toolName, params);
+    if (!asked) {
       return;
     }
     if (!settings.key) {
       return { block: true, blockReason: noKey(toolName) };
     }
     try {
-      const params =
-        event?.params && typeof event.params === "object" ? event.params : {};
       const session = String(ctx.sessionKey ?? ctx.sessionId ?? "");
       const message = await gate.decide(
         toolName,

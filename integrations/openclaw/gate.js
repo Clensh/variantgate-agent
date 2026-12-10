@@ -57,6 +57,9 @@ export function summaryOf(toolName, params) {
   if (typeof code === "string" && code.trim()) {
     return cut(`Run code: ${code.trim().split("\n")[0]}`, MAX_SUMMARY);
   }
+  if (typeof params.path === "string" && params.path.trim()) {
+    return cut(`Change the file ${params.path.trim()}`, MAX_SUMMARY);
+  }
   if (toolName === "process" && typeof params.action === "string") {
     return cut(`Use a running process: ${params.action}`, MAX_SUMMARY);
   }
