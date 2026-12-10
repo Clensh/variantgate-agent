@@ -2,9 +2,50 @@
 
 [![VariantGate on Glama](https://glama.ai/mcp/connectors/com.variantgate/approvals/badges/score.svg)](https://glama.ai/mcp/connectors/com.variantgate/approvals)
 
-Human approval for the actions your AI agents take. Before an agent sends an email, moves money, deploys or deletes data, it asks. A person approves or denies it from the inbox, Slack, Teams, Telegram or email. Standing rules answer the routine cases, and every decision is recorded.
+**Ask a person before your AI agent acts.** Hooks, plugins and middleware that send an agent's shell commands and tool calls to a person (phone notification, Slack, Teams, Telegram, email or the web inbox) and let the call run only after an explicit yes. For Claude Code, Codex, Gemini CLI, Copilot CLI, Qwen Code, Cursor, Hermes Agent, LangChain, Pydantic AI, Dify, Open WebUI and any MCP client. MIT licensed.
 
-This repository holds the open-source (MIT) clients that agents use to ask:
+![One real run: an agent's terminal runs variantgate run for git push and waits, the request appears in the VariantGate inbox on a phone-sized screen, Approve is tapped, and the push runs.](https://variantgate.com/demo/approval-loop-wide.webp)
+
+*One real run, recorded on a local copy of VariantGate with a demo workspace. The tap mark is drawn in.*
+
+Why not just the agent's own permission prompt? That prompt only works while you sit at the terminal, and once you turn it off (`--yolo`, `--dangerously-skip-permissions`, allow-all) nothing asks at all. With VariantGate the question reaches you wherever you are, rules a workspace owner writes answer the routine cases, one inbox covers every agent, and each decision is recorded with who made it.
+
+## Install
+
+First sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
+
+```sh
+npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz login
+```
+
+Then one line for your agent:
+
+```sh
+# Claude Code
+claude plugin marketplace add Clensh/variantgate-agent && claude plugin install variantgate@variantgate
+# Codex (then trust the hook under /hooks)
+codex plugin marketplace add Clensh/variantgate-agent && codex plugin add variantgate@variantgate
+# Gemini CLI
+gemini extensions install https://github.com/Clensh/variantgate-agent
+# Qwen Code
+qwen extensions install Clensh/variantgate-agent:variantgate
+# GitHub Copilot CLI
+copilot plugin marketplace add Clensh/variantgate-agent && copilot plugin install variantgate@variantgate
+# Hermes Agent (paste an agent key from the Agents page when asked)
+hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable && hermes plugins config variantgate
+# Cursor, Cline, OpenCode, Kilo Code, Factory Droid or Amp (writes the hook into the agent's settings)
+npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz setup cursor
+# Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability
+pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
+```
+
+**Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token ([MCP docs](https://variantgate.com/docs/mcp?utm_source=github&utm_medium=readme)). **Open WebUI:** import the tool from [its community listing](https://openwebui.com/posts/18849562-30e8-4e6b-8028-1b2527ab9417). **Dify:** the Marketplace listing is in review; a self-hosted Dify can install [the package file](https://variantgate.com/docs/integrations/dify?utm_source=github&utm_medium=readme) now.
+
+What each one asks about, how long it waits and what happens without an answer is under [Per-agent details](#per-agent-details). Guides for 30+ agents and frameworks: [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations?utm_source=github&utm_medium=readme). To see the loop before installing anything, the [playground](https://variantgate.com/playground?utm_source=github&utm_medium=readme) runs it in your browser.
+
+## What is in this repository
+
+The open-source (MIT) clients that agents use to ask:
 
 | Path | What it is |
 |---|---|
@@ -21,11 +62,7 @@ This repository holds the open-source (MIT) clients that agents use to ask:
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
 | [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
 
-The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com). It is free for 100 requests a month, with no card, and hosted in Germany.
-
-![One real run: an agent's terminal runs variantgate run for git push and waits, the request appears in the VariantGate inbox on a phone-sized screen, Approve is tapped, and the push runs.](https://variantgate.com/demo/approval-loop-wide.webp)
-
-*One real run, recorded on a local copy of VariantGate with a demo workspace. The tap mark is drawn in.*
+The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com/?utm_source=github&utm_medium=readme). It is free for 100 requests a month, with no card, and hosted in Germany.
 
 ## How it works
 
@@ -35,11 +72,9 @@ The approval service itself (the inbox, rules, record and API) is hosted at [var
 
 Before anyone decides, VariantGate checks the request. It flags a summary that doesn't match the details (`"Refund €20"` over an amount of 2,000), untrusted input that steered the request, and actions that are unusual for that agent. A flagged request is never approved by a rule on its own.
 
-## Quick start
+## Per-agent details
 
-Create a free workspace at [variantgate.com](https://variantgate.com/login), then pick the path that fits.
-
-**A coding agent (Claude Code, Codex, Cursor, Gemini CLI and others):** one command signs in from the terminal and installs the hook.
+**Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): one command signs in from the terminal and writes the hook into the agent's settings. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid` or `amp`.
 
 ```sh
 npx -y https://variantgate.com/sdk/variantgate-agent-0.27.0.tgz setup claude-code
@@ -84,6 +119,15 @@ codex plugin add variantgate@variantgate
 ```
 
 Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook until you do. Before Codex runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer, a missing key or an unreachable approvals service blocks the command, and Codex is told why. If npx cannot start the hook at all, Codex runs the command. Details: [Codex guide](https://variantgate.com/docs/integrations/codex).
+
+**Hermes Agent plugin:** install it from this repository and paste an agent key from the Agents page when asked (it is kept as `VARIANTGATE_KEY` in Hermes's `.env`), then restart the gateway or the Desktop app:
+
+```sh
+hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable
+hermes plugins config variantgate
+```
+
+Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits up to 25 seconds. Only an explicit, unchanged yes lets that one call run; a no, a missing or wrong key and any error block it. A call still waiting is blocked, and the same call made again in the session runs once someone has approved it. Hermes's own dangerous-command check still applies. Details: [Hermes guide](https://variantgate.com/docs/integrations/hermes?utm_source=github&utm_medium=readme).
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
 
@@ -151,10 +195,6 @@ variantgate run --action deploy.production --summary "Deploy v2.14" -- ./deploy.
 ```
 
 The Python packages are on PyPI: [variantgate](https://pypi.org/project/variantgate/), [langchain-variantgate](https://pypi.org/project/langchain-variantgate/) and [pydantic-ai-variantgate](https://pypi.org/project/pydantic-ai-variantgate/). Until the TypeScript package is on npm, it installs from variantgate.com, as shown above. Setup guides for 30+ agents and frameworks (LangGraph, OpenAI Agents SDK, CrewAI, Pydantic AI, Vercel AI SDK, Mastra, n8n, GitHub Actions and more) are at [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations).
-
-## Try it without an account
-
-The [playground](https://variantgate.com/playground) runs the whole loop in your browser: an agent asks, you decide, and you see what the agent sees.
 
 ## Development
 
