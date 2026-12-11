@@ -15,6 +15,11 @@ import {
 } from "./hook-droid.js";
 import { GEMINI_HOOK_WAIT_SECONDS, geminiAnswer } from "./hook-gemini.js";
 import {
+  GOOSE_HOOK_WAIT_SECONDS,
+  GOOSE_MAX_WAIT_SECONDS,
+  gooseAnswer,
+} from "./hook-goose.js";
+import {
   OPENCODE_HOOK_WAIT_SECONDS,
   OPENCODE_MAX_WAIT_SECONDS,
   opencodeAnswer,
@@ -65,6 +70,9 @@ export function printable(
   }
   if (kind === "droid") {
     return droidAnswer(plain, reason);
+  }
+  if (kind === "goose") {
+    return gooseAnswer(plain, reason);
   }
   // Amp's plugin reads the same answer OpenCode's does.
   if (kind === "opencode" || kind === "kilo" || kind === "amp") {
@@ -130,6 +138,7 @@ const WAITS: Record<HookClient, [string, number]> = {
   cursor: ["VARIANTGATE_CURSOR_HOOK_WAIT", CURSOR_HOOK_WAIT_SECONDS],
   droid: ["VARIANTGATE_DROID_HOOK_WAIT", DROID_HOOK_WAIT_SECONDS],
   gemini: ["VARIANTGATE_GEMINI_HOOK_WAIT", GEMINI_HOOK_WAIT_SECONDS],
+  goose: ["VARIANTGATE_GOOSE_HOOK_WAIT", GOOSE_HOOK_WAIT_SECONDS],
   kilo: ["VARIANTGATE_KILO_HOOK_WAIT", OPENCODE_HOOK_WAIT_SECONDS],
   opencode: ["VARIANTGATE_OPENCODE_HOOK_WAIT", OPENCODE_HOOK_WAIT_SECONDS],
   "qwen-code": ["VARIANTGATE_QWEN_HOOK_WAIT", QWEN_HOOK_WAIT_SECONDS],
@@ -157,6 +166,10 @@ export function waitSeconds(
   // Droid runs the call when the hook outlives its timeout.
   if (kind === "droid") {
     return Math.min(wait, DROID_MAX_WAIT_SECONDS);
+  }
+  // goose blocks a hook that outlives the plugin's timeout: answer first.
+  if (kind === "goose") {
+    return Math.min(wait, GOOSE_MAX_WAIT_SECONDS);
   }
   const plugin = kind === "opencode" || kind === "kilo" || kind === "amp";
   return plugin ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;

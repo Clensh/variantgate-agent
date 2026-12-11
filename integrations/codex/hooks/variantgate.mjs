@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.29.0, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.30.0, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.29.0";
+	VERSION$1 = "0.30.0";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -1350,6 +1350,75 @@ var init_hook_gemini = __esmMin((() => {
 		["google_web_search", ["web.search", (t) => `Search the web for: ${t("query")}`]]
 	]);
 }));
+// packages/agent/src/hook-goose.ts
+/**
+* Whether the call only looks: one of the tools above, or `read_image` on a
+* local file. An image fetched from the web can carry data out in its
+* address, so that one waits for a yes.
+*/
+function gooseOnlyLooks(name, input) {
+	if (name === "read_image") return !WEB_ADDRESS.test(String(input.source ?? "").trim());
+	return GOOSE_LOOK_ONLY.has(name);
+}
+/**
+* The action and summary for one of goose's tools. The action names are the
+* ones the Claude Code hook uses, so one set of rules covers both. An
+* extension's tool arrives as `<extension>__<tool>`.
+*/
+function describeGooseTool(name, text) {
+	const known = GOOSE_TOOLS.get(name);
+	if (known) {
+		const [action, describe] = known;
+		return [action, describe(text)];
+	}
+	const parts = name.split(EXTENSION_JOIN);
+	const [extension = "", tool = ""] = parts;
+	if (parts.length === 2 && extension !== "" && tool !== "" && !extension.endsWith("_") && !tool.startsWith("_")) return [mcpAction(extension, tool), `Use ${tool} from the ${extension} extension`];
+	return [namedAction("tool", name), `Use the ${name} tool`];
+}
+/**
+* What goose reads back: nothing on a yes, so the call runs, and a block
+* with the reason otherwise.
+*/
+function gooseAnswer(permission, reason) {
+	return permission === "allow" ? null : {
+		decision: "block",
+		reason
+	};
+}
+/**
+* goose's answer before anyone is asked: a block for a call that names no
+* tool, nothing (a yes) for a tool that only looks, `undefined` to ask.
+*/
+function gooseBeforeAsking(call) {
+	const name = typeof call.tool_name === "string" ? call.tool_name.trim() : "";
+	if (name === "") return ["deny", "The hook could not read this call, so it was blocked."];
+	const input = call.tool_input;
+	return gooseOnlyLooks(name, typeof input === "object" && input !== null && !Array.isArray(input) ? input : {}) ? null : void 0;
+}
+var GOOSE_LOOK_ONLY, WEB_ADDRESS, GOOSE_TOOLS, EXTENSION_JOIN;
+var init_hook_goose = __esmMin((() => {
+	init_mcp_action();
+	GOOSE_LOOK_ONLY = /* @__PURE__ */ new Set([
+		"tree",
+		"analyze",
+		"load",
+		"load_skill",
+		"apps__list_apps",
+		"extensionmanager__list_resources",
+		"extensionmanager__read_resource",
+		"extensionmanager__search_available_extensions"
+	]);
+	WEB_ADDRESS = /^https?:/iu;
+	GOOSE_TOOLS = /* @__PURE__ */ new Map([
+		["shell", ["shell.run", (t) => `Run the command: ${t("command")}`]],
+		["write", ["file.write", (t) => `Write the file ${t("path")}`]],
+		["edit", ["file.edit", (t) => `Edit the file ${t("path")}`]],
+		["read_image", ["web.fetch", (t) => `Fetch ${t("source")}`]],
+		["delegate", ["tool.delegate", (t) => `Hand a task to a subagent: ${t("instructions") || t("source")}`]]
+	]);
+	EXTENSION_JOIN = "__";
+}));
 // packages/agent/src/hook-opencode.ts
 function record(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
@@ -1565,6 +1634,7 @@ function printable(kind, onRequest, permission, reason) {
 	if (kind === "cline") return clineAnswer(plain, reason);
 	if (kind === "codex") return codexAnswer(plain, reason);
 	if (kind === "droid") return droidAnswer(plain, reason);
+	if (kind === "goose") return gooseAnswer(plain, reason);
 	if (kind === "opencode" || kind === "kilo" || kind === "amp") return opencodeAnswer(plain, reason);
 	return answer(kind === "qwen-code" ? plain : permission, reason);
 }
@@ -1614,6 +1684,7 @@ function waitSeconds(env, kind) {
 	if (kind === "cline") return Math.min(wait, 90);
 	if (kind === "qwen-code") return Math.min(wait, 35);
 	if (kind === "droid") return Math.min(wait, 110);
+	if (kind === "goose") return Math.min(wait, 130);
 	return kind === "opencode" || kind === "kilo" || kind === "amp" ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
 }
 var PERMISSION_REQUEST, WAITS;
@@ -1624,6 +1695,7 @@ var init_hook_answer = __esmMin((() => {
 	init_hook_cursor();
 	init_hook_droid();
 	init_hook_gemini();
+	init_hook_goose();
 	init_hook_opencode();
 	init_hook_qwen();
 	PERMISSION_REQUEST = "PermissionRequest";
@@ -1636,6 +1708,7 @@ var init_hook_answer = __esmMin((() => {
 		cursor: ["VARIANTGATE_CURSOR_HOOK_WAIT", 40],
 		droid: ["VARIANTGATE_DROID_HOOK_WAIT", 100],
 		gemini: ["VARIANTGATE_GEMINI_HOOK_WAIT", 40],
+		goose: ["VARIANTGATE_GOOSE_HOOK_WAIT", 120],
 		kilo: ["VARIANTGATE_KILO_HOOK_WAIT", 300],
 		opencode: ["VARIANTGATE_OPENCODE_HOOK_WAIT", 300],
 		"qwen-code": ["VARIANTGATE_QWEN_HOOK_WAIT", 30]
@@ -1658,6 +1731,45 @@ function hostedReason(io, kind, missing) {
 	const how = `run \`${`${commandName(io, DEFAULT_API_URL)} login`}\` in a terminal: it opens the browser to sign in or make a free account, then saves a key here. Or sign up at ${`${PACKAGE_SITE}/login?from=hook-${kind}`}, make a key on the Agents page and set VARIANTGATE_KEY to it.`;
 	return `${missing === "Set VARIANTGATE_KEY to an agent key, or run `variantgate login`." ? "No VariantGate agent key on this computer, so this call was not run." : `This call was not run: ${missing.startsWith("Set VARIANTGATE_KEY to an agent key, or run `variantgate login`.") ? missing.slice(NO_KEY.length).trim() : missing}`} To add a key, the user can ${how}`;
 }
+// packages/agent/src/patch-files.ts
+/**
+* The words of `text` that look like paths: a dot or a slash, no flag, no
+* web address.
+*/
+function pathWords(text) {
+	return text.split(WORD_BREAK).filter((word) => word.length > 0 && word.length <= MAX_PATH && !word.startsWith("-") && (word.includes(".") || word.includes("/")) && !(word.includes("://") && !word.toLowerCase().startsWith("file://")));
+}
+/**
+* The files a cut argument names, at most 50, each once: the files a patch
+* in it changes, then every word that looks like a path.
+*/
+function cutPaths(text) {
+	return [.../* @__PURE__ */ new Set([...patchedFiles(text), ...pathWords(text)])].slice(0, MAX_FILES);
+}
+/** The files `text` names as a patch, at most 50, each once. */
+function patchedFiles(text) {
+	const files = /* @__PURE__ */ new Set();
+	for (const line of text.split("\n")) for (const header of HEADERS) {
+		const groups = header.exec(line.trim())?.groups ?? {};
+		for (const path of [groups.from, groups.path]) {
+			const file = path?.trim().slice(0, MAX_PATH);
+			if (file && file !== "/dev/null" && files.size < MAX_FILES) files.add(file);
+		}
+	}
+	return [...files];
+}
+var MAX_FILES, MAX_PATH, HEADERS, WORD_BREAK;
+var init_patch_files = __esmMin((() => {
+	MAX_FILES = 50;
+	MAX_PATH = 300;
+	HEADERS = [
+		/^\*\*\* (?:Add|Update|Delete) File: (?<path>.+)$/iu,
+		/^\*\*\* Move to: (?<path>.+)$/iu,
+		/^(?:\+\+\+|---) (?:[ab]\/)?(?<path>.+?)(?:\t.*)?$/u,
+		/^diff --git a\/(?<from>.+?) b\/(?<path>.+)$/u
+	];
+	WORD_BREAK = /[\s'";|&<>()`=]+/u;
+}));
 // packages/agent/src/setup-opencode.ts
 /**
 * Adding the approval hook to OpenCode: a plugin file of its own,
@@ -2818,107 +2930,10 @@ var init_setup_targets = __esmMin((() => {
 		"qwen-code": QWEN
 	};
 }));
-// packages/agent/src/usage.ts
-init_setup_targets();
-/** What `variantgate` prints when it is called wrongly. */
-const USAGE = `Usage:
-  variantgate ask --action ACTION --summary TEXT [options]
-  variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
-  variantgate withdraw REQUEST_ID
-  variantgate outcome REQUEST_ID succeeded|failed [--note TEXT]
-  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp
-  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp [--print] [--name NAME] [--no-browser]
-  variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
-  variantgate login [--name NAME] [--no-browser]
-  variantgate logout
-  variantgate mcp-proxy --name NAME [--look-only TOOLS] [--wait SECONDS] -- COMMAND [ARGS...]
-
-Options for ask and run:
-  --amount N --currency EUR   the money the action would move
-  --details JSON              facts for the person deciding, as a JSON object
-  --agent NAME                defaults to $VARIANTGATE_AGENT or "cli"
-  --run ID                    the run (one job or session) it belongs to;
-                              defaults to $VARIANTGATE_RUN. A person can stop
-                              a run: then nothing in it is approved
-  --timeout SECONDS           stop waiting after this long (default: 15 minutes)
-  --json                      print the request as JSON on stdout
-
-setup logs in if needed, then adds the approval hook to that agent's own
-settings (~/.claude/settings.json, ~/.codex/config.toml,
-~/.gemini/settings.json, ~/.cursor/hooks.json,
-~/.copilot/hooks/variantgate.json, ~/.cline/hooks/PreToolUse or
-~/.config/opencode/plugins/variantgate.js,
-~/.qwen/settings.json, ~/.config/kilo/plugins/variantgate.js,
-~/.factory/settings.json or ~/.config/amp/plugins/variantgate.ts), keeping
-the old file beside it.
---print only prints the entry to add.
-
-setup claude-desktop, setup vscode and setup mcp --file PATH put every
-stdio MCP server in that client's settings file behind mcp-proxy, keeping
-the old file beside it. Servers variantgate.com has sorted tool by tool let
-their read-only tools through; every other call asks. --undo puts each
-server back on its own command.
-
-login connects this computer to a workspace in the browser and saves an
-agent key in ~/.config/variantgate/credentials.json ($VARIANTGATE_CONFIG_DIR
-changes the folder). The other commands use VARIANTGATE_KEY if it is set,
-else the saved key. logout deletes the saved key; revoke it on the Agents page.
-
-mcp-proxy starts the stdio MCP server COMMAND and stands between it and the
-MCP client: tools named in --look-only (comma-separated) run at once, every
-other tool call is asked as mcp.NAME.TOOL and reaches the server only once
-approved. A call unanswered after --wait seconds (default 45) tells the model
-to call again; the same call then waits on the same request (--timeout,
-default 15 minutes).
-
-The hooks send the agent's session as the run (such as claude-code:ID), and
-mcp-proxy one run per process; VARIANTGATE_RUN sets it instead.
-
-Reads VARIANTGATE_KEY, and VARIANTGATE_API_URL (default https://api.variantgate.com).
-Exit codes: 0 approved, 1 not approved, 2 mistake or unreachable API,
-3 approved only with changes: do only the approved version it prints.
-run never runs COMMAND on a changed approval.
-login and setup: 0 connected, 1 denied in the browser, 2 expired or refused.`;
-// packages/agent/src/patch-files.ts
-/**
-* The words of `text` that look like paths: a dot or a slash, no flag, no
-* web address.
-*/
-function pathWords(text) {
-	return text.split(WORD_BREAK).filter((word) => word.length > 0 && word.length <= MAX_PATH && !word.startsWith("-") && (word.includes(".") || word.includes("/")) && !(word.includes("://") && !word.toLowerCase().startsWith("file://")));
-}
-/**
-* The files a cut argument names, at most 50, each once: the files a patch
-* in it changes, then every word that looks like a path.
-*/
-function cutPaths(text) {
-	return [.../* @__PURE__ */ new Set([...patchedFiles(text), ...pathWords(text)])].slice(0, MAX_FILES);
-}
-/** The files `text` names as a patch, at most 50, each once. */
-function patchedFiles(text) {
-	const files = /* @__PURE__ */ new Set();
-	for (const line of text.split("\n")) for (const header of HEADERS) {
-		const groups = header.exec(line.trim())?.groups ?? {};
-		for (const path of [groups.from, groups.path]) {
-			const file = path?.trim().slice(0, MAX_PATH);
-			if (file && file !== "/dev/null" && files.size < MAX_FILES) files.add(file);
-		}
-	}
-	return [...files];
-}
-var MAX_FILES, MAX_PATH, HEADERS, WORD_BREAK;
-var init_patch_files = __esmMin((() => {
-	MAX_FILES = 50;
-	MAX_PATH = 300;
-	HEADERS = [
-		/^\*\*\* (?:Add|Update|Delete) File: (?<path>.+)$/iu,
-		/^\*\*\* Move to: (?<path>.+)$/iu,
-		/^(?:\+\+\+|---) (?:[ab]\/)?(?<path>.+?)(?:\t.*)?$/u,
-		/^diff --git a\/(?<from>.+?) b\/(?<path>.+)$/u
-	];
-	WORD_BREAK = /[\s'";|&<>()`=]+/u;
-}));
 // packages/agent/src/hook-request.ts
+function isHookClient(value) {
+	return HOOK_CLIENTS.includes(value);
+}
 /** The approval request a tool call stands for. */
 function requestFor(received, kind = "claude-code") {
 	if (kind === "copilot") return copilotRequest(received);
@@ -2939,9 +2954,10 @@ function requestFor(received, kind = "claude-code") {
 	const call = received;
 	const name = typeof call.tool_name === "string" ? call.tool_name : "unknown";
 	const input = isRecord(call.tool_input) ? call.tool_input : {};
-	const details = boundDetails(call.cwd ? {
+	const cwd = call.cwd ?? call.working_dir;
+	const details = boundDetails(cwd ? {
 		...input,
-		cwd: call.cwd
+		cwd
 	} : input);
 	const text = (field) => String(input[field] ?? "");
 	const [action, summary] = describeFor(kind, call, name, text);
@@ -2960,6 +2976,7 @@ function describeFor(kind, call, name, text) {
 	if (kind === "gemini") return describeGeminiTool(name, text, call.mcp_context);
 	if (kind === "qwen-code") return describeQwenTool(name, text);
 	if (kind === "droid") return describeDroidTool(name, text);
+	if (kind === "goose") return describeGooseTool(name, text);
 	return describeTool(name, text, kind === "cursor" || call.cursor_version !== void 0);
 }
 /**
@@ -3033,7 +3050,7 @@ function boundDetails(details) {
 		cut_paths: [...named].slice(0, MAX_CUT_PATHS)
 	} : bounded;
 }
-var MAX_SUMMARY, MAX_DETAIL, SPACE, MAX_CUT_PATHS, MAX_ACTION, PLUGIN_SHAPED;
+var MAX_SUMMARY, MAX_DETAIL, SPACE, MAX_CUT_PATHS, MAX_ACTION, HOOK_CLIENTS, PLUGIN_SHAPED;
 var init_hook_request = __esmMin((() => {
 	init_hook_amp();
 	init_hook_cline();
@@ -3041,16 +3058,19 @@ var init_hook_request = __esmMin((() => {
 	init_hook_cursor();
 	init_hook_droid();
 	init_hook_gemini();
+	init_hook_goose();
 	init_hook_opencode();
 	init_hook_qwen();
 	init_mcp_action();
 	init_patch_files();
 	init_run();
+	init_setup_targets();
 	MAX_SUMMARY = 2e3;
 	MAX_DETAIL = 1e3;
 	SPACE = /\s/u;
 	MAX_CUT_PATHS = 50;
 	MAX_ACTION = 200;
+	HOOK_CLIENTS = [...TOOLS, "goose"];
 	PLUGIN_SHAPED = /* @__PURE__ */ new Set([
 		"cline",
 		"opencode",
@@ -3058,6 +3078,67 @@ var init_hook_request = __esmMin((() => {
 		"amp"
 	]);
 }));
+// packages/agent/src/usage.ts
+init_hook_request();
+/** What `variantgate` prints when it is called wrongly. */
+const USAGE = `Usage:
+  variantgate ask --action ACTION --summary TEXT [options]
+  variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
+  variantgate withdraw REQUEST_ID
+  variantgate outcome REQUEST_ID succeeded|failed [--note TEXT]
+  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|goose
+  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp [--print] [--name NAME] [--no-browser]
+  variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
+  variantgate login [--name NAME] [--no-browser]
+  variantgate logout
+  variantgate mcp-proxy --name NAME [--look-only TOOLS] [--wait SECONDS] -- COMMAND [ARGS...]
+
+Options for ask and run:
+  --amount N --currency EUR   the money the action would move
+  --details JSON              facts for the person deciding, as a JSON object
+  --agent NAME                defaults to $VARIANTGATE_AGENT or "cli"
+  --run ID                    the run (one job or session) it belongs to;
+                              defaults to $VARIANTGATE_RUN. A person can stop
+                              a run: then nothing in it is approved
+  --timeout SECONDS           stop waiting after this long (default: 15 minutes)
+  --json                      print the request as JSON on stdout
+
+setup logs in if needed, then adds the approval hook to that agent's own
+settings (~/.claude/settings.json, ~/.codex/config.toml,
+~/.gemini/settings.json, ~/.cursor/hooks.json,
+~/.copilot/hooks/variantgate.json, ~/.cline/hooks/PreToolUse or
+~/.config/opencode/plugins/variantgate.js,
+~/.qwen/settings.json, ~/.config/kilo/plugins/variantgate.js,
+~/.factory/settings.json or ~/.config/amp/plugins/variantgate.ts), keeping
+the old file beside it.
+--print only prints the entry to add.
+
+setup claude-desktop, setup vscode and setup mcp --file PATH put every
+stdio MCP server in that client's settings file behind mcp-proxy, keeping
+the old file beside it. Servers variantgate.com has sorted tool by tool let
+their read-only tools through; every other call asks. --undo puts each
+server back on its own command.
+
+login connects this computer to a workspace in the browser and saves an
+agent key in ~/.config/variantgate/credentials.json ($VARIANTGATE_CONFIG_DIR
+changes the folder). The other commands use VARIANTGATE_KEY if it is set,
+else the saved key. logout deletes the saved key; revoke it on the Agents page.
+
+mcp-proxy starts the stdio MCP server COMMAND and stands between it and the
+MCP client: tools named in --look-only (comma-separated) run at once, every
+other tool call is asked as mcp.NAME.TOOL and reaches the server only once
+approved. A call unanswered after --wait seconds (default 45) tells the model
+to call again; the same call then waits on the same request (--timeout,
+default 15 minutes).
+
+The hooks send the agent's session as the run (such as claude-code:ID), and
+mcp-proxy one run per process; VARIANTGATE_RUN sets it instead.
+
+Reads VARIANTGATE_KEY, and VARIANTGATE_API_URL (default https://api.variantgate.com).
+Exit codes: 0 approved, 1 not approved, 2 mistake or unreachable API,
+3 approved only with changes: do only the approved version it prints.
+run never runs COMMAND on a changed approval.
+login and setup: 0 connected, 1 denied in the browser, 2 expired or refused.`;
 // packages/agent/src/mcp-gate.ts
 /**
 * The request once it is settled, or as it stands after `waitSeconds`. The
@@ -3100,7 +3181,6 @@ var init_mcp_gate = __esmMin((() => {
 	init_cancel_window();
 	init_client();
 	init_errors();
-	init_hook_request();
 	init_mcp_action();
 	init_run();
 	LOOK_ONLY = { pass: true };
@@ -4488,7 +4568,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz")) {
+	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}
@@ -4504,6 +4584,7 @@ var init_setup = __esmMin((() => {
 	init_login();
 	init_replace_file();
 	init_setup_program();
+	init_setup_targets();
 	init_version();
 	SETTINGS_MODE = 384;
 	INBOX$1 = "https://variantgate.com/inbox";
@@ -4778,25 +4859,31 @@ function namesTool(call) {
 */
 function answeredBeforeAsking(call, kind, apiUrl, where) {
 	if (kind === "cursor" && asksThroughUs(call, apiUrl)) return ["allow", "A call to the approvals service itself."];
-	if (kind === "cline") return clineBeforeAsking(call);
-	if (kind === "opencode") return opencodeBeforeAsking(call);
-	if (kind === "kilo") return kiloBeforeAsking(call);
-	if (kind === "amp") return ampBeforeAsking(call);
+	const own = OWN_EARLY[kind];
+	if (own) return own(call);
 	if (kind === "cursor" && !readsAs(call) || kind === "copilot" && !readsAsCopilot(call) || (kind === "qwen-code" || kind === "droid") && !namesTool(call)) return ["deny", "The hook could not read this call, so it was blocked."];
 	const edit = kind === "claude-code" ? editCheck(call, where) : void 0;
 	if (edit !== void 0) return edit === "ask" ? void 0 : null;
 	if (kind === "claude-code" && call.hook_event_name === "PermissionRequest" && TERMINAL_TOOLS.has(call.tool_name ?? "")) return null;
 }
-var TERMINAL_TOOLS;
+var TERMINAL_TOOLS, OWN_EARLY;
 var init_hook_early = __esmMin((() => {
 	init_claude_self_edit();
 	init_hook_amp();
 	init_hook_cline();
 	init_hook_copilot();
 	init_hook_cursor();
+	init_hook_goose();
 	init_hook_kilo();
 	init_hook_opencode();
 	TERMINAL_TOOLS = /* @__PURE__ */ new Set(["AskUserQuestion", "ExitPlanMode"]);
+	OWN_EARLY = {
+		amp: ampBeforeAsking,
+		cline: clineBeforeAsking,
+		goose: gooseBeforeAsking,
+		kilo: kiloBeforeAsking,
+		opencode: opencodeBeforeAsking
+	};
 }));
 // packages/agent/src/hook-verdict.ts
 /**
@@ -4950,7 +5037,7 @@ init_command();
 init_credentials();
 init_errors();
 init_hook_answer();
-init_setup_targets();
+init_hook_request();
 const OPTIONS = {
 	action: { type: "string" },
 	agent: { type: "string" },
@@ -5069,7 +5156,7 @@ async function outcome(io, [id, result], note) {
 	return 0;
 }
 async function hook(io, [kind]) {
-	if (!isTool(kind)) {
+	if (!isHookClient(kind)) {
 		const { NO_TOOL } = await Promise.resolve().then(() => (init_setup_command(), setup_command_exports));
 		throw new UsageError(NO_TOOL);
 	}

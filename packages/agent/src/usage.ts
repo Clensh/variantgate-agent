@@ -5,7 +5,7 @@ export const USAGE = `Usage:
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
   variantgate outcome REQUEST_ID succeeded|failed [--note TEXT]
-  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp
+  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|goose
   variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp [--print] [--name NAME] [--no-browser]
   variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
   variantgate login [--name NAME] [--no-browser]

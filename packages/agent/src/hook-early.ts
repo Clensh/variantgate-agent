@@ -10,6 +10,7 @@ import { PERMISSION_REQUEST, type Permission } from "./hook-answer.js";
 import { clineBeforeAsking } from "./hook-cline.js";
 import { readsAsCopilot } from "./hook-copilot.js";
 import { asksThroughUs, readsAs } from "./hook-cursor.js";
+import { gooseBeforeAsking } from "./hook-goose.js";
 import { kiloBeforeAsking } from "./hook-kilo.js";
 import { opencodeBeforeAsking } from "./hook-opencode.js";
 import type { HookClient, ToolCall } from "./hook-request.js";
@@ -18,6 +19,17 @@ type Verdict = [Permission, string];
 
 /** Tools whose permission request is a question for the person at the terminal. */
 const TERMINAL_TOOLS = new Set(["AskUserQuestion", "ExitPlanMode"]);
+
+/** Clients whose calls have early answers of their own. */
+const OWN_EARLY: Partial<
+  Record<HookClient, (call: ToolCall) => Verdict | null | undefined>
+> = {
+  amp: ampBeforeAsking,
+  cline: clineBeforeAsking,
+  goose: gooseBeforeAsking,
+  kilo: kiloBeforeAsking,
+  opencode: opencodeBeforeAsking,
+};
 
 /** Whether a call in Claude Code's shape says which tool it is. */
 function namesTool(call: ToolCall): boolean {
@@ -39,17 +51,9 @@ export function answeredBeforeAsking(
   if (kind === "cursor" && asksThroughUs(call, apiUrl)) {
     return ["allow", "A call to the approvals service itself."];
   }
-  if (kind === "cline") {
-    return clineBeforeAsking(call);
-  }
-  if (kind === "opencode") {
-    return opencodeBeforeAsking(call);
-  }
-  if (kind === "kilo") {
-    return kiloBeforeAsking(call);
-  }
-  if (kind === "amp") {
-    return ampBeforeAsking(call);
+  const own = OWN_EARLY[kind];
+  if (own) {
+    return own(call);
   }
   // A call the hook cannot read is never put to a person as "unknown".
   const unread =

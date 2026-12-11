@@ -2,7 +2,8 @@
  * A `PreToolUse` hook for Claude Code and Codex, a `BeforeTool` hook for
  * Gemini CLI, and `beforeShellExecution` / `beforeMCPExecution` hooks for
  * Cursor, a `preToolUse` hook for GitHub Copilot CLI, a `PreToolUse`
- * hook file for Cline, the plugin `setup opencode` writes for OpenCode (and
+ * hook file for Cline, a `PreToolUse` hook from the goose plugin, the plugin
+ * `setup opencode` writes for OpenCode (and
  * `setup kilo` for Kilo) and `PreToolUse` hooks for Qwen Code and Factory
  * Droid:
  * before the agent

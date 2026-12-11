@@ -10,12 +10,13 @@ import {
 import { type CursorCall, describeCursorCall } from "./hook-cursor.js";
 import { describeDroidTool } from "./hook-droid.js";
 import { describeGeminiTool, type McpContext } from "./hook-gemini.js";
+import { describeGooseTool } from "./hook-goose.js";
 import { type OpencodeCall, opencodeRequest } from "./hook-opencode.js";
 import { describeQwenTool } from "./hook-qwen.js";
 import { mcpAction } from "./mcp-action.js";
 import { cutPaths, pathWords } from "./patch-files.js";
 import { toolRun } from "./run.js";
-import type { Tool } from "./setup-targets.js";
+import { TOOLS, type Tool } from "./setup-targets.js";
 import type { ApprovalRequest } from "./types.js";
 
 const MAX_SUMMARY = 2000;
@@ -29,7 +30,13 @@ const SPACE = /\s/u;
 const MAX_CUT_PATHS = 50;
 const MAX_ACTION = 200;
 
-export type HookClient = Tool;
+/** The clients `variantgate hook` answers: every setup target, and goose, whose plugin is its only setup. */
+export const HOOK_CLIENTS: readonly HookClient[] = [...TOOLS, "goose"];
+export type HookClient = Tool | "goose";
+
+export function isHookClient(value: string | undefined): value is HookClient {
+  return (HOOK_CLIENTS as readonly (string | undefined)[]).includes(value);
+}
 
 /**
  * What a client sends its hook on stdin: `PreToolUse`, `BeforeTool`,
@@ -52,7 +59,7 @@ export interface ToolCall
   mcp_context?: McpContext;
   /** Claude Code's permission mode, such as `bypassPermissions`. */
   permission_mode?: unknown;
-  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's and Droid's session. */
+  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's, Droid's and goose's session. */
   session_id?: unknown;
   /** Copilot CLI's session. */
   sessionId?: unknown;
@@ -60,6 +67,8 @@ export interface ToolCall
   taskId?: unknown;
   tool_input?: Record<string, unknown>;
   tool_name?: string;
+  /** goose's folder for the session. */
+  working_dir?: string;
 }
 
 /** The approval request a tool call stands for. */
@@ -90,7 +99,8 @@ export function requestFor(
   const call = received as ToolCall;
   const name = typeof call.tool_name === "string" ? call.tool_name : "unknown";
   const input = isRecord(call.tool_input) ? call.tool_input : {};
-  const shown = call.cwd ? { ...input, cwd: call.cwd } : input;
+  const cwd = call.cwd ?? call.working_dir;
+  const shown = cwd ? { ...input, cwd } : input;
   const details = boundDetails(shown);
   const text = (field: string) => String(input[field] ?? "");
   const [action, summary] = describeFor(kind, call, name, text);
@@ -133,6 +143,9 @@ function describeFor(
   }
   if (kind === "droid") {
     return describeDroidTool(name, text);
+  }
+  if (kind === "goose") {
+    return describeGooseTool(name, text);
   }
   return describeTool(
     name,

@@ -23,8 +23,8 @@ import { approvedVersion, describe, RunStoppedError } from "./errors.js";
 import type { Host } from "./hook.js";
 import { printable } from "./hook-answer.js";
 import { hookKey } from "./hook-no-key.js";
+import { isHookClient } from "./hook-request.js";
 import type { McpPipes } from "./mcp-proxy.js";
-import { isTool } from "./setup-targets.js";
 import type { ApprovalRequest, Decision, Outcome } from "./types.js";
 import { USAGE } from "./usage.js";
 
@@ -224,7 +224,7 @@ async function outcome(
 }
 
 async function hook(io: Io, [kind]: string[]): Promise<number> {
-  if (!isTool(kind)) {
+  if (!isHookClient(kind)) {
     const { NO_TOOL } = await import("./setup-command.js");
     throw new UsageError(NO_TOOL);
   }

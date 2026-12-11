@@ -1,0 +1,14 @@
+{
+  "name": "variantgate",
+  "version": "0.30.0",
+  "description": "Ask a person before goose runs a shell command, changes a file, starts a subagent or uses an extension tool. Approve or deny from the VariantGate inbox, your phone, Slack or Telegram.",
+  "author": {
+    "name": "VariantGate",
+    "email": "support@variantgate.com",
+    "url": "https://variantgate.com"
+  },
+  "homepage": "https://variantgate.com/docs/integrations/goose",
+  "repository": "https://github.com/Clensh/variantgate-goose",
+  "license": "MIT",
+  "keywords": ["approvals", "human-in-the-loop", "hooks", "security", "goose"]
+}
