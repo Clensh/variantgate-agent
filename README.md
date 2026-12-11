@@ -73,7 +73,7 @@ The open-source (MIT) clients that agents use to ask:
 | [`integrations/openclaw`](integrations/openclaw) | An OpenClaw plugin (also published as [Clensh/openclaw-variantgate](https://github.com/Clensh/openclaw-variantgate) for `openclaw plugins install git:`): a `before_tool_call` hook that sends each `exec`, `process` and `code_execution` call to a person and lets it run only after an explicit yes. |
 | [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval (run from a bundled copy of `packages/agent` in the plugin, so nothing is downloaded when it runs), the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
-| [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
+| [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval (run from [`hooks/variantgate.mjs`](hooks), a bundled copy of `packages/agent`, so nothing is downloaded when it runs), and the same two skills. |
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
 | [`examples`](examples) | Runnable examples: a [LangGraph refund](examples/langgraph-refund) that pauses at an interrupt until a person approves, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
 
@@ -120,10 +120,10 @@ copilot plugin install variantgate@variantgate
 
 What it does, and what it doesn't:
 
-- Before Copilot runs a shell command, creates or edits a file, fetches a page or calls an MCP tool, the hook asks and waits up to 100 seconds for a person (or a rule) to answer. Tools that only look (`view`, `grep`, `glob` and the like) are not asked about.
+- Before Copilot runs a shell command, creates or edits a file, fetches a page or calls an MCP tool, the hook asks and waits up to two minutes for a person (or a rule) to answer. Tools that only look (`view`, `grep`, `glob` and the like) are not asked about.
 - A no, an expired request, no answer in time, a missing key or an unreachable service all block the call, and Copilot is told why. The hook never answers yes for Copilot: an approved call still goes through Copilot's own permission checks and `--deny-tool` rules.
 - The two skills come along. `adding-approvals-to-code` helps when you build an agent of your own; `asking-for-approval` stays idle in Copilot, because it needs the approvals MCP server, and with the hook every call waits anyway.
-- It needs a VariantGate workspace (free for 100 requests a month). The hook runs the MIT client in [`packages/agent`](packages/agent) through `npx`, pinned to one version. Details: [Copilot CLI guide](https://variantgate.com/docs/integrations/copilot-cli).
+- It needs a VariantGate workspace (free for 100 requests a month). The hook runs `hooks/variantgate.mjs`, the MIT client in [`packages/agent`](packages/agent) bundled into the plugin from the same commit, so nothing is downloaded when it runs (it needs Node.js 20 or later; if it cannot start, Copilot denies the call). Details: [Copilot CLI guide](https://variantgate.com/docs/integrations/copilot-cli).
 
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 

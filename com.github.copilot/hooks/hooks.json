@@ -2,11 +2,12 @@
   "hooks": {
     "preToolUse": [
       {
-        "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz hook copilot",
+        "bash": "node \"$COPILOT_PLUGIN_ROOT/hooks/variantgate.mjs\" hook copilot",
         "env": {
-          "VARIANTGATE_COPILOT_HOOK_WAIT": "100"
+          "VARIANTGATE_COPILOT_HOOK_WAIT": "120"
         },
         "matcher": "(?!(?:view|grep|glob|rg|read_bash|list_bash|stop_bash|ask_user|report_intent|fetch_copilot_cli_documentation|skill|sql|session_store_sql|read_agent|list_agents|update_todo|think)$).*",
+        "powershell": "node (Join-Path $env:COPILOT_PLUGIN_ROOT 'hooks/variantgate.mjs') hook copilot",
         "timeoutSec": 150,
         "type": "command"
       }
