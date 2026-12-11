@@ -30,7 +30,7 @@ var __exportAll = (all, no_symbols) => {
 	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return target;
 };
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/cancel-window.ts
+// packages/agent/src/cancel-window.ts
 /**
 * Whether the request is approved but still in its cancel window. Read from
 * what the API says, not from this machine's clock: until the API itself
@@ -81,7 +81,7 @@ function describeWithdrawn(decision) {
 	return `withdrawn: it would have gone ahead only at ${goesAheadAt(decision)}, after its cancel window, and the wait ended first, so it was taken back and nothing goes ahead`;
 }
 var init_cancel_window = __esmMin((() => {}));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/errors.ts
+// packages/agent/src/errors.ts
 /** A short, safe description of anything thrown. */
 function errorMessage(error) {
 	return error instanceof Error ? error.message : String(error);
@@ -175,7 +175,7 @@ var init_errors = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/guard.ts
+// packages/agent/src/guard.ts
 /** What `ApprovalClient.guard` does; see there. */
 async function guardAction(client, request, act, options) {
 	const asked = await client.ask(request, HOLD_SECONDS$1);
@@ -202,7 +202,7 @@ var init_guard = __esmMin((() => {
 	HOLD_SECONDS$1 = 30;
 	NOT_DONE_AS_CHANGED = "not done: the approval changed the request, and this agent can only do what it asked";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/http.ts
+// packages/agent/src/http.ts
 /** The error for an API that could not be reached at all. */
 function unreachable(cause) {
 	const message = cause instanceof Error ? cause.message : String(cause);
@@ -222,7 +222,7 @@ function refusal$1(json, status) {
 var init_http = __esmMin((() => {
 	init_errors();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mandate.ts
+// packages/agent/src/mandate.ts
 /**
 * Asks for a mandate in the request's run (or the client's), and waits
 * until it is decided or `timeoutMs` is up. A request still pending then is
@@ -255,7 +255,7 @@ var HOLD_SECONDS;
 var init_mandate = __esmMin((() => {
 	HOLD_SECONDS = 30;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/on-behalf.ts
+// packages/agent/src/on-behalf.ts
 /** The path of `run`'s lock. Throws when there is no run to lock. */
 function onBehalfPath(run) {
 	if (run === void 0) throw new ApprovalApiError("an on-behalf-of lock belongs to a run: pass a run, or give the client one", "invalid_request", 0);
@@ -271,7 +271,7 @@ function onBehalfBody(lock) {
 var init_on_behalf = __esmMin((() => {
 	init_errors();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/plan.ts
+// packages/agent/src/plan.ts
 /** The path of `run`'s plan. Throws when there is no run to plan. */
 function planPath(run) {
 	if (run === void 0) throw new ApprovalApiError("a plan belongs to a run: pass a run, or give the client one", "invalid_request", 0);
@@ -305,7 +305,7 @@ var init_plan = __esmMin((() => {
 	init_errors();
 	NOT_FOUND$1 = 404;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/preview-limits.ts
+// packages/agent/src/preview-limits.ts
 function textProblem(field, text, max, required = false) {
 	if (text === void 0) return required ? `\`preview.${field}\` is required` : void 0;
 	if (typeof text !== "string") return `\`preview.${field}\` must be text`;
@@ -381,7 +381,7 @@ var init_preview_limits = __esmMin((() => {
 	};
 	length = (text) => Array.from(text).length;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/run.ts
+// packages/agent/src/run.ts
 /**
 * `value` as a run id the API accepts: each character it does not accept
 * becomes `_`, and it is cut to 200. `undefined` when nothing is left.
@@ -401,7 +401,7 @@ var init_run = __esmMin((() => {
 	RUN_STOPPED = "A person stopped this run in VariantGate. Do not retry; tell the user.";
 	NOT_ALLOWED = /[^A-Za-z0-9._:-]/gu;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/run-link.ts
+// packages/agent/src/run-link.ts
 /** `value` as a run id, or a refusal naming `what` when nothing is left. */
 function checkedRun(value, what) {
 	const id = runId(value);
@@ -420,7 +420,7 @@ var init_run_link = __esmMin((() => {
 	init_errors();
 	init_run();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/client.ts
+// packages/agent/src/client.ts
 /** A short, safe description of anything thrown. */
 function messageOf(error) {
 	return errorMessage(error);
@@ -632,20 +632,20 @@ var init_client = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/command.ts
+// packages/agent/src/command.ts
 var DEFAULT_API_URL, UsageError;
 var init_command = __esmMin((() => {
 	DEFAULT_API_URL = "https://api.variantgate.com";
 	UsageError = class extends Error {};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/version.ts
+// packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
 	VERSION$1 = "0.29.0";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/command-name.ts
+// packages/agent/src/command-name.ts
 /** Whether this run came through npx, so `variantgate` is not on the PATH. */
 function ranThroughNpx(io) {
 	return NPX_FOLDER.test(io.script);
@@ -672,7 +672,7 @@ var init_command_name = __esmMin((() => {
 	PLAIN_LOGIN = "`variantgate login`";
 	BUNDLED_RUNNER = /(?:^|[/\\])variantgate\.mjs$/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/replace-file.ts
+// packages/agent/src/replace-file.ts
 /** Writing a file so that a half-written one never takes the place of a good one. */
 /**
 * Writes `text` to a new file next to `path`, readable only as `mode` says,
@@ -694,7 +694,7 @@ var PRIVATE_FOLDER;
 var init_replace_file = __esmMin((() => {
 	PRIVATE_FOLDER = 448;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/credentials.ts
+// packages/agent/src/credentials.ts
 /**
 * The agent key `variantgate login` saves, and which key a command uses:
 * VARIANTGATE_KEY first, then the saved one, but only for the API it was
@@ -791,7 +791,7 @@ var init_credentials = __esmMin((() => {
 	NO_KEY = "Set VARIANTGATE_KEY to an agent key, or run `variantgate login`.";
 	CredentialsError = class extends Error {};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/client-for.ts
+// packages/agent/src/client-for.ts
 /**
 * The client for VARIANTGATE_KEY, or else the key `variantgate login` saved.
 * With `lenient`, a saved key that cannot be read counts as none.
@@ -815,7 +815,7 @@ var init_client_for = __esmMin((() => {
 	init_command_name();
 	init_credentials();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-action.ts
+// packages/agent/src/mcp-action.ts
 /**
 * The action an MCP tool call is asked about as: `mcp.<server>.<tool>`, the
 * same shape for every hook client.
@@ -855,7 +855,7 @@ var init_mcp_action = __esmMin((() => {
 	FINGERPRINT_HEX = 12;
 	LEFT_AS_IS = /[.!'()*~]/gu;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-amp.ts
+// packages/agent/src/hook-amp.ts
 function record$2(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
 }
@@ -987,7 +987,7 @@ var init_hook_amp = __esmMin((() => {
 		edit_file: ["file.edit", "Edit the file"]
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-cline.ts
+// packages/agent/src/hook-cline.ts
 function record$1(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
 }
@@ -1087,7 +1087,7 @@ var init_hook_cline = __esmMin((() => {
 	EDGE_UNDERSCORE = /^_|_$/u;
 	NEEDS_QUOTES = /[\s'"$`\\;|&<>()*?#~{}[\]]|^$/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-copilot.ts
+// packages/agent/src/hook-copilot.ts
 function text$3(value) {
 	return typeof value === "string" ? value : "";
 }
@@ -1159,7 +1159,7 @@ var init_hook_copilot = __esmMin((() => {
 	COPILOT_MATCHER = `(?!(?:${LOOK_ONLY_TOOLS$1.join("|")})$).*`;
 	MAX_ACTION$1 = 200;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-cursor.ts
+// packages/agent/src/hook-cursor.ts
 function text$2(value) {
 	return typeof value === "string" ? value : "";
 }
@@ -1256,7 +1256,7 @@ var init_hook_cursor = __esmMin((() => {
 		"report_outcome"
 	]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-droid.ts
+// packages/agent/src/hook-droid.ts
 /**
 * The action and summary for one of Droid's tools. The action names are the
 * ones the Claude Code hook uses, so one set of rules covers both.
@@ -1313,7 +1313,7 @@ var init_hook_droid = __esmMin((() => {
 	]);
 	MCP_JOIN = "___";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-gemini.ts
+// packages/agent/src/hook-gemini.ts
 /** The JSON Gemini CLI reads from a `BeforeTool` hook. */
 function geminiAnswer(permission, reason) {
 	return permission === "allow" ? {
@@ -1350,7 +1350,7 @@ var init_hook_gemini = __esmMin((() => {
 		["google_web_search", ["web.search", (t) => `Search the web for: ${t("query")}`]]
 	]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-opencode.ts
+// packages/agent/src/hook-opencode.ts
 function record(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
 }
@@ -1505,7 +1505,7 @@ var init_hook_opencode = __esmMin((() => {
 		write: ["file.write", "Write or create the file"]
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-qwen.ts
+// packages/agent/src/hook-qwen.ts
 /**
 * The action and summary for one of Qwen Code's tools. The action names are
 * the ones the Claude Code hook uses, so one set of rules covers both.
@@ -1554,7 +1554,7 @@ var init_hook_qwen = __esmMin((() => {
 		["web_search", ["web.search", (t) => `Search the web for: ${t("query")}`]]
 	]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-answer.ts
+// packages/agent/src/hook-answer.ts
 /** What to print for this client and event, or `null` for nothing. */
 function printable(kind, onRequest, permission, reason) {
 	if (onRequest) return permissionAnswer(permission, reason);
@@ -1641,7 +1641,7 @@ var init_hook_answer = __esmMin((() => {
 		"qwen-code": ["VARIANTGATE_QWEN_HOOK_WAIT", 30]
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-no-key.ts
+// packages/agent/src/hook-no-key.ts
 init_client_for();
 init_hook_answer();
 init_command();
@@ -1658,7 +1658,7 @@ function hostedReason(io, kind, missing) {
 	const how = `run \`${`${commandName(io, DEFAULT_API_URL)} login`}\` in a terminal: it opens the browser to sign in or make a free account, then saves a key here. Or sign up at ${`${PACKAGE_SITE}/login?from=hook-${kind}`}, make a key on the Agents page and set VARIANTGATE_KEY to it.`;
 	return `${missing === "Set VARIANTGATE_KEY to an agent key, or run `variantgate login`." ? "No VariantGate agent key on this computer, so this call was not run." : `This call was not run: ${missing.startsWith("Set VARIANTGATE_KEY to an agent key, or run `variantgate login`.") ? missing.slice(NO_KEY.length).trim() : missing}`} To add a key, the user can ${how}`;
 }
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-opencode.ts
+// packages/agent/src/setup-opencode.ts
 /**
 * Adding the approval hook to OpenCode: a plugin file of its own,
 * `~/.config/opencode/plugins/variantgate.js` (under `$XDG_CONFIG_HOME` when
@@ -1865,7 +1865,7 @@ function freeze(value) {
 
 `;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-amp.ts
+// packages/agent/src/setup-amp.ts
 /** Amp's plugin export: the `tool.call` handler. */
 function ampTail() {
 	return `// Amp's own helpers read a shell call's command and the files a call
@@ -1943,7 +1943,7 @@ var init_setup_amp = __esmMin((() => {
 		waitVariable: "VARIANTGATE_AMP_HOOK_WAIT"
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-cline.ts
+// packages/agent/src/setup-cline.ts
 /**
 * Adding the approval hook to Cline: a hook file of its own,
 * `~/.cline/hooks/PreToolUse` (`$CLINE_DIR/hooks` when that is set). Cline
@@ -2004,7 +2004,7 @@ var init_setup_cline = __esmMin((() => {
 	OTHER_HOOK = "it is another PreToolUse hook. Cline runs every PreToolUse file in the folder, so save the VariantGate one beside it as PreToolUse.sh";
 	TWICE$1 = "Cline also runs another VariantGate PreToolUse hook (in ~/Documents/Cline/Hooks, or a PreToolUse.sh beside this one), so each call would be asked about twice. Delete one of them.";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-json.ts
+// packages/agent/src/setup-json.ts
 function isObject$1(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -2076,7 +2076,7 @@ var NAMES_ONLY;
 var init_setup_json = __esmMin((() => {
 	NAMES_ONLY = /^[\w|]+$/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-copilot.ts
+// packages/agent/src/setup-copilot.ts
 /**
 * Adding the approval hook to GitHub Copilot CLI: its own file,
 * `~/.copilot/hooks/variantgate.json`, with one `preToolUse` entry for
@@ -2202,7 +2202,7 @@ var init_setup_copilot = __esmMin((() => {
 	ALL_OFF$1 = "Copilot's settings.json has \"disableAllHooks\": true, so Copilot runs no hook, this one included, and no call waits for a yes. Remove that line to turn hooks back on.";
 	TWICE = "Copilot's settings.json runs the VariantGate hook too, so each call would be asked about twice. Remove the preToolUse entry from settings.json, or delete hooks/variantgate.json.";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-cursor.ts
+// packages/agent/src/setup-cursor.ts
 /**
 * Adding the approval hook to Cursor's `~/.cursor/hooks.json`: one entry
 * before every shell command and one before every MCP tool call, each with
@@ -2300,7 +2300,7 @@ var init_setup_cursor = __esmMin((() => {
 	CLAUDE_ALSO_ASKS = "Your Claude Code settings run the VariantGate hook too, and Cursor runs Claude Code's hooks as well, so each shell command and MCP call would be asked about twice. In Cursor, turn off Settings > Agents > Third-Party Imports, or remove that hook if you no longer use Claude Code.";
 	CURSOR_ALSO_ASKS = "Cursor's hooks.json runs the VariantGate hook too, and Cursor runs Claude Code's hooks as well, so in Cursor each shell command would be asked about twice. In Cursor, turn off Settings > Agents > Third-Party Imports.";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-droid.ts
+// packages/agent/src/setup-droid.ts
 /**
 * Adding the approval hook to Factory Droid: one `PreToolUse` group in
 * `~/.factory/settings.json` for every tool but the ones that only look.
@@ -2379,7 +2379,7 @@ var init_setup_droid = __esmMin((() => {
 	SOME_ONLY$1 = "A VariantGate hook in Droid's settings has a matcher that leaves out shell commands, file changes, web fetches or MCP tools, so those run without a yes. Use the matcher from the Factory Droid guide; setup adds no second entry, which would ask twice.";
 	TOO_SHORT$1 = `A VariantGate hook in Droid's settings has a timeout shorter than its wait, and Droid lets a call run when a hook runs out of time. Set its timeout to ${DROID_TIMEOUT_SECONDS}.`;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-kilo.ts
+// packages/agent/src/hook-kilo.ts
 /** The answer for a Kilo call settled without asking, else `undefined`. */
 function kiloBeforeAsking(call) {
 	return opencodeBeforeAsking(call, LOOK_ONLY$1, "Kilo");
@@ -2396,7 +2396,7 @@ var init_hook_kilo = __esmMin((() => {
 	];
 	LOOK_ONLY$1 = new Set(KILO_LOOK_ONLY);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-kilo.ts
+// packages/agent/src/setup-kilo.ts
 function addKiloPlugin(text, spec) {
 	return addPlugin(text, spec, KILO);
 }
@@ -2421,7 +2421,7 @@ var init_setup_kilo = __esmMin((() => {
 		waitVariable: "VARIANTGATE_KILO_HOOK_WAIT"
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-qwen.ts
+// packages/agent/src/setup-qwen.ts
 /**
 * Adding the approval hook to Qwen Code: one `PreToolUse` group in
 * `~/.qwen/settings.json` (`$QWEN_HOME/settings.json`) for every tool but
@@ -2535,7 +2535,7 @@ var init_setup_qwen = __esmMin((() => {
 	TOO_SHORT = `A VariantGate hook in Qwen Code's settings can wait longer than its timeout allows, and Qwen Code lets a call run when a hook runs out of time, after 60 seconds at most. Set its timeout to 60 and ${WAIT_NAME} to 30 or less.`;
 	ALL_OFF = "These settings have \"disableAllHooks\": true, so Qwen Code runs no hook, this one included, and no call waits for a yes. Remove that line to turn hooks back on.";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/toml-hooks.ts
+// packages/agent/src/toml-hooks.ts
 /** How many more `[` than `]` a line opens, leaving out quoted text. */
 function depth(line) {
 	const bare = line.replace(QUOTED, "").replace(COMMENT, "");
@@ -2600,7 +2600,7 @@ var init_toml_hooks = __esmMin((() => {
 	ENTRY = "hooks.PreToolUse";
 	ITS_HOOKS = "hooks.PreToolUse.hooks";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-toml.ts
+// packages/agent/src/setup-toml.ts
 /** The hook entry for `command`, as Codex reads it. */
 function tomlEntry({ command, timeout }) {
 	return `[[hooks.PreToolUse]]
@@ -2628,7 +2628,7 @@ var init_setup_toml = __esmMin((() => {
 		/^\s*\[\s*["']?hooks["']?\s*\.\s*["']?PreToolUse["']?\s*\]/mu
 	];
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-targets.ts
+// packages/agent/src/setup-targets.ts
 /**
 * Where each coding agent keeps its hooks, and how `variantgate setup` adds
 * the approval hook there: the same settings the guides on the website show.
@@ -2818,7 +2818,7 @@ var init_setup_targets = __esmMin((() => {
 		"qwen-code": QWEN
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/usage.ts
+// packages/agent/src/usage.ts
 init_setup_targets();
 /** What `variantgate` prints when it is called wrongly. */
 const USAGE = `Usage:
@@ -2879,7 +2879,7 @@ Exit codes: 0 approved, 1 not approved, 2 mistake or unreachable API,
 3 approved only with changes: do only the approved version it prints.
 run never runs COMMAND on a changed approval.
 login and setup: 0 connected, 1 denied in the browser, 2 expired or refused.`;
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/patch-files.ts
+// packages/agent/src/patch-files.ts
 /**
 * The words of `text` that look like paths: a dot or a slash, no flag, no
 * web address.
@@ -2918,7 +2918,7 @@ var init_patch_files = __esmMin((() => {
 	];
 	WORD_BREAK = /[\s'";|&<>()`=]+/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-request.ts
+// packages/agent/src/hook-request.ts
 /** The approval request a tool call stands for. */
 function requestFor(received, kind = "claude-code") {
 	if (kind === "copilot") return copilotRequest(received);
@@ -3058,7 +3058,7 @@ var init_hook_request = __esmMin((() => {
 		"amp"
 	]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-gate.ts
+// packages/agent/src/mcp-gate.ts
 /**
 * The request once it is settled, or as it stands after `waitSeconds`. The
 * API holds each check open for up to 30 seconds, so the wait is counted in
@@ -3228,7 +3228,7 @@ var init_mcp_gate = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/tool-pins.ts
+// packages/agent/src/tool-pins.ts
 /** Whether `value` is a tool with a usable name. */
 function isNamedTool(value) {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -3275,7 +3275,7 @@ var encoder;
 var init_tool_pins = __esmMin((() => {
 	encoder = new TextEncoder();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-pins.ts
+// packages/agent/src/mcp-pins.ts
 /** The review cannot be read any more: the key or the request is gone. */
 function gone(error) {
 	return error instanceof ApprovalApiError && GONE.has(error.status);
@@ -3381,7 +3381,7 @@ var init_mcp_pins = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-list.ts
+// packages/agent/src/mcp-list.ts
 /** Remembers the client's requests whose answers `pinned` changes. */
 function noteAsked(message, asked) {
 	const { id } = message;
@@ -3444,7 +3444,7 @@ var NOT_SHOWN;
 var init_mcp_list = __esmMin((() => {
 	NOT_SHOWN = "Not run: this tool is new or its definition changed since a person approved it. It stays hidden until someone in the VariantGate workspace approves the new definition in the inbox.";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-proxy.ts
+// packages/agent/src/mcp-proxy.ts
 /** Relays both ways until the server stops, and resolves its exit code. */
 async function relay(input, parts, stopAfterInputMs, wait) {
 	const { server } = parts;
@@ -3622,7 +3622,7 @@ var init_mcp_proxy = __esmMin((() => {
 		passed = /* @__PURE__ */ new Map();
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-proxy-command.ts
+// packages/agent/src/mcp-proxy-command.ts
 var mcp_proxy_command_exports = /* @__PURE__ */ __exportAll({
 	lookOnlyOf: () => lookOnlyOf,
 	mcpProxy: () => mcpProxy
@@ -3710,7 +3710,7 @@ var init_mcp_proxy_command = __esmMin((() => {
 		method: "notifications/tools/list_changed"
 	});
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-program.ts
+// packages/agent/src/setup-program.ts
 /**
 * What the hook that `variantgate setup` writes runs: the installed
 * `variantgate`, by its absolute path so the agent's own PATH does not
@@ -3754,7 +3754,7 @@ var init_setup_program = __esmMin((() => {
 	NPX_MARGIN_SECONDS = 45;
 	PASSING = /node_modules|[/\\]_npx[/\\]|bunx/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-clients.ts
+// packages/agent/src/mcp-clients.ts
 /**
 * The MCP clients whose settings file `variantgate setup` can rewrite, so
 * each server they start runs behind `variantgate mcp-proxy`.
@@ -3811,7 +3811,7 @@ var init_mcp_clients = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-catalog.ts
+// packages/agent/src/mcp-catalog.ts
 /**
 * The first word after the runner's options, and the values they gave; or
 * `undefined` for an option the grammar does not know, since it may take a
@@ -3971,7 +3971,7 @@ var init_mcp_catalog = __esmMin((() => {
 	IMAGE_DIGEST = /@sha256:.*$/u;
 	IMAGE_TAG = /:[^/:]*$/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/mcp-wrap.ts
+// packages/agent/src/mcp-wrap.ts
 function stringsOf(value) {
 	if (value === void 0) return [];
 	return Array.isArray(value) && value.every((word) => typeof word === "string") ? value : void 0;
@@ -4130,7 +4130,7 @@ var init_mcp_wrap = __esmMin((() => {
 	PROXY_PACKAGE = /variantgate-agent|@variantgate\/agent/u;
 	PROXY_PROGRAM = /(?:^|[/\\])variantgate(?:\.cmd|\.exe)?$/iu;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/device-login.ts
+// packages/agent/src/device-login.ts
 /** Starts a login for the computer called `name`. */
 function startLogin(send, apiUrl, name) {
 	return post(send, `${apiUrl}/v1/device-logins`, { name });
@@ -4178,7 +4178,7 @@ var init_device_login = __esmMin((() => {
 		}
 	};
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/login-poll.ts
+// packages/agent/src/login-poll.ts
 /**
 * When to stop waiting, on this computer's clock: `startedAt` plus the
 * seconds the API says the login has left, kept between 1 and 15 minutes,
@@ -4282,7 +4282,7 @@ var init_login_poll = __esmMin((() => {
 	NOT_FOUND_CODE = "not_found";
 	REFUSALS = /* @__PURE__ */ new Map([[402, "no-keys"], [NOT_FOUND, "gone"]]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/login.ts
+// packages/agent/src/login.ts
 var login_exports = /* @__PURE__ */ __exportAll({
 	login: () => login,
 	logout: () => logout
@@ -4394,7 +4394,7 @@ var init_login = __esmMin((() => {
 	FALLBACK_NAME = "computer";
 	SAFE_URL = /^https?:\/\/[\w.:/?=-]+$/u;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup.ts
+// packages/agent/src/setup.ts
 var setup_exports = /* @__PURE__ */ __exportAll({
 	connect: () => connect,
 	keepAndReplace: () => keepAndReplace,
@@ -4509,7 +4509,7 @@ var init_setup = __esmMin((() => {
 	INBOX$1 = "https://variantgate.com/inbox";
 	INSTALL = `npm install --global ${PACKAGE_SITE}/sdk/variantgate-agent-latest.tgz`;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-mcp.ts
+// packages/agent/src/setup-mcp.ts
 /**
 * `variantgate setup claude-desktop|vscode`, or `setup mcp --file PATH`:
 * connect this computer if it is not connected yet, then put every MCP
@@ -4649,7 +4649,7 @@ var init_setup_mcp = __esmMin((() => {
 	BOM = /^\uFEFF/u;
 	GUIDE = "https://variantgate.com/docs/integrations/mcp-proxy";
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/setup-command.ts
+// packages/agent/src/setup-command.ts
 var setup_command_exports = /* @__PURE__ */ __exportAll({
 	NO_TOOL: () => NO_TOOL,
 	setupFor: () => setupFor
@@ -4685,7 +4685,7 @@ var init_setup_command = __esmMin((() => {
 	NO_TOOL = "Name the agent: \"claude-code\", \"codex\", \"gemini\", \"cursor\", \"copilot\", \"cline\", \"opencode\", \"qwen-code\", \"kilo\", \"droid\" or \"amp\".";
 	NO_TARGET = `${NO_TOOL} Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.`;
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/claude-self-edit.ts
+// packages/agent/src/claude-self-edit.ts
 /**
 * Claude Code's file tools can rewrite Claude Code's own settings. Under
 * `--dangerously-skip-permissions` one Write that drops the hooks, or sets
@@ -4767,7 +4767,7 @@ var init_claude_self_edit = __esmMin((() => {
 	ALWAYS_OWN = /^(?:managed-settings\.json|\.claude\.json)$/u;
 	FOLDS_CASE = ["darwin", "win32"].includes(process.platform);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-early.ts
+// packages/agent/src/hook-early.ts
 /** Whether a call in Claude Code's shape says which tool it is. */
 function namesTool(call) {
 	return typeof call.tool_name === "string" && call.tool_name.trim() !== "";
@@ -4798,7 +4798,7 @@ var init_hook_early = __esmMin((() => {
 	init_hook_opencode();
 	TERMINAL_TOOLS = /* @__PURE__ */ new Set(["AskUserQuestion", "ExitPlanMode"]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook-verdict.ts
+// packages/agent/src/hook-verdict.ts
 /**
 * The permission when asking failed, and why. A key that may not ask about
 * this action never will, so the call is denied for every client, and so
@@ -4822,7 +4822,7 @@ var init_hook_verdict = __esmMin((() => {
 	init_errors();
 	init_run();
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/hook.ts
+// packages/agent/src/hook.ts
 var hook_exports = /* @__PURE__ */ __exportAll({ toolHook: () => toolHook });
 /**
 * Reads the tool call, asks, and prints the client's answer, exiting 0. With
@@ -4935,7 +4935,7 @@ var init_hook = __esmMin((() => {
 	STDIN_SECONDS = 5;
 	UNANSWERED = /* @__PURE__ */ new Set(["expired", "withdrawn"]);
 }));
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/cli.ts
+// packages/agent/src/cli.ts
 /**
 * The `variantgate` command: ask a person from a shell script, a CI job or a
 * hook, and let the exit code say whether to go on.
@@ -5125,7 +5125,7 @@ function seconds(text) {
 	if (!Number.isInteger(value) || value <= 0) throw new UsageError("--timeout must be a whole number of seconds.");
 	return value;
 }
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/node-io.ts
+// packages/agent/src/node-io.ts
 /** The real computer, for `bin.ts`: Node's file system, network and clock. */
 function isMissing(error) {
 	return error?.code === "ENOENT";
@@ -5197,7 +5197,7 @@ function nodeSystem() {
 		})
 	};
 }
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/node-mcp.ts
+// packages/agent/src/node-mcp.ts
 /** The real pipes for `variantgate mcp-proxy`: this process's stdin and a child server. */
 /** Exit code for a server that could not be started, as a shell gives it. */
 const NOT_STARTED = 127;
@@ -5248,7 +5248,7 @@ const nodeMcp = {
 	}),
 	start
 };
-// ../../../../../../../private/var/folders/yc/cg2yzjnd1791gjlc7gq_8t000000gn/T/tmp.IdqWOn1tJs/repo/packages/agent/src/bin.ts
+// packages/agent/src/bin.ts
 /** The shell's exit codes for a process ended by each signal. */
 const SIGNAL_EXITS = [["SIGINT", 130], ["SIGTERM", 143]];
 /** How long withdrawing may take once the command is told to stop. */

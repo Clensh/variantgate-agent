@@ -11,8 +11,8 @@
  * scripts/sync-public-repo.sh runs it on the public repository's copy.
  */
 
-import { copyFile, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { copyFile, readFile, realpath, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build, VERSION as ROLLDOWN } from "rolldown";
 
@@ -36,8 +36,9 @@ export async function buildHookRunner(root, outputs) {
   );
   await build({
     // Module comments are paths from here, so the file is the same
-    // whichever folder the build runs in.
-    cwd: resolve(root),
+    // whichever folder the build runs in. Modules resolve to real paths,
+    // so a root reached through a symlink (macOS's /var) is resolved too.
+    cwd: await realpath(root),
     input: join(root, "packages/agent/src/bin.ts"),
     logLevel: "warn",
     output: { codeSplitting: false, file: first, format: "esm" },
