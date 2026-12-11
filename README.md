@@ -66,7 +66,7 @@ The open-source (MIT) clients that agents use to ask:
 | [`packages/python`](packages/python) | `variantgate` for Python 3.9+: a client and a `@require_approval` decorator, standard library only. |
 | [`packages/langchain`](packages/langchain) | `langchain-variantgate`: LangChain 1.x middleware that asks a person before an agent's tool call runs. |
 | [`packages/pydantic-ai`](packages/pydantic-ai) | `pydantic-ai-variantgate`: a Pydantic AI capability that asks a person before an agent's tool call runs. |
-| [`integrations/dify`](integrations/dify) | A Dify tool plugin: Ask for approval returns `allowed`, true only after an explicit yes, for an IF/ELSE gate in front of the node that acts; Report outcome records how it went. |
+| [`integrations/dify`](integrations/dify) | A Dify tool plugin ([on the Dify Marketplace](https://marketplace.dify.ai/plugins/variantgate/variantgate)): Ask for approval returns `allowed`, true only after an explicit yes, for an IF/ELSE gate in front of the node that acts; Report outcome records how it went. |
 | [`integrations/open-webui`](integrations/open-webui) | An Open WebUI tool: the model calls `ask_for_approval` before it acts and reads `ALLOWED` only after an explicit yes. |
 | [`integrations/hermes`](integrations/hermes) | A Hermes Agent plugin: a `pre_tool_call` hook that sends each `terminal` and `execute_code` call to a person and lets it run only after an explicit yes. |
 | [`integrations/github-action`](integrations/github-action) | A GitHub Action (also published as [Clensh/variantgate-approval](https://github.com/Clensh/variantgate-approval) for `uses:`): holds a job until a person approves it and fails the step on anything else. |
