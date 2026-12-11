@@ -1,7 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { qwenEntry } from "./setup-qwen.js";
-import { NPX_COMMAND } from "./version.js";
+
+/** Opens a Qwen Code variable, which it fills in when it loads the manifest. */
+const VARIABLE = "${";
+const SEP = `${VARIABLE}/}`;
+
+/** The runner bundled into the release archive (scripts/build-hook-runner.mjs). */
+const RUNNER = `node "${VARIABLE}extensionPath}${SEP}hooks${SEP}variantgate.mjs" hook qwen-code`;
+
+/** What a hook would need to download something when it runs. */
+const DOWNLOADS = /npx|https?:/u;
 
 /** A manifest the public repository's release archive holds. */
 async function manifest(path: string): Promise<Record<string, unknown>> {
@@ -10,10 +19,10 @@ async function manifest(path: string): Promise<Record<string, unknown>> {
 }
 
 describe("the Qwen Code extension", () => {
-  it("runs the hook exactly as variantgate setup qwen-code writes it through npx", async () => {
+  it("runs the bundled runner exactly as variantgate setup qwen-code would run a command", async () => {
     const written = qwenEntry({
-      command: `${NPX_COMMAND} hook qwen-code`,
-      npx: true,
+      command: RUNNER,
+      npx: false,
       timeout: 0,
       windows: false,
     });
@@ -21,6 +30,7 @@ describe("the Qwen Code extension", () => {
     const qwen = await manifest("qwen-code/qwen-extension.json");
 
     expect({ hooks: qwen.hooks }).toEqual(JSON.parse(written));
+    expect(JSON.stringify(qwen.hooks)).not.toMatch(DOWNLOADS);
   });
 
   it("offers the same MCP server, key setting and context as the Gemini CLI extension", async () => {

@@ -108,7 +108,7 @@ npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 qwen extensions install Clensh/variantgate-agent:variantgate
 ```
 
-Before Qwen Code runs a shell command, changes a file, fetches a page or calls an MCP tool, the hook asks and waits up to 25 seconds (Qwen Code lets a call run when a hook has not answered after 60). A no, no answer or a missing key blocks the call, also under `--yolo`. The key Qwen Code asks for while installing goes only to the MCP server. Details: [Qwen Code guide](https://variantgate.com/docs/integrations/qwen-code).
+Before Qwen Code runs a shell command, changes a file, fetches a page or calls an MCP tool, the hook asks and waits up to 30 seconds (Qwen Code lets a call run when a hook has not answered after 60). A no, no answer or a missing key blocks the call, also under `--yolo`. The hook runs the bundled `hooks/variantgate.mjs` from the archive, so nothing is downloaded when it runs. The key Qwen Code asks for while installing goes only to the MCP server. Details: [Qwen Code guide](https://variantgate.com/docs/integrations/qwen-code).
 
 **GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
 
