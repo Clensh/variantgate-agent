@@ -1,0 +1,16 @@
+{
+  "name": "variantgate-approval-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A GitHub Action that pauses a job until a person approves it in VariantGate.",
+  "homepage": "https://variantgate.com/docs/integrations/github-actions",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Clensh/variantgate-approval.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
+}

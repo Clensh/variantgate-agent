@@ -1,0 +1,38 @@
+name: Self-test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  approved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/stand-in.mjs approve &
+      - id: gate
+        uses: ./
+        with:
+          key: test-key
+          action: deploy.test
+          summary: Deploy
+          details: '{"env": "test"}'
+          api-url: http://127.0.0.1:8787
+      - run: test "${{ steps.gate.outputs.allowed }}" = true
+  denied:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/stand-in.mjs deny &
+      - id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          key: test-key
+          action: deploy.test
+          summary: Deploy
+          api-url: http://127.0.0.1:8787
+      - run: test "${{ steps.gate.outcome }}" = failure && test "${{ steps.gate.outputs.allowed }}" = false

@@ -1,0 +1,52 @@
+name: VariantGate approval
+description: Pause a job until a person approves it from their phone, Slack, Teams, Telegram or email. Works in private repos on any plan.
+author: VariantGate
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  key:
+    description: An agent key from VariantGate (Agents, New key), passed as a secret such as secrets.VARIANTGATE_KEY.
+    required: true
+  action:
+    description: A short name for what the job is about to do, such as deploy.production. Rules match on it.
+    required: true
+  summary:
+    description: One line for the person deciding, such as "Deploy abc123 to production".
+    required: true
+  details:
+    description: Optional JSON object shown to the person deciding. The repository, commit, workflow and run link are added on their own.
+    required: false
+    default: ""
+  agent:
+    description: The name shown in the inbox.
+    required: false
+    default: github-actions
+  ttl-seconds:
+    description: How long the request stays open, 10 seconds to 7 days. Defaults to 15 minutes. Keep the job's timeout-minutes longer.
+    required: false
+    default: ""
+  amount:
+    description: Optional money the job would move, such as "129.00". Needs currency. Rules with a limit go by it.
+    required: false
+    default: ""
+  currency:
+    description: Three-letter currency code of amount, such as EUR.
+    required: false
+    default: ""
+  api-url:
+    description: The VariantGate API.
+    required: false
+    default: https://api.variantgate.com
+outputs:
+  request-id:
+    description: The request's id in VariantGate.
+  status:
+    description: pending, approved, denied, expired or withdrawn.
+  allowed:
+    description: "true only after an explicit, unchanged approval. The step fails otherwise."
+  approved-summary:
+    description: The wording the person approved.
+runs:
+  using: node24
+  main: index.mjs
