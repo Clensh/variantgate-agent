@@ -9,6 +9,7 @@ from typing import Any, Callable, Optional, TypeVar
 from urllib.parse import quote
 
 from . import _http
+from ._address import checked_api_url
 from .cancel_window import in_cancel_window, kept_window, parse_time, window_ends
 from .errors import (
     ApprovalApiError,
@@ -74,7 +75,7 @@ class ApprovalClient:
         if not found_key:
             raise ConfigurationError("Set VARIANTGATE_KEY, or pass key= to the client.")
         url = api_url or env.get("VARIANTGATE_API_URL") or DEFAULT_API_URL
-        self.api_url = url.rstrip("/")
+        self.api_url = checked_api_url(url)
         self.agent = agent or env.get("VARIANTGATE_AGENT") or "agent"
         self.run = run_id(run) or run_id(env.get("VARIANTGATE_RUN"))
         self.timeout = timeout

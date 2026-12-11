@@ -1,3 +1,3 @@
 """The package version. The build reads it from here."""
 
-__version__ = "0.9.1"
+__version__ = "0.9.2"

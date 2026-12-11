@@ -20,6 +20,35 @@ from .types import Decision
 USER_AGENT = f"variantgate-python/{__version__}"
 
 
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """Refuses every redirect, so the key never goes to another address.
+
+    urllib's default opener follows a redirect to any host and keeps the
+    Authorization header. The API never redirects, so any redirect is an
+    error, even one to the same host.
+    """
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> None:
+        fp.close()
+        raise ApprovalApiError(
+            f"the API answered {code} with a redirect, and redirects are never "
+            "followed so the key stays with the address you set",
+            "redirect",
+            code,
+        )
+
+
+_OPENER = urllib.request.build_opener(_NoRedirects)
+
+
 def call(
     url: str,
     key: str,
@@ -59,7 +88,7 @@ def _send(
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         raise _refusal(error.code, error.read()) from None

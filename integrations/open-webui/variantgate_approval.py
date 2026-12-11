@@ -5,7 +5,7 @@ author_url: https://variantgate.com/docs/integrations/open-webui
 git_url: https://github.com/Clensh/variantgate-agent
 description: Ask a person on their phone, Slack, Telegram or email before the model sends, pays, deletes or publishes something. Returns ALLOWED only after an explicit yes.
 required_open_webui_version: 0.6.0
-requirements: variantgate>=0.9.1
+requirements: variantgate>=0.9.2
 version: 0.1.0
 license: MIT
 """

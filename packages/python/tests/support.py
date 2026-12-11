@@ -16,6 +16,15 @@ DROP = object()
 """An answer that closes the connection without responding."""
 
 KEY = "gl_test_key"
+
+
+class Redirect:
+    """An answer that sends the caller to another address."""
+
+    def __init__(self, location: str) -> None:
+        self.location = location
+
+
 FAR_FUTURE = "2100-01-01T00:00:00.123456789Z"
 
 
@@ -100,6 +109,12 @@ class FakeApi:
         status, answer = self.answers.pop(0) if self.answers else (500, None)
         if answer is DROP:
             handler.close_connection = True
+            return
+        if isinstance(answer, Redirect):
+            handler.send_response(status)
+            handler.send_header("location", answer.location)
+            handler.send_header("content-length", "0")
+            handler.end_headers()
             return
         payload = answer if isinstance(answer, bytes) else json.dumps(answer).encode()
         handler.send_response(status)
