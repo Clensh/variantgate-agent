@@ -5,7 +5,7 @@
         "matcher": "Bash",
         "hooks": [
           {
-            "command": "VARIANTGATE_KEY=\"${VARIANTGATE_KEY:-$CLAUDE_PLUGIN_OPTION_AGENT_KEY}\" VARIANTGATE_API_URL=\"${VARIANTGATE_API_URL:-$CLAUDE_PLUGIN_OPTION_API_URL}\" npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz hook claude-code",
+            "command": "VARIANTGATE_KEY=\"${VARIANTGATE_KEY:-$CLAUDE_PLUGIN_OPTION_AGENT_KEY}\" VARIANTGATE_API_URL=\"${VARIANTGATE_API_URL:-$CLAUDE_PLUGIN_OPTION_API_URL}\" node \"${CLAUDE_PLUGIN_ROOT}/hooks/variantgate.mjs\" hook claude-code",
             "onFailure": "block",
             "shell": "bash",
             "timeout": 180,
@@ -17,7 +17,7 @@
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
-            "command": "shopt -s nocasematch; call=$(cat); case \"$call\" in *settings*|*claude.json*|*plugins*) printf '%s' \"$call\" | VARIANTGATE_KEY=\"${VARIANTGATE_KEY:-$CLAUDE_PLUGIN_OPTION_AGENT_KEY}\" VARIANTGATE_API_URL=\"${VARIANTGATE_API_URL:-$CLAUDE_PLUGIN_OPTION_API_URL}\" npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz hook claude-code ;; esac",
+            "command": "shopt -s nocasematch; call=$(cat); case \"$call\" in *settings*|*claude.json*|*plugins*) printf '%s' \"$call\" | VARIANTGATE_KEY=\"${VARIANTGATE_KEY:-$CLAUDE_PLUGIN_OPTION_AGENT_KEY}\" VARIANTGATE_API_URL=\"${VARIANTGATE_API_URL:-$CLAUDE_PLUGIN_OPTION_API_URL}\" node \"${CLAUDE_PLUGIN_ROOT}/hooks/variantgate.mjs\" hook claude-code ;; esac",
             "onFailure": "block",
             "shell": "bash",
             "timeout": 180,

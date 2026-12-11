@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { HOOK_TIMEOUT_SECONDS } from "./setup-program.js";
-import { NPX_COMMAND } from "./version.js";
 
 const run = promisify(execFile);
 
@@ -14,6 +13,12 @@ const EXPANSION = "${";
 function passOn(variable: string, option: string): string {
   return `${variable}="${EXPANSION}${variable}:-$CLAUDE_PLUGIN_OPTION_${option}}"`;
 }
+
+/** What a hook would need to download something when it runs. */
+const DOWNLOADS = /npx|https?:/u;
+
+/** The runner bundled into the plugin (scripts/build-hook-runner.mjs). */
+const RUNNER = `node "${EXPANSION}CLAUDE_PLUGIN_ROOT}/hooks/variantgate.mjs"`;
 
 /** The shell's key and address, or the plugin's options, before the hook runs. */
 const OPTIONS = `${passOn("VARIANTGATE_KEY", "AGENT_KEY")} ${passOn("VARIANTGATE_API_URL", "API_URL")}`;
@@ -45,7 +50,7 @@ async function hookGroup(matcher = "Bash") {
 async function editAsks(call: Record<string, unknown>): Promise<boolean> {
   const group = await hookGroup("Write|Edit|MultiEdit");
   const command = group?.hooks[0]?.command.replace(
-    `${NPX_COMMAND} hook claude-code`,
+    `${RUNNER} hook claude-code`,
     "sh -c 'cat >/dev/null; printf asked'"
   );
   const child = run("bash", ["-c", command ?? ""]);
@@ -58,7 +63,7 @@ async function editAsks(call: Record<string, unknown>): Promise<boolean> {
 async function handedOver(env: Record<string, string>) {
   const group = await hookGroup();
   const command = group?.hooks[0]?.command.replace(
-    `${NPX_COMMAND} hook claude-code`,
+    `${RUNNER} hook claude-code`,
     'sh -c \'printf "%s|%s" "$VARIANTGATE_KEY" "$VARIANTGATE_API_URL"\''
   );
   const { stdout } = await run("bash", ["-c", command ?? ""], {
@@ -68,13 +73,13 @@ async function handedOver(env: Record<string, string>) {
 }
 
 describe("the Claude Code plugin", () => {
-  it("runs the hook variantgate setup claude-code writes through npx before every shell command, and blocks it when the hook cannot run", async () => {
+  it("runs the bundled hook before every shell command, and blocks the command when the hook cannot run", async () => {
     const group = await hookGroup();
 
     expect(group).toEqual({
       hooks: [
         {
-          command: `${OPTIONS} ${NPX_COMMAND} hook claude-code`,
+          command: `${OPTIONS} ${RUNNER} hook claude-code`,
           onFailure: "block",
           shell: "bash",
           timeout: HOOK_TIMEOUT_SECONDS,
@@ -85,7 +90,13 @@ describe("the Claude Code plugin", () => {
     });
   });
 
-  it("starts the hook before a Write or Edit that may touch Claude Code's settings, and skips other edits without starting npx", async () => {
+  it("downloads nothing when a hook runs, so it runs only the code of the commit that was installed", async () => {
+    const hooks = JSON.stringify(await pluginFile("hooks/hooks.json"));
+
+    expect(hooks).not.toMatch(DOWNLOADS);
+  });
+
+  it("starts the hook before a Write or Edit that may touch Claude Code's settings, and skips other edits without starting node", async () => {
     const settings = { tool_input: { file_path: "/u/.claude/Settings.json" } };
     const plugins = { tool_input: { file_path: "/u/.claude/plugins/x.json" } };
     const source = { tool_input: { file_path: "src/app.ts" } };

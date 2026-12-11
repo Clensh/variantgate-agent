@@ -9,6 +9,8 @@ import {
 import { NPX_COMMAND } from "./version.js";
 
 const NPX_SCRIPT = "/home/ada/.npm/_npx/4f2a/node_modules/.bin/variantgate";
+const PLUGIN_RUNNER =
+  "/home/ada/.claude/plugins/cache/vg/hooks/variantgate.mjs";
 const LEADS_WITH_SAVED_KEY =
   /^This call was not run: The saved key is for https:\/\/staging/u;
 const STAGING_KEY = JSON.stringify({
@@ -18,12 +20,16 @@ const STAGING_KEY = JSON.stringify({
 });
 
 /** Runs the Copilot hook started from `script` with no usable key; its reason. */
-async function reason(env: Record<string, string> = {}, files?: FakeFiles) {
+async function reason(
+  env: Record<string, string> = {},
+  files?: FakeFiles,
+  script = NPX_SCRIPT
+) {
   const out: string[] = [];
   const io: Io = {
     ...fakeSystem({ VARIANTGATE_CONFIG_DIR: "/nowhere", ...env }, files),
     run: () => Promise.resolve(0),
-    script: NPX_SCRIPT,
+    script,
     stderr: () => undefined,
     stdin: () => Promise.resolve('{"toolName":"bash","toolArgs":"{}"}'),
     stdout: (line) => out.push(line),
@@ -35,6 +41,22 @@ async function reason(env: Record<string, string> = {}, files?: FakeFiles) {
 describe("a hook with no key", () => {
   it("names the npx login when it came through npx, where variantgate is not on the PATH", async () => {
     expect(await reason()).toContain(`\`${NPX_COMMAND} login\``);
+  });
+
+  it("names the plugin's own runner from a plugin, so the login downloads nothing", async () => {
+    const said = await reason({}, undefined, PLUGIN_RUNNER);
+
+    expect(said).toContain(`\`node "${PLUGIN_RUNNER}" login\``);
+  });
+
+  it("names the plugin's own runner for a self-hosted API too, where variantgate is not on the PATH either", async () => {
+    const said = await reason(
+      { VARIANTGATE_API_URL: "https://approvals.example.com" },
+      undefined,
+      PLUGIN_RUNNER
+    );
+
+    expect(said).toContain(`node "${PLUGIN_RUNNER}" login`);
   });
 
   it("links to a free sign-up counted for its agent", async () => {

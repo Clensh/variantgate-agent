@@ -50,6 +50,8 @@ export interface ToolCall
   hook_event_name?: string;
   /** Gemini CLI's record of which MCP server and tool this is. */
   mcp_context?: McpContext;
+  /** Claude Code's permission mode, such as `bypassPermissions`. */
+  permission_mode?: unknown;
   /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's and Droid's session. */
   session_id?: unknown;
   /** Copilot CLI's session. */

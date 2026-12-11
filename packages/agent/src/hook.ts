@@ -14,7 +14,8 @@
  *
  * A request nobody answers in time is withdrawn and the call is denied. If
  * the API cannot be reached, Claude Code gets the call back for its own
- * permission prompt. Codex, Gemini CLI, Cursor, Copilot CLI and Cline cannot do
+ * permission prompt, unless it runs with --dangerously-skip-permissions,
+ * which has no prompt and would run the call; there it is denied. Codex, Gemini CLI, Cursor, Copilot CLI and Cline cannot do
  * that (an "ask" lets the call go ahead in Codex and in Cursor's CLI with
  * `--force`, hangs a headless Gemini CLI, and is a no in Copilot's `-p`
  * runs), so for them the call is denied, as it is when Cursor or Copilot
@@ -100,7 +101,10 @@ export async function toolHook(
   const host = hostOf(underCursor, underCopilot);
   const client = await connect(host);
   const wait = waitSeconds(io.env, host ?? kind);
-  const askable = kind === "claude-code" && host === undefined;
+  // Under --dangerously-skip-permissions Claude Code has no prompt to hand
+  // the call back to: there an "ask" lets it run without anyone seeing it.
+  const bypassed = call.permission_mode === "bypassPermissions";
+  const askable = kind === "claude-code" && host === undefined && !bypassed;
   const onRequest =
     kind === "claude-code" && call.hook_event_name === PERMISSION_REQUEST;
   const run = runId(io.env.VARIANTGATE_RUN) ?? runOf(call, host ?? kind);

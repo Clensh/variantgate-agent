@@ -1,7 +1,7 @@
 {
   "name": "variantgate",
   "displayName": "VariantGate approvals",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "description": "Ask a person before Claude runs a shell command, sends, spends, deletes or deploys. Adds a hook that sends every shell command to your approvals inbox, the approvals MCP server, and two skills: one for asking, one for adding approval checks to code you are building.",
   "author": {
     "name": "VariantGate"

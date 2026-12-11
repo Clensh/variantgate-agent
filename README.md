@@ -15,7 +15,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 First sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 ```
 
 Then one line for your agent:
@@ -36,7 +36,7 @@ hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable && 
 # OpenClaw (the plugin lives in its own repository, Clensh/openclaw-variantgate)
 openclaw plugins install git:github.com/Clensh/openclaw-variantgate && openclaw config set plugins.entries.variantgate.config.agentKey gl_your_key
 # Cursor, Cline, OpenCode, Kilo Code, Factory Droid or Amp (writes the hook into the agent's settings)
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz setup cursor
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz setup cursor
 # Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability
 pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
 ```
@@ -71,7 +71,7 @@ The open-source (MIT) clients that agents use to ask:
 | [`integrations/hermes`](integrations/hermes) | A Hermes Agent plugin: a `pre_tool_call` hook that sends each `terminal` and `execute_code` call to a person and lets it run only after an explicit yes. |
 | [`integrations/github-action`](integrations/github-action) | A GitHub Action (also published as [Clensh/variantgate-approval](https://github.com/Clensh/variantgate-approval) for `uses:`): holds a job until a person approves it and fails the step on anything else. |
 | [`integrations/openclaw`](integrations/openclaw) | An OpenClaw plugin (also published as [Clensh/openclaw-variantgate](https://github.com/Clensh/openclaw-variantgate) for `openclaw plugins install git:`): a `before_tool_call` hook that sends each `exec`, `process` and `code_execution` call to a person and lets it run only after an explicit yes. |
-| [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval, the approvals MCP server and two skills. |
+| [`integrations/claude-code`](integrations/claude-code) | A Claude Code plugin: the hook that puts every shell command through approval (run from a bundled copy of `packages/agent` in the plugin, so nothing is downloaded when it runs), the approvals MCP server and two skills. |
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval, the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval, and the same two skills. |
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
@@ -92,7 +92,7 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 **Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): one command signs in from the terminal and writes the hook into the agent's settings. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid` or `amp`.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz setup claude-code
 ```
 
 **Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
@@ -104,7 +104,7 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 **Qwen Code extension:** sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 qwen extensions install Clensh/variantgate-agent:variantgate
 ```
 
@@ -113,7 +113,7 @@ Before Qwen Code runs a shell command, changes a file, fetches a page or calls a
 **GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 copilot plugin marketplace add Clensh/variantgate-agent
 copilot plugin install variantgate@variantgate
 ```
@@ -128,7 +128,7 @@ What it does, and what it doesn't:
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 codex plugin marketplace add Clensh/variantgate-agent
 codex plugin add variantgate@variantgate
 ```
@@ -149,7 +149,7 @@ Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits 
 **Claude Code plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.28.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz login
 claude plugin marketplace add Clensh/variantgate-agent
 claude plugin install variantgate@variantgate
 ```

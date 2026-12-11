@@ -61,6 +61,22 @@ describe("the Claude Code hook", () => {
     expect(output.permissionDecision).toBe("ask");
   });
 
+  it("denies when the service cannot be reached under --dangerously-skip-permissions, which has no prompt to hand the call back to", async () => {
+    const bypassed = { ...BASH, permission_mode: "bypassPermissions" };
+
+    const { output } = await runHook(bypassed, [refusal("internal")], [500]);
+
+    expect(output.permissionDecision).toBe("deny");
+  });
+
+  it("still hands the call back in the default mode, where Claude Code prompts", async () => {
+    const asking = { ...BASH, permission_mode: "default" };
+
+    const { output } = await runHook(asking, [refusal("internal")], [500]);
+
+    expect(output.permissionDecision).toBe("ask");
+  });
+
   it("denies for Codex when the service cannot be reached", async () => {
     const { output } = await runHook(
       BASH,

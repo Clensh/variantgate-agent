@@ -1,7 +1,7 @@
 /** This package's version and the command that runs exactly it. */
 
 /** Kept equal to package.json's version by a test. */
-export const VERSION = "0.28.0";
+export const VERSION = "0.29.0";
 
 /** The hosted website, which serves the package until it is on npm. */
 export const PACKAGE_SITE = "https://variantgate.com";
