@@ -133,7 +133,7 @@ codex plugin marketplace add Clensh/variantgate-agent
 codex plugin add variantgate@variantgate
 ```
 
-Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook until you do. Before Codex runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer, a missing key or an unreachable approvals service blocks the command, and Codex is told why. If npx cannot start the hook at all, Codex runs the command. Details: [Codex guide](https://variantgate.com/docs/integrations/codex).
+Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook until you do. Before Codex runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer, a missing key or an unreachable approvals service blocks the command, and Codex is told why. The hook runs the `variantgate` command bundled into the plugin (`integrations/codex/hooks/variantgate.mjs`) with `node`, so nothing is downloaded when it runs, and the plugin tells Codex to block the command if the hook cannot start at all, for example with no Node.js on the PATH. On Windows it starts the same command through npx, pinned to one version. Details: [Codex guide](https://variantgate.com/docs/integrations/codex).
 
 **Hermes Agent plugin:** install it from this repository and paste an agent key from the Agents page when asked (it is kept as `VARIANTGATE_KEY` in Hermes's `.env`), then restart the gateway or the Desktop app:
 

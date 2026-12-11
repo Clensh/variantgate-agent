@@ -21,28 +21,55 @@ function tomlValues(text: string): Record<string, unknown> {
   );
 }
 
+/** The bundled runner (scripts/build-hook-runner.mjs), from the plugin's folder. */
+const RUNNER = 'node "$PLUGIN_ROOT/hooks/variantgate.mjs" hook codex';
+
+/** What a hook would need to download something when it runs. */
+const DOWNLOADS = /npx|https?:/u;
+
+/** The plugin's one PreToolUse hook entry, with its group's matcher. */
+async function pluginHooks(): Promise<Record<string, unknown>[]> {
+  const file = await repoFile("integrations/codex/hooks/hooks.json");
+  const groups = (file.hooks as Record<string, unknown[]>).PreToolUse as {
+    hooks: Record<string, unknown>[];
+    matcher: string;
+  }[];
+  return groups.flatMap(({ hooks, matcher }) =>
+    hooks.map((hook) => ({ ...hook, matcher }))
+  );
+}
+
 describe("the Codex plugin", () => {
-  it("runs the hook exactly as variantgate setup codex writes it through npx", async () => {
+  it("runs the bundled runner exactly as variantgate setup codex writes a hook", async () => {
     const written = tomlValues(
       tomlEntry({
-        command: `${NPX_COMMAND} hook codex`,
-        npx: true,
+        command: RUNNER,
+        npx: false,
         timeout: HOOK_TIMEOUT_SECONDS,
         windows: false,
       })
     );
 
-    const file = await repoFile("integrations/codex/hooks/hooks.json");
-    const groups = (file.hooks as Record<string, unknown[]>).PreToolUse as {
-      hooks: Record<string, unknown>[];
-      matcher: string;
-    }[];
+    const [entry] = await pluginHooks();
 
-    expect(groups).toHaveLength(1);
-    expect({
-      ...groups[0]?.hooks[0],
-      matcher: groups[0]?.matcher,
-    }).toMatchObject(written);
+    expect(entry).toMatchObject(written);
+    expect(entry?.command).not.toMatch(DOWNLOADS);
+  });
+
+  it("adds one hook, so each command is asked about once", async () => {
+    expect(await pluginHooks()).toHaveLength(1);
+  });
+
+  it("blocks the command when its hook cannot start", async () => {
+    const [entry] = await pluginHooks();
+
+    expect(entry?.onFailure).toBe("block");
+  });
+
+  it("starts the hook through the pinned npx package on Windows", async () => {
+    const [entry] = await pluginHooks();
+
+    expect(entry?.commandWindows).toBe(`${NPX_COMMAND} hook codex`);
   });
 
   it("names its hooks and skills in the manifest Codex reads", async () => {
