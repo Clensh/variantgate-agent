@@ -12,7 +12,7 @@
  */
 
 import { copyFile, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build, VERSION as ROLLDOWN } from "rolldown";
 
@@ -35,6 +35,9 @@ export async function buildHookRunner(root, outputs) {
     await readFile(join(root, "packages/agent/package.json"), "utf8")
   );
   await build({
+    // Module comments are paths from here, so the file is the same
+    // whichever folder the build runs in.
+    cwd: resolve(root),
     input: join(root, "packages/agent/src/bin.ts"),
     logLevel: "warn",
     output: { codeSplitting: false, file: first, format: "esm" },
