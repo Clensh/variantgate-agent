@@ -7,8 +7,8 @@
           {
             "name": "variantgate",
             "type": "command",
-            "command": "npx -y https://variantgate.com/sdk/variantgate-agent-0.29.0.tgz hook gemini",
-            "env": { "VARIANTGATE_GEMINI_HOOK_WAIT": "100" },
+            "command": "node \"${extensionPath}${/}hooks${/}variantgate.mjs\" hook gemini",
+            "env": { "VARIANTGATE_GEMINI_HOOK_WAIT": "120" },
             "timeout": 150000
           }
         ]
