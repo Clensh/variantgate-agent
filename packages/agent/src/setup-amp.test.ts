@@ -8,6 +8,7 @@ import {
   connectedFiles,
   localHook,
   NPX_SCRIPT,
+  recorder,
   setupRun,
 } from "./test-setup.js";
 import { NPX_COMMAND } from "./version.js";
@@ -36,13 +37,6 @@ async function handler(command: string): Promise<Handler> {
   };
   loaded.default({ helpers: HELPERS, on });
   return found as Handler;
-}
-
-/** A hook command that saves what it was sent and prints `answer`. */
-async function recorder(answer: unknown): Promise<[string, string]> {
-  const saved = join(await mkdtemp(join(tmpdir(), "vg-in-")), "in.json");
-  const script = `let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{require("fs").writeFileSync(${JSON.stringify(saved)},t);console.log(${JSON.stringify(JSON.stringify(answer))})})`;
-  return [`"${process.execPath}" -e '${script}'`, saved];
 }
 
 describe("variantgate setup amp", () => {

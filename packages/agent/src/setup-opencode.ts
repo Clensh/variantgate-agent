@@ -29,10 +29,14 @@ const MARGIN = 60;
 const NPX_MARGIN = 300;
 /** What differs between OpenCode and Kilo, which is built from it. */
 export interface Flavor {
+  /** Whether the plugin sends the call itself, in Claude Code's shape. */
+  bare?: boolean;
   /** The plugin's file name in `plugins/`. */
   file?: string;
   /** The folder under `$XDG_CONFIG_HOME` (or `~/.config`) it reads. */
   folder: string;
+  /** Whether a plugin with a tail of its own still freezes approved calls. */
+  freeze?: boolean;
   lookOnly: readonly string[];
   /** What people call it. */
   name: string;
@@ -41,7 +45,7 @@ export interface Flavor {
   /** What follows the shared part: the plugin's own export. */
   tail?: () => string;
   /** The name `variantgate setup` and `variantgate hook` take. */
-  tool: "opencode" | "kilo" | "amp";
+  tool: "opencode" | "kilo" | "amp" | "pi";
   /** The wait when the variable is unset, in seconds. */
   wait?: number;
   /** The variable the plugin and the hook read the wait from. */
@@ -84,10 +88,11 @@ function otherPlugin({ file = "variantgate.js" }: Flavor): string {
 function pluginScript({ command, npx }: HookSpec, flavor: Flavor): string {
   // A name with an underscore could be an MCP tool's too (Kilo's
   // `cron_list` from a server called `cron`), so the hook decides it.
-  // Amp's hook lets these names through anyway (no OpenCode-style name
-  // clash to settle), so its plugin answers them without starting it.
+  // Amp's and Pi's hooks let these names through anyway (no OpenCode-style
+  // name clash to settle), so their plugins answer them without starting it.
+  const own = flavor.tool === "amp" || flavor.tool === "pi";
   const look = flavor.lookOnly
-    .filter((name) => flavor.tool === "amp" || !name.includes("_"))
+    .filter((name) => own || !name.includes("_"))
     .map((name) => JSON.stringify(name));
   const wait = flavor.waitVariable;
   return `${header(flavor)}
@@ -105,7 +110,7 @@ const MARGIN = ${npx ? NPX_MARGIN : MARGIN};
 const LOOK_ONLY = new Set([${look.join(", ")}]);
 const NO_ANSWER = "the approval hook gave no answer, so the call was blocked.";
 
-${flavor.tail ? "" : FREEZE}function ask(call) {
+${flavor.tail && !flavor.freeze ? "" : FREEZE}function ask(call) {
   return new Promise((resolve) => {
     const no = () => resolve({ decision: "deny", reason: NO_ANSWER });
     let out = "";
@@ -145,14 +150,19 @@ ${flavor.tail ? "" : FREEZE}function ask(call) {
         no();
       }
     });
-    child.stdin.end(JSON.stringify({ ${flavor.payload ?? "opencode"}: call }));
+    child.stdin.end(JSON.stringify(${sent(flavor)}));
   });
 }
 
 ${(flavor.tail ?? opencodeTail)()}`;
 }
 
-/** Freezes an approved call's arguments, for OpenCode and Kilo. */
+/** What the plugin writes to the hook's stdin, as code. */
+function sent({ bare, payload = "opencode" }: Flavor): string {
+  return bare ? "call" : `{ ${payload}: call }`;
+}
+
+/** Freezes an approved call's arguments, for OpenCode, Kilo and Pi. */
 const FREEZE = `// An approved call's arguments, frozen so that no plugin after this one can
 // change what runs: a change then throws, which blocks the call.
 function freeze(value) {

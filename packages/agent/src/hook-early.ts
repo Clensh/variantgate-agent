@@ -14,6 +14,7 @@ import { asksThroughUs, readsAs } from "./hook-cursor.js";
 import { gooseBeforeAsking } from "./hook-goose.js";
 import { kiloBeforeAsking } from "./hook-kilo.js";
 import { opencodeBeforeAsking } from "./hook-opencode.js";
+import { piBeforeAsking } from "./hook-pi.js";
 import type { HookClient, ToolCall } from "./hook-request.js";
 
 type Verdict = [Permission, string];
@@ -31,6 +32,7 @@ const OWN_EARLY: Partial<
   goose: gooseBeforeAsking,
   kilo: kiloBeforeAsking,
   opencode: opencodeBeforeAsking,
+  pi: piBeforeAsking,
 };
 
 /** Whether a call in Claude Code's shape says which tool it is. */

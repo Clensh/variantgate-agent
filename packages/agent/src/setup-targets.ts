@@ -50,6 +50,7 @@ import {
   pluginPath,
   pluginWarning,
 } from "./setup-opencode.js";
+import { PI_TARGET } from "./setup-pi.js";
 import { addQwenHook, qwenEntry, qwenPath } from "./setup-qwen.js";
 import { addTomlHook, tomlEntry } from "./setup-toml.js";
 
@@ -67,6 +68,7 @@ export const TOOLS = [
   "droid",
   "amp",
   "crush",
+  "pi",
 ] as const;
 export type Tool = (typeof TOOLS)[number];
 
@@ -284,6 +286,7 @@ export const TARGETS: Record<Tool, Target> = {
   gemini: GEMINI,
   kilo: KILO_TARGET,
   opencode: OPENCODE,
+  pi: PI_TARGET,
   "qwen-code": QWEN,
 };
 

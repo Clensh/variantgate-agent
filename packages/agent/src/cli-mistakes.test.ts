@@ -60,7 +60,7 @@ const cases: [string, string[], string][] = [
   [
     "an unknown hook",
     ["hook", "windsurf"],
-    'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid", "amp" or "crush".',
+    'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid", "amp", "crush" or "pi".',
   ],
   [
     "a name with a space left unquoted",

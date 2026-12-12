@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.31.0, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.32.0, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.31.0";
+	VERSION$1 = "0.32.0";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -957,9 +957,9 @@ function ampThread(call) {
 function ampBeforeAsking(call) {
 	const read = ampCall(call);
 	if (!read) return ["deny", "The hook could not read this call, so it was blocked."];
-	return LOOK_ONLY$4.has(read.tool) ? ["allow", "A tool that only looks."] : void 0;
+	return LOOK_ONLY$5.has(read.tool) ? ["allow", "A tool that only looks."] : void 0;
 }
-var AMP_LOOK_ONLY, LOOK_ONLY$4, SHELL_TOOLS, FILE_TOOLS$1;
+var AMP_LOOK_ONLY, LOOK_ONLY$5, SHELL_TOOLS, FILE_TOOLS$1;
 var init_hook_amp = __esmMin((() => {
 	init_mcp_action();
 	AMP_LOOK_ONLY = [
@@ -974,7 +974,7 @@ var init_hook_amp = __esmMin((() => {
 		"ask_context_window",
 		"search_amp_documentation"
 	];
-	LOOK_ONLY$4 = new Set(AMP_LOOK_ONLY);
+	LOOK_ONLY$5 = new Set(AMP_LOOK_ONLY);
 	SHELL_TOOLS = /* @__PURE__ */ new Set([
 		"shell_command",
 		"Bash",
@@ -1195,9 +1195,9 @@ function crushAnswer(permission, reason) {
 function crushBeforeAsking(call) {
 	const name = typeof call.tool_name === "string" ? call.tool_name.trim() : "";
 	if (name === "") return ["deny", "The hook could not read this call, so it was blocked."];
-	return LOOK_ONLY$3.has(name) ? null : void 0;
+	return LOOK_ONLY$4.has(name) ? null : void 0;
 }
-var CRUSH_LOOK_ONLY, LOOK_ONLY$3, UNCHECKED, CRUSH_TOOLS, MCP_PREFIX, MCP_JOIN$1;
+var CRUSH_LOOK_ONLY, LOOK_ONLY$4, UNCHECKED, CRUSH_TOOLS, MCP_PREFIX, MCP_JOIN$1;
 var init_hook_crush = __esmMin((() => {
 	init_mcp_action();
 	CRUSH_LOOK_ONLY = [
@@ -1217,7 +1217,7 @@ var init_hook_crush = __esmMin((() => {
 		"lsp_symbols",
 		"lsp_restart"
 	];
-	LOOK_ONLY$3 = new Set(CRUSH_LOOK_ONLY);
+	LOOK_ONLY$4 = new Set(CRUSH_LOOK_ONLY);
 	UNCHECKED = "its own tool calls are not checked";
 	CRUSH_TOOLS = /* @__PURE__ */ new Map([
 		["bash", ["shell.run", (t) => `Run the command: ${t("command")}`]],
@@ -1605,7 +1605,7 @@ function opencodeRequest(call, bound) {
 * The answer for a call settled without asking: an allow for the tools that
 * only look, a deny for a call the hook cannot read, else `undefined`.
 */
-function opencodeBeforeAsking(call, lookOnly = LOOK_ONLY$2, name = "OpenCode") {
+function opencodeBeforeAsking(call, lookOnly = LOOK_ONLY$3, name = "OpenCode") {
 	const read = opencodeCall(call);
 	if (!read) return ["deny", "The hook could not read this call, so it was blocked."];
 	if (lookOnly.has(read.tool) && !couldBeMcp(read.tool, read.servers)) return ["allow", "A tool that only looks."];
@@ -1618,7 +1618,7 @@ function opencodeAnswer(permission, reason) {
 		reason
 	};
 }
-var OPENCODE_MAX_WAIT_SECONDS, OPENCODE_LOOK_ONLY, LOOK_ONLY$2, KEPT, OWN_TOOLS, FILE_TOOLS;
+var OPENCODE_MAX_WAIT_SECONDS, OPENCODE_LOOK_ONLY, LOOK_ONLY$3, KEPT, OWN_TOOLS, FILE_TOOLS;
 var init_hook_opencode = __esmMin((() => {
 	init_mcp_action();
 	OPENCODE_MAX_WAIT_SECONDS = 86400;
@@ -1634,7 +1634,7 @@ var init_hook_opencode = __esmMin((() => {
 		"task",
 		"invalid"
 	];
-	LOOK_ONLY$2 = new Set(OPENCODE_LOOK_ONLY);
+	LOOK_ONLY$3 = new Set(OPENCODE_LOOK_ONLY);
 	KEPT = /^[a-zA-Z0-9_-]$/u;
 	OWN_TOOLS = /* @__PURE__ */ new Set([
 		"bash",
@@ -1650,6 +1650,50 @@ var init_hook_opencode = __esmMin((() => {
 		patch: ["file.edit", "Apply a patch to the files"],
 		write: ["file.write", "Write or create the file"]
 	};
+}));
+// packages/agent/src/hook-pi.ts
+/**
+* The action and summary for one of Pi's tools. The action names are the
+* ones the Claude Code hook uses, so one set of rules covers both.
+*/
+function describePiTool(name, text) {
+	const known = PI_TOOLS.get(name);
+	if (known) {
+		const [action, describe] = known;
+		return [action, describe(text)];
+	}
+	const [prefix, server, ...rest] = name.split("__");
+	const tool = rest.join("__");
+	if (prefix === "mcp" && server && tool) return [mcpAction(server, tool), `Use ${tool} from the ${server} MCP server`];
+	return [namedAction("tool", name), `Use the ${name} tool`];
+}
+/**
+* Pi's answer before anyone is asked: a block for a call that names no
+* tool, an allow for a tool that only looks, `undefined` to ask.
+*/
+function piBeforeAsking(call) {
+	const name = typeof call.tool_name === "string" ? call.tool_name.trim() : "";
+	if (name === "") return ["deny", "The hook could not read this call, so it was blocked."];
+	return LOOK_ONLY$2.has(name) ? ["allow", "A tool that only looks."] : void 0;
+}
+var PI_LOOK_ONLY, LOOK_ONLY$2, PI_TOOLS;
+var init_hook_pi = __esmMin((() => {
+	init_mcp_action();
+	PI_LOOK_ONLY = [
+		"read",
+		"grep",
+		"find",
+		"ls",
+		"tool_search"
+	];
+	LOOK_ONLY$2 = new Set(PI_LOOK_ONLY);
+	PI_TOOLS = /* @__PURE__ */ new Map([
+		["bash", ["shell.run", (t) => `Run the command: ${t("command")}`]],
+		["powershell", ["shell.run", (t) => `Run the command: ${t("command")}`]],
+		["write", ["file.write", (t) => `Write the file ${t("path")}`]],
+		["edit", ["file.edit", (t) => `Edit the file ${t("path")}`]],
+		["codemode", ["tool.codemode", () => "Run a script that calls Pi's other tools"]]
+	]);
 }));
 // packages/agent/src/hook-qwen.ts
 /**
@@ -1713,7 +1757,7 @@ function printable(kind, onRequest, permission, reason) {
 	if (kind === "droid") return droidAnswer(plain, reason);
 	if (kind === "goose") return gooseAnswer(plain, reason);
 	if (kind === "crush") return crushAnswer(plain, reason);
-	if (kind === "opencode" || kind === "kilo" || kind === "amp") return opencodeAnswer(plain, reason);
+	if (PLUGINS.has(kind)) return opencodeAnswer(plain, reason);
 	return answer(kind === "qwen-code" ? plain : permission, reason);
 }
 /**
@@ -1764,9 +1808,9 @@ function waitSeconds(env, kind) {
 	if (kind === "droid") return Math.min(wait, 110);
 	if (kind === "crush") return Math.min(wait, 110);
 	if (kind === "goose") return Math.min(wait, 130);
-	return kind === "opencode" || kind === "kilo" || kind === "amp" ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
+	return PLUGINS.has(kind) ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
 }
-var PERMISSION_REQUEST, WAITS;
+var PLUGINS, PERMISSION_REQUEST, WAITS;
 var init_hook_answer = __esmMin((() => {
 	init_hook_amp();
 	init_hook_cline();
@@ -1777,7 +1821,14 @@ var init_hook_answer = __esmMin((() => {
 	init_hook_gemini();
 	init_hook_goose();
 	init_hook_opencode();
+	init_hook_pi();
 	init_hook_qwen();
+	PLUGINS = /* @__PURE__ */ new Set([
+		"opencode",
+		"kilo",
+		"amp",
+		"pi"
+	]);
 	PERMISSION_REQUEST = "PermissionRequest";
 	WAITS = {
 		amp: ["VARIANTGATE_AMP_HOOK_WAIT", 120],
@@ -1792,6 +1843,7 @@ var init_hook_answer = __esmMin((() => {
 		goose: ["VARIANTGATE_GOOSE_HOOK_WAIT", 120],
 		kilo: ["VARIANTGATE_KILO_HOOK_WAIT", 300],
 		opencode: ["VARIANTGATE_OPENCODE_HOOK_WAIT", 300],
+		pi: ["VARIANTGATE_PI_HOOK_WAIT", 120],
 		"qwen-code": ["VARIANTGATE_QWEN_HOOK_WAIT", 30]
 	};
 }));
@@ -1878,7 +1930,8 @@ function otherPlugin({ file = "variantgate.js" }) {
 }
 /** The plugin's text. */
 function pluginScript({ command, npx }, flavor) {
-	const look = flavor.lookOnly.filter((name) => flavor.tool === "amp" || !name.includes("_")).map((name) => JSON.stringify(name));
+	const own = flavor.tool === "amp" || flavor.tool === "pi";
+	const look = flavor.lookOnly.filter((name) => own || !name.includes("_")).map((name) => JSON.stringify(name));
 	const wait = flavor.waitVariable;
 	return `${header(flavor)}
 // delete this file to stop asking. Anything but a yes blocks the call.
@@ -1895,7 +1948,7 @@ const MARGIN = ${npx ? NPX_MARGIN : MARGIN};
 const LOOK_ONLY = new Set([${look.join(", ")}]);
 const NO_ANSWER = "the approval hook gave no answer, so the call was blocked.";
 
-${flavor.tail ? "" : FREEZE}function ask(call) {
+${flavor.tail && !flavor.freeze ? "" : FREEZE}function ask(call) {
   return new Promise((resolve) => {
     const no = () => resolve({ decision: "deny", reason: NO_ANSWER });
     let out = "";
@@ -1935,11 +1988,15 @@ ${flavor.tail ? "" : FREEZE}function ask(call) {
         no();
       }
     });
-    child.stdin.end(JSON.stringify({ ${flavor.payload ?? "opencode"}: call }));
+    child.stdin.end(JSON.stringify(${sent(flavor)}));
   });
 }
 
 ${(flavor.tail ?? opencodeTail)()}`;
+}
+/** What the plugin writes to the hook's stdin, as code. */
+function sent({ bare, payload = "opencode" }) {
+	return bare ? "call" : `{ ${payload}: call }`;
 }
 /** OpenCode's and Kilo's export: the plugin function and its hook. */
 function opencodeTail() {
@@ -2695,6 +2752,94 @@ var init_setup_kilo = __esmMin((() => {
 		waitVariable: "VARIANTGATE_KILO_HOOK_WAIT"
 	};
 }));
+// packages/agent/src/setup-pi.ts
+/**
+* Adding the approval hook to Pi: an extension file of its own,
+* `~/.pi/agent/extensions/variantgate.js` (under `$PI_CODING_AGENT_DIR` when
+* that is set), which Pi loads with its other global extensions. Its
+* `tool_call` handler runs `variantgate hook pi` for every tool that does
+* more than look and lets the call run only on a yes; anything else, a hook
+* that cannot start or answer included, blocks the call with the reason
+* (see `hook-pi.ts`). It shares how it starts and reads the hook with the
+* OpenCode plugin (`setup-opencode.ts`); only its export differs.
+*/
+/** Pi's extension export: the `tool_call` handler. */
+function piTail() {
+	return `// Pi's id for the session, when it has one.
+function sessionOf(ctx) {
+  try {
+    return ctx.sessionManager?.getSessionId?.() ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export default function (pi) {
+  pi.on("tool_call", async (event, ctx) => {
+    if (LOOK_ONLY.has(event.toolName)) {
+      return undefined;
+    }
+    let answer;
+    try {
+      answer = await ask({
+        cwd: ctx.cwd,
+        hook_event_name: "PreToolUse",
+        session_id: sessionOf(ctx),
+        tool_input: event.input,
+        tool_name: event.toolName,
+      });
+    } catch {
+      answer = undefined;
+    }
+    if (answer?.decision === "allow") {
+      freeze(event.input);
+      return undefined;
+    }
+    return {
+      block: true,
+      reason: \`VariantGate: \${answer?.reason ?? NO_ANSWER}\`,
+    };
+  });
+}
+`;
+}
+function addPiExtension(text, spec) {
+	return addPlugin(text, spec, PI);
+}
+function piEntry(spec) {
+	return pluginEntry(spec, PI);
+}
+/** Pi's own folder: `$PI_CODING_AGENT_DIR`, else `~/.pi/agent`. */
+function piPath({ env, home }) {
+	const agent = env.PI_CODING_AGENT_DIR || join(home, ".pi", "agent");
+	return join(agent, "extensions", "variantgate.js");
+}
+var PI, PI_TARGET;
+var init_setup_pi = __esmMin((() => {
+	init_hook_pi();
+	init_setup_opencode();
+	PI = {
+		bare: true,
+		file: "variantgate.js",
+		folder: "pi",
+		freeze: true,
+		lookOnly: PI_LOOK_ONLY,
+		name: "Pi",
+		tail: piTail,
+		tool: "pi",
+		wait: 120,
+		waitVariable: "VARIANTGATE_PI_HOOK_WAIT"
+	};
+	PI_TARGET = {
+		add: addPiExtension,
+		entry: piEntry,
+		failsClosed: true,
+		name: "Pi",
+		next: "Restart Pi, or run /reload in a running session. Every shell command, file change, codemode script and MCP tool call it makes now waits for a yes; a no blocks that call and tells the model why.",
+		ownFile: true,
+		path: piPath
+	};
+}));
 // packages/agent/src/setup-qwen.ts
 /**
 * Adding the approval hook to Qwen Code: one `PreToolUse` group in
@@ -2956,6 +3101,7 @@ var init_setup_targets = __esmMin((() => {
 	init_setup_json();
 	init_setup_kilo();
 	init_setup_opencode();
+	init_setup_pi();
 	init_setup_qwen();
 	init_setup_toml();
 	TOOLS = [
@@ -2970,7 +3116,8 @@ var init_setup_targets = __esmMin((() => {
 		"kilo",
 		"droid",
 		"amp",
-		"crush"
+		"crush",
+		"pi"
 	];
 	GEMINI_TIMEOUT_MS = 15e4;
 	GEMINI_WAIT = 120;
@@ -3092,6 +3239,7 @@ var init_setup_targets = __esmMin((() => {
 		gemini: GEMINI,
 		kilo: KILO_TARGET,
 		opencode: OPENCODE,
+		pi: PI_TARGET,
 		"qwen-code": QWEN
 	};
 }));
@@ -3143,6 +3291,7 @@ function describeFor(kind, call, name, text) {
 	if (kind === "droid") return describeDroidTool(name, text);
 	if (kind === "crush") return describeCrushTool(name, text);
 	if (kind === "goose") return describeGooseTool(name, text);
+	if (kind === "pi") return describePiTool(name, text);
 	return describeTool(name, text, kind === "cursor" || call.cursor_version !== void 0);
 }
 /**
@@ -3227,6 +3376,7 @@ var init_hook_request = __esmMin((() => {
 	init_hook_gemini();
 	init_hook_goose();
 	init_hook_opencode();
+	init_hook_pi();
 	init_hook_qwen();
 	init_mcp_action();
 	init_patch_files();
@@ -3253,8 +3403,8 @@ const USAGE = `Usage:
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
   variantgate outcome REQUEST_ID succeeded|failed [--note TEXT]
-  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|goose
-  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush [--print] [--name NAME] [--no-browser]
+  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi|goose
+  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi [--print] [--name NAME] [--no-browser]
   variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
   variantgate login [--name NAME] [--no-browser]
   variantgate logout
@@ -4735,7 +4885,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz")) {
+	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}
@@ -4930,7 +5080,7 @@ var init_setup_command = __esmMin((() => {
 	init_command();
 	init_mcp_clients();
 	init_setup_targets();
-	NO_TOOL = "Name the agent: \"claude-code\", \"codex\", \"gemini\", \"cursor\", \"copilot\", \"cline\", \"opencode\", \"qwen-code\", \"kilo\", \"droid\", \"amp\" or \"crush\".";
+	NO_TOOL = "Name the agent: \"claude-code\", \"codex\", \"gemini\", \"cursor\", \"copilot\", \"cline\", \"opencode\", \"qwen-code\", \"kilo\", \"droid\", \"amp\", \"crush\" or \"pi\".";
 	NO_TARGET = `${NO_TOOL} Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.`;
 }));
 // packages/agent/src/claude-self-edit.ts
@@ -5044,6 +5194,7 @@ var init_hook_early = __esmMin((() => {
 	init_hook_goose();
 	init_hook_kilo();
 	init_hook_opencode();
+	init_hook_pi();
 	TERMINAL_TOOLS = /* @__PURE__ */ new Set(["AskUserQuestion", "ExitPlanMode"]);
 	OWN_EARLY = {
 		amp: ampBeforeAsking,
@@ -5051,7 +5202,8 @@ var init_hook_early = __esmMin((() => {
 		crush: crushBeforeAsking,
 		goose: gooseBeforeAsking,
 		kilo: kiloBeforeAsking,
-		opencode: opencodeBeforeAsking
+		opencode: opencodeBeforeAsking,
+		pi: piBeforeAsking
 	};
 }));
 // packages/agent/src/hook-verdict.ts
@@ -5339,6 +5491,7 @@ async function hook(io, [kind]) {
 		"opencode",
 		"kilo",
 		"amp",
+		"pi",
 		"copilot"
 	].includes(kind)) return toolHook(io, connect, kind, apiUrl);
 	return toolHook(io, connect, kind, apiUrl).catch((error) => {

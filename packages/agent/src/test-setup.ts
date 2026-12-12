@@ -1,5 +1,8 @@
 /** Running `variantgate setup` on a fake computer that is already connected. */
 
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { main } from "./cli.js";
 import type { Env } from "./command.js";
 import { CONNECTED, type Reply } from "./test-login.js";
@@ -69,4 +72,11 @@ export async function setupRun(
 /** The JSON file at `path`, parsed. */
 export function jsonAt(files: FakeFiles, path: string) {
   return JSON.parse(files.stored.get(path) ?? "null");
+}
+
+/** A hook command that saves what it was sent and prints `answer`. */
+export async function recorder(answer: unknown): Promise<[string, string]> {
+  const saved = join(await mkdtemp(join(tmpdir(), "vg-in-")), "in.json");
+  const script = `let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{require("fs").writeFileSync(${JSON.stringify(saved)},t);console.log(${JSON.stringify(JSON.stringify(answer))})})`;
+  return [`"${process.execPath}" -e '${script}'`, saved];
 }

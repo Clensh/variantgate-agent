@@ -13,6 +13,7 @@ import { describeDroidTool } from "./hook-droid.js";
 import { describeGeminiTool, type McpContext } from "./hook-gemini.js";
 import { describeGooseTool } from "./hook-goose.js";
 import { type OpencodeCall, opencodeRequest } from "./hook-opencode.js";
+import { describePiTool } from "./hook-pi.js";
 import { describeQwenTool } from "./hook-qwen.js";
 import { mcpAction } from "./mcp-action.js";
 import { cutPaths, pathWords } from "./patch-files.js";
@@ -60,7 +61,7 @@ export interface ToolCall
   mcp_context?: McpContext;
   /** Claude Code's permission mode, such as `bypassPermissions`. */
   permission_mode?: unknown;
-  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's, Droid's, Crush's and goose's session. */
+  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's, Droid's, Crush's, goose's and Pi's session. */
   session_id?: unknown;
   /** Copilot CLI's session. */
   sessionId?: unknown;
@@ -150,6 +151,9 @@ function describeFor(
   }
   if (kind === "goose") {
     return describeGooseTool(name, text);
+  }
+  if (kind === "pi") {
+    return describePiTool(name, text);
   }
   return describeTool(
     name,

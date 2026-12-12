@@ -29,6 +29,7 @@ import {
   OPENCODE_MAX_WAIT_SECONDS,
   opencodeAnswer,
 } from "./hook-opencode.js";
+import { PI_HOOK_WAIT_SECONDS } from "./hook-pi.js";
 import { QWEN_HOOK_WAIT_SECONDS, QWEN_MAX_WAIT_SECONDS } from "./hook-qwen.js";
 import type { HookClient } from "./hook-request.js";
 
@@ -43,6 +44,14 @@ import type { HookClient } from "./hook-request.js";
 export const DEFAULT_HOOK_WAIT_SECONDS = 120;
 
 export type Permission = "allow" | "deny" | "ask";
+
+/** Clients whose plugin or extension starts the hook and reads its answer. */
+const PLUGINS: ReadonlySet<HookClient> = new Set([
+  "opencode",
+  "kilo",
+  "amp",
+  "pi",
+]);
 
 export const PERMISSION_REQUEST = "PermissionRequest";
 
@@ -82,8 +91,8 @@ export function printable(
   if (kind === "crush") {
     return crushAnswer(plain, reason);
   }
-  // Amp's plugin reads the same answer OpenCode's does.
-  if (kind === "opencode" || kind === "kilo" || kind === "amp") {
+  // Amp's plugin and Pi's extension read the same answer OpenCode's does.
+  if (PLUGINS.has(kind)) {
     return opencodeAnswer(plain, reason);
   }
   // Qwen Code reads Claude Code's answer, but its "ask" is a no in `-p`.
@@ -150,6 +159,7 @@ const WAITS: Record<HookClient, [string, number]> = {
   goose: ["VARIANTGATE_GOOSE_HOOK_WAIT", GOOSE_HOOK_WAIT_SECONDS],
   kilo: ["VARIANTGATE_KILO_HOOK_WAIT", OPENCODE_HOOK_WAIT_SECONDS],
   opencode: ["VARIANTGATE_OPENCODE_HOOK_WAIT", OPENCODE_HOOK_WAIT_SECONDS],
+  pi: ["VARIANTGATE_PI_HOOK_WAIT", PI_HOOK_WAIT_SECONDS],
   "qwen-code": ["VARIANTGATE_QWEN_HOOK_WAIT", QWEN_HOOK_WAIT_SECONDS],
 };
 
@@ -184,6 +194,5 @@ export function waitSeconds(
   if (kind === "goose") {
     return Math.min(wait, GOOSE_MAX_WAIT_SECONDS);
   }
-  const plugin = kind === "opencode" || kind === "kilo" || kind === "amp";
-  return plugin ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
+  return PLUGINS.has(kind) ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
 }
