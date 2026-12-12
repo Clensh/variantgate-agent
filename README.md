@@ -38,6 +38,8 @@ openclaw plugins install git:github.com/Clensh/openclaw-variantgate && openclaw 
 
 # goose (the plugin lives in its own repository, Clensh/variantgate-goose)
 goose plugin install https://github.com/Clensh/variantgate-goose.git
+# Crush (the plugin lives in its own repository, Clensh/variantgate-crush)
+crush plugin install Clensh/variantgate-crush
 # Cursor, Cline, OpenCode, Kilo Code, Factory Droid, Amp or Crush (writes the hook into the agent's settings)
 npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz setup cursor
 # Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability

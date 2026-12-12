@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MISTAKE_EXIT } from "./command.js";
-import { crushCommand } from "./setup-crush.js";
+import { crushCommand, crushEntry } from "./setup-crush.js";
 import {
   connectedFiles,
   localHook,
@@ -108,5 +109,25 @@ describe("the command Crush runs", () => {
       "command -v node >/dev/null 2>&1 || {"
     );
     expect(crushCommand("x hook crush")).toContain("exit 2; }; x hook crush");
+  });
+});
+
+describe("the plugin in Clensh/variantgate-crush", () => {
+  it("runs the hook command setup writes, so Crush runs it once when both are there", () => {
+    const repo = new URL(
+      "../../../integrations/crush/variantgate.sh",
+      import.meta.url
+    );
+    const spec = {
+      command: `${NPX_COMMAND} hook crush`,
+      npx: true,
+      timeout: 150,
+      windows: false,
+    };
+    const hook = (text: string) => text.slice(text.indexOf("hook add"));
+
+    expect(hook(readFileSync(repo, "utf8"))).toBe(
+      `${hook(crushEntry(spec))}\n`
+    );
   });
 });
