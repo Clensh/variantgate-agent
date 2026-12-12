@@ -18,7 +18,7 @@ export interface SetupValues {
 }
 
 export const NO_TOOL =
-  'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid" or "amp".';
+  'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid", "amp" or "crush".';
 const NO_TARGET = `${NO_TOOL} Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.`;
 
 export async function setupFor(

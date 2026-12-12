@@ -18,6 +18,7 @@ import {
   copilotPath,
   copilotWarning,
 } from "./setup-copilot.js";
+import { CRUSH_TARGET } from "./setup-crush.js";
 import {
   addCursorHook,
   CLAUDE_ALSO_ASKS,
@@ -65,6 +66,7 @@ export const TOOLS = [
   "kilo",
   "droid",
   "amp",
+  "crush",
 ] as const;
 export type Tool = (typeof TOOLS)[number];
 
@@ -276,6 +278,7 @@ export const TARGETS: Record<Tool, Target> = {
   cline: CLINE,
   codex: CODEX,
   copilot: COPILOT,
+  crush: CRUSH_TARGET,
   cursor: CURSOR,
   droid: DROID,
   gemini: GEMINI,

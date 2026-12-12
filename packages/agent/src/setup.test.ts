@@ -208,7 +208,7 @@ describe("variantgate setup, called wrongly", () => {
 
     expect(code).toBe(MISTAKE_EXIT);
     expect(err[0]).toContain(
-      'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid" or "amp". Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.'
+      'Name the agent: "claude-code", "codex", "gemini", "cursor", "copilot", "cline", "opencode", "qwen-code", "kilo", "droid", "amp" or "crush". Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.'
     );
   });
 

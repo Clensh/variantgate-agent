@@ -9,6 +9,7 @@ import { ampBeforeAsking } from "./hook-amp.js";
 import { PERMISSION_REQUEST, type Permission } from "./hook-answer.js";
 import { clineBeforeAsking } from "./hook-cline.js";
 import { readsAsCopilot } from "./hook-copilot.js";
+import { crushBeforeAsking } from "./hook-crush.js";
 import { asksThroughUs, readsAs } from "./hook-cursor.js";
 import { gooseBeforeAsking } from "./hook-goose.js";
 import { kiloBeforeAsking } from "./hook-kilo.js";
@@ -26,6 +27,7 @@ const OWN_EARLY: Partial<
 > = {
   amp: ampBeforeAsking,
   cline: clineBeforeAsking,
+  crush: crushBeforeAsking,
   goose: gooseBeforeAsking,
   kilo: kiloBeforeAsking,
   opencode: opencodeBeforeAsking,

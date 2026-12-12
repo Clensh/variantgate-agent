@@ -1,6 +1,6 @@
 {
   "name": "variantgate",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "Ask a person before goose runs a shell command, changes a file, starts a subagent or uses an extension tool. Approve or deny from the VariantGate inbox, your phone, Slack or Telegram.",
   "author": {
     "name": "VariantGate",

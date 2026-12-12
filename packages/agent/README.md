@@ -5,7 +5,7 @@ Ask a person before your agent acts. A small TypeScript client for the VariantGa
 ```sh
 npm install https://variantgate.com/sdk/variantgate-agent-latest.tgz
 # or run the command without installing it:
-npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz ask --action deploy.production --summary "Deploy v2.14"
+npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz ask --action deploy.production --summary "Deploy v2.14"
 ```
 
 Until the package is on npm it is served from our site. The npm name will be `@variantgate/agent`. A Python package with the same features is in `packages/python`.
@@ -36,7 +36,7 @@ Exit codes: 0 approved, 1 not approved, 2 a mistake or an unreachable API, 3 app
 ## Sign in from the terminal
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz login
+npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz login
 ```
 
 npx keeps whatever a URL gave it the first time, so the npx commands name an exact version; `variantgate-agent-latest.tgz` is for `npm install`.
@@ -72,7 +72,7 @@ await approvals.ask({ action: "deploy.production", summary: "Deploy v2.14", run:
 
 A run id is up to 200 letters, digits, `.`, `_`, `:` and `-`; any other character becomes `_`, and a longer id is cut. Runs belong to the agent key, so the same id under two keys is two runs. In a stopped run, `ask` and `guard` throw `RunStoppedError` and nothing is stored, and a request read afterwards has `paused: true` and `pause: "run"`, with `allowed` false whatever its status. Stop asking in that run and tell the person.
 
-`variantgate ask` and `run` take `--run ID` (default `$VARIANTGATE_RUN`) and exit 1 in a stopped run. The hooks send the agent's own session as the run, as `<agent>:<session id>` (`claude-code:…`, `codex:…`, `gemini:…`, `cursor:<conversation id>`, `copilot:…`, `cline:<task id>`, `opencode:…`, `kilo:…`, `qwen-code:…`, `droid:…`), and deny every call of a stopped run with a reason telling the model not to retry. `mcp-proxy` makes one run per process, `mcp-proxy:<random id>`, and refuses every call but the look-only ones once it is stopped. `VARIANTGATE_RUN` sets the run for all of them instead.
+`variantgate ask` and `run` take `--run ID` (default `$VARIANTGATE_RUN`) and exit 1 in a stopped run. The hooks send the agent's own session as the run, as `<agent>:<session id>` (`claude-code:…`, `codex:…`, `gemini:…`, `cursor:<conversation id>`, `copilot:…`, `cline:<task id>`, `opencode:…`, `kilo:…`, `qwen-code:…`, `droid:…`, `crush:…`), and deny every call of a stopped run with a reason telling the model not to retry. `mcp-proxy` makes one run per process, `mcp-proxy:<random id>`, and refuses every call but the look-only ones once it is stopped. `VARIANTGATE_RUN` sets the run for all of them instead.
 
 ## Run plans: say up front what the run will do
 
@@ -156,7 +156,7 @@ A name in `tools` that matches none of the model's tools refuses every call, so 
 ## Set up a coding agent
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz setup claude-code
+npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz setup claude-code
 ```
 
 `variantgate setup claude-code`, `setup codex`, `setup gemini`, `setup cursor` and `setup copilot` log in as above when no key is set or saved, then add the approval hook to that agent's settings: a `PreToolUse` hook for `Bash` in `~/.claude/settings.json` (`$CLAUDE_CONFIG_DIR`), the same in `~/.codex/config.toml` (`$CODEX_HOME`), a `BeforeTool` hook for shell commands, writes and edits in `~/.gemini/settings.json`, or `beforeShellExecution` and `beforeMCPExecution` hooks with `failClosed` in `~/.cursor/hooks.json` (Cursor blocks the call when such a hook cannot start or answer in time), or a `preToolUse` hook for every tool but the look-only ones in `~/.copilot/hooks/variantgate.json` (`$COPILOT_HOME`), with a 150 second timeout because Copilot CLI lets a call run when a hook runs out of time. The old file is kept beside it as `<file>.<time>.bak`, and the new one is written to a private file and moved into place. A file that already runs the hook is left as it is. A file it cannot change safely (JSON with comments, a link to another file, or hooks written in a way a new entry would clash with) is not touched: the command prints the entry to add and exits 2. `--print` prints the entry and changes nothing. When the first `variantgate` on your PATH is this package, installed globally, the hook runs it by its full path, so the agent's own PATH does not matter; otherwise it runs the same pinned version through npx, with more time allowed for npx to start. The timeout grows past `VARIANTGATE_HOOK_WAIT` when that is set. A hook that already gates shell commands (PreToolUse for `Bash`, or Claude Code's PermissionRequest, which setup names as questions only) is left as it is. Codex asks you to trust a new hook under `/hooks` before it runs it.
@@ -169,6 +169,8 @@ npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz setup claude-cod
 
 `variantgate setup droid` adds a `PreToolUse` group to `~/.factory/settings.json` for every Factory Droid tool but the look-only ones, with a 150 second timeout. Droid lets a call run when a hook times out, fails or prints no JSON, and a hook's allow would skip Droid's own autonomy level, so `variantgate hook droid` prints nothing on a yes and denies otherwise, always inside its wait (100 seconds by default, at most 110, `VARIANTGATE_DROID_HOOK_WAIT` in the environment Droid starts in, since Droid ignores a hook's `env` field).
 
+`variantgate setup crush` writes a plugin file of its own, `~/.config/crush/plugins/variantgate.sh` (under `$CRUSH_GLOBAL_CONFIG` or `$XDG_CONFIG_HOME/crush` when set), which Crush runs on start. Its `hook add PreToolUse` line has a 150 second timeout and a command that lets Crush's look-only tools (view, ls, glob, grep, LSP lookups and the like) through in the shell, blocks the call with exit 2 when Node.js is missing, and otherwise runs `variantgate hook crush`. Crush lets a call run when a hook times out, crashes or cannot start, and a hook's allow would skip Crush's own permission prompt, so the hook prints nothing on a yes and `{"decision":"deny"}` otherwise, always inside its wait (100 seconds by default, at most 110, `VARIANTGATE_CRUSH_HOOK_WAIT`). Crush runs no hooks for a subagent's own tool calls, so starting a subagent (`agent`, `agentic_fetch`) is asked about and says so.
+
 Hooks: `variantgate hook claude-code` and `variantgate hook codex` read a `PreToolUse` call on stdin, `variantgate hook gemini` a Gemini CLI `BeforeTool` call, `variantgate hook cursor` a Cursor `beforeShellExecution` or `beforeMCPExecution` call, and `variantgate hook copilot` a GitHub Copilot CLI `preToolUse` call, and answer allow or deny. Install the command once with `npm install --global https://variantgate.com/sdk/variantgate-agent-latest.tgz`, then use `variantgate hook claude-code` as the hook command. See the docs page "SDK and command line".
 
 ## Put any MCP server behind approval
@@ -180,7 +182,7 @@ With `--pin-tools`, every `tools/list` answer is reported to `POST /v1/tool-pins
 One command does this for every server a client already starts:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz setup claude-desktop
+npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz setup claude-desktop
 ```
 
 `variantgate setup claude-desktop` and `setup vscode` log in as above when no key is saved, then rewrite `claude_desktop_config.json` (`mcpServers`) or VS Code's user `mcp.json` (`servers`) so each stdio server starts behind `mcp-proxy`, named after its key. `setup mcp --file PATH` does the same for any other file that lists servers under `mcpServers` or `servers`, such as `~/.cursor/mcp.json`. For a server variantgate.com has run and sorted tool by tool (matched by its npm or PyPI package or container image, whatever its version), its tools that only read go in `--look-only`; the list comes from `https://variantgate.com/mcp-servers/look-only.json`, and when it cannot be fetched every tool asks. Remote servers, entries already behind the proxy and entries without a command are left alone. The old file is kept beside it as `<file>.<time>.bak`; JSON with comments or a link is not changed, and the file is read again after signing in so edits made meanwhile are kept. A server's npx, uvx or docker options must be ones setup knows, or it counts as unknown and every tool asks. Windows is not supported yet: setup stops there without changing anything. `--print` prints the new file and changes nothing, and `--undo` puts each server back on its own command.

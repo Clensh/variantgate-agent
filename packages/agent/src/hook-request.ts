@@ -7,6 +7,7 @@ import {
   copilotArgs,
   describeCopilotTool,
 } from "./hook-copilot.js";
+import { describeCrushTool } from "./hook-crush.js";
 import { type CursorCall, describeCursorCall } from "./hook-cursor.js";
 import { describeDroidTool } from "./hook-droid.js";
 import { describeGeminiTool, type McpContext } from "./hook-gemini.js";
@@ -59,7 +60,7 @@ export interface ToolCall
   mcp_context?: McpContext;
   /** Claude Code's permission mode, such as `bypassPermissions`. */
   permission_mode?: unknown;
-  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's, Droid's and goose's session. */
+  /** Claude Code's, Codex's, Gemini CLI's, Qwen Code's, Droid's, Crush's and goose's session. */
   session_id?: unknown;
   /** Copilot CLI's session. */
   sessionId?: unknown;
@@ -143,6 +144,9 @@ function describeFor(
   }
   if (kind === "droid") {
     return describeDroidTool(name, text);
+  }
+  if (kind === "crush") {
+    return describeCrushTool(name, text);
   }
   if (kind === "goose") {
     return describeGooseTool(name, text);

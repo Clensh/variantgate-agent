@@ -1,5 +1,5 @@
 /**
- * `variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid`: connect this computer if it
+ * `variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush`: connect this computer if it
  * is not connected yet, then add the approval hook to that coding agent's
  * own settings, so its shell commands wait for a yes from the inbox.
  *

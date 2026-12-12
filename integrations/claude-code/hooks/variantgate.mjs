@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.30.0, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.31.0, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.30.0";
+	VERSION$1 = "0.31.0";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -957,9 +957,9 @@ function ampThread(call) {
 function ampBeforeAsking(call) {
 	const read = ampCall(call);
 	if (!read) return ["deny", "The hook could not read this call, so it was blocked."];
-	return LOOK_ONLY$3.has(read.tool) ? ["allow", "A tool that only looks."] : void 0;
+	return LOOK_ONLY$4.has(read.tool) ? ["allow", "A tool that only looks."] : void 0;
 }
-var AMP_LOOK_ONLY, LOOK_ONLY$3, SHELL_TOOLS, FILE_TOOLS$1;
+var AMP_LOOK_ONLY, LOOK_ONLY$4, SHELL_TOOLS, FILE_TOOLS$1;
 var init_hook_amp = __esmMin((() => {
 	init_mcp_action();
 	AMP_LOOK_ONLY = [
@@ -974,7 +974,7 @@ var init_hook_amp = __esmMin((() => {
 		"ask_context_window",
 		"search_amp_documentation"
 	];
-	LOOK_ONLY$3 = new Set(AMP_LOOK_ONLY);
+	LOOK_ONLY$4 = new Set(AMP_LOOK_ONLY);
 	SHELL_TOOLS = /* @__PURE__ */ new Set([
 		"shell_command",
 		"Bash",
@@ -1158,6 +1158,83 @@ var init_hook_copilot = __esmMin((() => {
 	];
 	COPILOT_MATCHER = `(?!(?:${LOOK_ONLY_TOOLS$1.join("|")})$).*`;
 	MAX_ACTION$1 = 200;
+}));
+// packages/agent/src/hook-crush.ts
+/**
+* The action and summary for one of Crush's tools. The action names are the
+* ones the Claude Code hook uses, so one set of rules covers both.
+*/
+function describeCrushTool(name, text) {
+	const known = CRUSH_TOOLS.get(name);
+	if (known) {
+		const [action, describe] = known;
+		return [action, describe(text)];
+	}
+	if (name.startsWith(MCP_PREFIX)) {
+		const parts = name.slice(5).split(MCP_JOIN$1);
+		const [server = "", tool = ""] = parts;
+		if (parts.length === 2 && server !== "" && tool !== "" && !server.endsWith("_") && !tool.startsWith("_")) return [mcpAction(server, tool), `Use ${tool} from the ${server} MCP server`];
+		return [namedAction("mcp", name), `Use the MCP tool ${name}`];
+	}
+	return [namedAction("tool", name), `Use the ${name} tool`];
+}
+/**
+* What Crush reads back: nothing on a yes, so its own permissions still
+* apply, and a deny with the reason otherwise.
+*/
+function crushAnswer(permission, reason) {
+	return permission === "allow" ? null : {
+		decision: "deny",
+		reason
+	};
+}
+/**
+* Crush's answer before anyone is asked: a block for a call that names no
+* tool, nothing (a yes) for a tool that only looks, `undefined` to ask.
+*/
+function crushBeforeAsking(call) {
+	const name = typeof call.tool_name === "string" ? call.tool_name.trim() : "";
+	if (name === "") return ["deny", "The hook could not read this call, so it was blocked."];
+	return LOOK_ONLY$3.has(name) ? null : void 0;
+}
+var CRUSH_LOOK_ONLY, LOOK_ONLY$3, UNCHECKED, CRUSH_TOOLS, MCP_PREFIX, MCP_JOIN$1;
+var init_hook_crush = __esmMin((() => {
+	init_mcp_action();
+	CRUSH_LOOK_ONLY = [
+		"view",
+		"ls",
+		"glob",
+		"grep",
+		"todos",
+		"job_list",
+		"job_output",
+		"crush_info",
+		"crush_logs",
+		"lsp_call_hierarchy",
+		"lsp_definition",
+		"lsp_diagnostics",
+		"lsp_references",
+		"lsp_symbols",
+		"lsp_restart"
+	];
+	LOOK_ONLY$3 = new Set(CRUSH_LOOK_ONLY);
+	UNCHECKED = "its own tool calls are not checked";
+	CRUSH_TOOLS = /* @__PURE__ */ new Map([
+		["bash", ["shell.run", (t) => `Run the command: ${t("command")}`]],
+		["write", ["file.write", (t) => `Write the file ${t("file_path")}`]],
+		["edit", ["file.edit", (t) => `Edit the file ${t("file_path")}`]],
+		["multiedit", ["file.edit", (t) => `Edit the file ${t("file_path")}`]],
+		["lsp_rename", ["file.edit", (t) => `Rename ${t("symbol")} to ${t("new_name")}`]],
+		["lsp_replace_symbol", ["file.edit", (t) => `Change ${t("symbol")} in ${t("file_path")}`]],
+		["fetch", ["web.fetch", (t) => `Fetch ${t("url")}`]],
+		["download", ["web.fetch", (t) => `Download ${t("url")} to ${t("file_path")}`]],
+		["agentic_fetch", ["web.fetch", (t) => `Let a subagent (${UNCHECKED}) fetch: ${t("url") || t("prompt")}`]],
+		["sourcegraph", ["web.search", (t) => `Search Sourcegraph for: ${t("query")}`]],
+		["agent", ["tool.delegate", (t) => `Hand a task to a subagent (${UNCHECKED}): ${t("prompt")}`]],
+		["job_kill", ["shell.run", (t) => `Stop the background job ${t("shell_id")}`]]
+	]);
+	MCP_PREFIX = "mcp__";
+	MCP_JOIN$1 = "__";
 }));
 // packages/agent/src/hook-cursor.ts
 function text$2(value) {
@@ -1635,6 +1712,7 @@ function printable(kind, onRequest, permission, reason) {
 	if (kind === "codex") return codexAnswer(plain, reason);
 	if (kind === "droid") return droidAnswer(plain, reason);
 	if (kind === "goose") return gooseAnswer(plain, reason);
+	if (kind === "crush") return crushAnswer(plain, reason);
 	if (kind === "opencode" || kind === "kilo" || kind === "amp") return opencodeAnswer(plain, reason);
 	return answer(kind === "qwen-code" ? plain : permission, reason);
 }
@@ -1684,6 +1762,7 @@ function waitSeconds(env, kind) {
 	if (kind === "cline") return Math.min(wait, 90);
 	if (kind === "qwen-code") return Math.min(wait, 35);
 	if (kind === "droid") return Math.min(wait, 110);
+	if (kind === "crush") return Math.min(wait, 110);
 	if (kind === "goose") return Math.min(wait, 130);
 	return kind === "opencode" || kind === "kilo" || kind === "amp" ? Math.min(wait, OPENCODE_MAX_WAIT_SECONDS) : wait;
 }
@@ -1692,6 +1771,7 @@ var init_hook_answer = __esmMin((() => {
 	init_hook_amp();
 	init_hook_cline();
 	init_hook_copilot();
+	init_hook_crush();
 	init_hook_cursor();
 	init_hook_droid();
 	init_hook_gemini();
@@ -1705,6 +1785,7 @@ var init_hook_answer = __esmMin((() => {
 		cline: ["VARIANTGATE_CLINE_HOOK_WAIT", 75],
 		codex: ["VARIANTGATE_HOOK_WAIT", 120],
 		copilot: ["VARIANTGATE_COPILOT_HOOK_WAIT", 10],
+		crush: ["VARIANTGATE_CRUSH_HOOK_WAIT", 100],
 		cursor: ["VARIANTGATE_CURSOR_HOOK_WAIT", 40],
 		droid: ["VARIANTGATE_DROID_HOOK_WAIT", 100],
 		gemini: ["VARIANTGATE_GEMINI_HOOK_WAIT", 40],
@@ -2314,6 +2395,87 @@ var init_setup_copilot = __esmMin((() => {
 	ALL_OFF$1 = "Copilot's settings.json has \"disableAllHooks\": true, so Copilot runs no hook, this one included, and no call waits for a yes. Remove that line to turn hooks back on.";
 	TWICE = "Copilot's settings.json runs the VariantGate hook too, so each call would be asked about twice. Remove the preToolUse entry from settings.json, or delete hooks/variantgate.json.";
 }));
+// packages/agent/src/setup-crush.ts
+/**
+* Adding the approval hook to Crush: a plugin file of its own,
+* `~/.config/crush/plugins/variantgate.sh` (under `$CRUSH_GLOBAL_CONFIG` or
+* `$XDG_CONFIG_HOME/crush` when one is set), which Crush runs on start like
+* a `crushrc`. Its one `hook add PreToolUse` line runs `variantgate hook
+* crush` for every tool but the ones that only look.
+*
+* Crush lets a call run when a hook cannot start, exits with an unexpected
+* code or outlives its timeout (checked with Crush 1.0.0). So the command
+* blocks the call itself (exit 2) when Node.js is missing, the hook gets 150
+* seconds and answers inside them (`hook-crush.ts`).
+*/
+/** Text inside a single-quoted shell word. */
+function singleQuoted(text) {
+	return `'${text.replaceAll("'", "'\\''")}'`;
+}
+/**
+* The shell command Crush runs: tools that only look end here, before
+* Node.js starts; without Node.js the call is blocked, never let through.
+*/
+function crushCommand(command) {
+	return [
+		`case "$CRUSH_TOOL_NAME" in ${CRUSH_LOOK_ONLY.join("|")}) exit 0 ;; esac`,
+		`command -v node >/dev/null 2>&1 || { echo "${NO_NODE}" >&2; exit 2; }`,
+		command
+	].join("; ");
+}
+/** The whole plugin file. */
+function crushScript({ command }) {
+	return `${HEADER$1}: a person approves each shell command, file change,
+# web fetch, subagent and MCP tool call. Anything but a yes blocks it.
+# Written by \`variantgate setup crush\`. To undo, delete this file.
+hook add PreToolUse \\
+  --name variantgate \\
+  --timeout 150 \\
+  --command ${singleQuoted(crushCommand(command))}
+`;
+}
+/** The plugin file, unless one of ours is there already. */
+function addCrushPlugin(text, spec) {
+	const script = crushScript(spec);
+	if (text === void 0 || text.trim() === "") return { text: script };
+	const normal = text.replaceAll("\r\n", "\n");
+	if (!(normal.startsWith(HEADER$1) && CRUSH_HOOK.test(normal))) return { refused: OTHER_FILE };
+	return normal === script ? { present: true } : {
+		note: EDITED,
+		present: true
+	};
+}
+function crushEntry(spec) {
+	return crushScript(spec).trimEnd();
+}
+/**
+* Crush's own folder: `$CRUSH_GLOBAL_CONFIG`, else `$XDG_CONFIG_HOME/crush`,
+* else `~/.config/crush` (on Windows too).
+*/
+function crushHome({ env, home }) {
+	if (env.CRUSH_GLOBAL_CONFIG) return env.CRUSH_GLOBAL_CONFIG;
+	return join(env.XDG_CONFIG_HOME || join(home, ".config"), "crush");
+}
+function crushPath(system) {
+	return join(crushHome(system), "plugins", "variantgate.sh");
+}
+var HEADER$1, CRUSH_HOOK, NO_NODE, OTHER_FILE, EDITED, CRUSH_TARGET;
+var init_setup_crush = __esmMin((() => {
+	init_hook_crush();
+	HEADER$1 = "# VariantGate for Crush";
+	CRUSH_HOOK = /\bhook crush(?=\s|'|$)/u;
+	NO_NODE = "VariantGate: Node.js was not found, so this call was blocked. Install Node.js 20 or later.";
+	OTHER_FILE = "it is a plugin VariantGate did not write; Crush runs every .sh file in that folder";
+	EDITED = "The VariantGate plugin there differs from what setup writes, so it was left as it is. To replace it, delete it and run setup again.";
+	CRUSH_TARGET = {
+		add: addCrushPlugin,
+		entry: crushEntry,
+		name: "Crush",
+		next: "Start Crush again. Every shell command, file change, web fetch, subagent and MCP tool call it makes now waits for a yes, with --yolo, -yy and crush run too; a no blocks that call and tells the model why. A subagent's own tool calls are not checked by Crush hooks, so approve a subagent only for a task you would let it do alone.",
+		ownFile: true,
+		path: crushPath
+	};
+}));
 // packages/agent/src/setup-cursor.ts
 /**
 * Adding the approval hook to Cursor's `~/.cursor/hooks.json`: one entry
@@ -2788,6 +2950,7 @@ var init_setup_targets = __esmMin((() => {
 	init_setup_amp();
 	init_setup_cline();
 	init_setup_copilot();
+	init_setup_crush();
 	init_setup_cursor();
 	init_setup_droid();
 	init_setup_json();
@@ -2806,7 +2969,8 @@ var init_setup_targets = __esmMin((() => {
 		"qwen-code",
 		"kilo",
 		"droid",
-		"amp"
+		"amp",
+		"crush"
 	];
 	GEMINI_TIMEOUT_MS = 15e4;
 	GEMINI_WAIT = 120;
@@ -2922,6 +3086,7 @@ var init_setup_targets = __esmMin((() => {
 		cline: CLINE,
 		codex: CODEX,
 		copilot: COPILOT,
+		crush: CRUSH_TARGET,
 		cursor: CURSOR,
 		droid: DROID,
 		gemini: GEMINI,
@@ -2976,6 +3141,7 @@ function describeFor(kind, call, name, text) {
 	if (kind === "gemini") return describeGeminiTool(name, text, call.mcp_context);
 	if (kind === "qwen-code") return describeQwenTool(name, text);
 	if (kind === "droid") return describeDroidTool(name, text);
+	if (kind === "crush") return describeCrushTool(name, text);
 	if (kind === "goose") return describeGooseTool(name, text);
 	return describeTool(name, text, kind === "cursor" || call.cursor_version !== void 0);
 }
@@ -3055,6 +3221,7 @@ var init_hook_request = __esmMin((() => {
 	init_hook_amp();
 	init_hook_cline();
 	init_hook_copilot();
+	init_hook_crush();
 	init_hook_cursor();
 	init_hook_droid();
 	init_hook_gemini();
@@ -3086,8 +3253,8 @@ const USAGE = `Usage:
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
   variantgate outcome REQUEST_ID succeeded|failed [--note TEXT]
-  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|goose
-  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp [--print] [--name NAME] [--no-browser]
+  variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|goose
+  variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush [--print] [--name NAME] [--no-browser]
   variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
   variantgate login [--name NAME] [--no-browser]
   variantgate logout
@@ -4568,7 +4735,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.30.0.tgz")) {
+	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.31.0.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}
@@ -4763,7 +4930,7 @@ var init_setup_command = __esmMin((() => {
 	init_command();
 	init_mcp_clients();
 	init_setup_targets();
-	NO_TOOL = "Name the agent: \"claude-code\", \"codex\", \"gemini\", \"cursor\", \"copilot\", \"cline\", \"opencode\", \"qwen-code\", \"kilo\", \"droid\" or \"amp\".";
+	NO_TOOL = "Name the agent: \"claude-code\", \"codex\", \"gemini\", \"cursor\", \"copilot\", \"cline\", \"opencode\", \"qwen-code\", \"kilo\", \"droid\", \"amp\" or \"crush\".";
 	NO_TARGET = `${NO_TOOL} Or name the MCP client: "claude-desktop", "vscode", or "mcp" with --file.`;
 }));
 // packages/agent/src/claude-self-edit.ts
@@ -4872,6 +5039,7 @@ var init_hook_early = __esmMin((() => {
 	init_hook_amp();
 	init_hook_cline();
 	init_hook_copilot();
+	init_hook_crush();
 	init_hook_cursor();
 	init_hook_goose();
 	init_hook_kilo();
@@ -4880,6 +5048,7 @@ var init_hook_early = __esmMin((() => {
 	OWN_EARLY = {
 		amp: ampBeforeAsking,
 		cline: clineBeforeAsking,
+		crush: crushBeforeAsking,
 		goose: gooseBeforeAsking,
 		kilo: kiloBeforeAsking,
 		opencode: opencodeBeforeAsking

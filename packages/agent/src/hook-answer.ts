@@ -7,6 +7,11 @@ import {
   clineAnswer,
 } from "./hook-cline.js";
 import { COPILOT_HOOK_WAIT_SECONDS, copilotAnswer } from "./hook-copilot.js";
+import {
+  CRUSH_HOOK_WAIT_SECONDS,
+  CRUSH_MAX_WAIT_SECONDS,
+  crushAnswer,
+} from "./hook-crush.js";
 import { CURSOR_HOOK_WAIT_SECONDS, cursorAnswer } from "./hook-cursor.js";
 import {
   DROID_HOOK_WAIT_SECONDS,
@@ -74,6 +79,9 @@ export function printable(
   if (kind === "goose") {
     return gooseAnswer(plain, reason);
   }
+  if (kind === "crush") {
+    return crushAnswer(plain, reason);
+  }
   // Amp's plugin reads the same answer OpenCode's does.
   if (kind === "opencode" || kind === "kilo" || kind === "amp") {
     return opencodeAnswer(plain, reason);
@@ -135,6 +143,7 @@ const WAITS: Record<HookClient, [string, number]> = {
   cline: ["VARIANTGATE_CLINE_HOOK_WAIT", CLINE_HOOK_WAIT_SECONDS],
   codex: ["VARIANTGATE_HOOK_WAIT", DEFAULT_HOOK_WAIT_SECONDS],
   copilot: ["VARIANTGATE_COPILOT_HOOK_WAIT", COPILOT_HOOK_WAIT_SECONDS],
+  crush: ["VARIANTGATE_CRUSH_HOOK_WAIT", CRUSH_HOOK_WAIT_SECONDS],
   cursor: ["VARIANTGATE_CURSOR_HOOK_WAIT", CURSOR_HOOK_WAIT_SECONDS],
   droid: ["VARIANTGATE_DROID_HOOK_WAIT", DROID_HOOK_WAIT_SECONDS],
   gemini: ["VARIANTGATE_GEMINI_HOOK_WAIT", GEMINI_HOOK_WAIT_SECONDS],
@@ -166,6 +175,10 @@ export function waitSeconds(
   // Droid runs the call when the hook outlives its timeout.
   if (kind === "droid") {
     return Math.min(wait, DROID_MAX_WAIT_SECONDS);
+  }
+  // Crush runs the call when the hook outlives its timeout.
+  if (kind === "crush") {
+    return Math.min(wait, CRUSH_MAX_WAIT_SECONDS);
   }
   // goose blocks a hook that outlives the plugin's timeout: answer first.
   if (kind === "goose") {
