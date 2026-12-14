@@ -9,7 +9,7 @@ description = "A Pydantic AI capability that asks a person in VariantGate before
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["pydantic-ai-slim>=2.16,<3", "variantgate>=0.9.1"]
+dependencies = ["pydantic-ai-slim>=2.16,<3", "variantgate>=0.9.2"]
 keywords = ["pydantic-ai", "pydantic ai", "capability", "human in the loop", "approvals", "ai agents", "variantgate"]
 classifiers = [
   "Programming Language :: Python :: 3",

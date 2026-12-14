@@ -8,7 +8,50 @@ Works with `create_agent` from LangChain 1.x, called with `invoke` or `ainvoke`.
 pip install langchain-variantgate
 ```
 
-Set `VARIANTGATE_KEY` to an agent key. You can make one free at [variantgate.com/login](https://variantgate.com/login?from=pypi-langchain), no email needed.
+## Try one approval without a model API key
+
+[Open a free inbox](https://variantgate.com/login?from=pypi-langchain&utm_source=pypi&utm_medium=readme&utm_campaign=langchain) and choose **Agents** to create an agent key. You can start as a guest. Keep the inbox open.
+
+Save this as `hello.py` and run `python hello.py` in a terminal. Paste the key at the hidden prompt. A local test model asks to call one tool. The approval request goes to VariantGate. The tool only prints a greeting.
+
+```python
+from getpass import getpass
+from variantgate import ApprovalClient
+from langchain.agents import create_agent
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
+from langchain_variantgate import VariantGateMiddleware
+
+
+class LocalModel(GenericFakeChatModel):
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+
+def say_hello() -> str:
+    """Print a greeting in this terminal."""
+    print("Hello from the tool!")
+    return "Greeting printed"
+
+
+client = ApprovalClient("hello-demo", key=getpass("Agent key: "))
+call = {"name": "say_hello", "args": {}, "id": "hello"}
+model = LocalModel(
+    messages=iter(
+        [
+            AIMessage(content="", tool_calls=[call]),
+            AIMessage(content="Done"),
+        ]
+    )
+)
+agent = create_agent(model, tools=[say_hello], middleware=[VariantGateMiddleware(client=client)])
+state = agent.invoke({"messages": [("user", "Say hello")]})
+print(state["messages"][-2].content)
+```
+
+Deny `tool.say_hello` in the inbox first. You should see a refusal and no greeting. Run it again and approve. This time the terminal prints `Hello from the tool!`.
+
+For your own agent, set `VARIANTGATE_KEY` in its environment. The examples below use your existing model and tools.
 
 ## Ask before some tools run
 

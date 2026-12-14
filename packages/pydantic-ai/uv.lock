@@ -608,7 +608,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pydantic-ai-slim", specifier = ">=2.16,<3" },
-    { name = "variantgate", specifier = ">=0.9.1" },
+    { name = "variantgate", specifier = ">=0.9.2" },
 ]
 
 [package.metadata.requires-dev]
@@ -879,9 +879,9 @@ wheels = [
 
 [[package]]
 name = "variantgate"
-version = "0.9.1"
+version = "0.9.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2e/47/d4a2dcd16d596ed34b18714efe51ca50e637c513fc81bc87b33935695fac/variantgate-0.9.1.tar.gz", hash = "sha256:62fe3a9322b6f30b334ec8ae3d682b90964850e475335754791da71bfb886d91", size = 55521, upload-time = "2026-12-02T20:24:52.014Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/e3/842a69b68b6c5c5706b751cf87efdc74b6665a821b49668c648865223fc7/variantgate-0.9.2.tar.gz", hash = "sha256:a220002540df7dff38177c34ea30cfc65b515bf3d906e2beb454784039030160", size = 56720, upload-time = "2026-12-11T12:50:46.485Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/b6/f79c7acbcb86b42b9b4c114f9deed672b30343bad7ee00271db0e7bace05/variantgate-0.9.1-py3-none-any.whl", hash = "sha256:cbe4021c164f3486f87cef38face4cc4e35ff3d66810b7160da692775d05734b", size = 44357, upload-time = "2026-12-02T20:24:50.845Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/8e/02f55685a4b588265c964b2d88ba55fe4fc4e70ca375140576214594a7b9/variantgate-0.9.2-py3-none-any.whl", hash = "sha256:300953d674c7d035b578bf727e10bf2744a1a87acfb4f8b50a6b0a2099d1c0af", size = 45309, upload-time = "2026-12-11T12:50:45.523Z" },
 ]

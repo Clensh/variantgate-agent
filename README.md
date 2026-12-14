@@ -190,7 +190,7 @@ def deploy():
     ...
 ```
 
-**LangChain** (`pip install langchain-variantgate`):
+**LangChain** (`pip install langchain-variantgate`) · [Try a local test model](packages/langchain#try-one-approval-without-a-model-api-key):
 
 ```python
 from langchain.agents import create_agent
@@ -200,7 +200,7 @@ agent = create_agent(model, tools=[send_invoice, search_docs],
                      middleware=[VariantGateMiddleware(["send_invoice"])])
 ```
 
-**Pydantic AI** (`pip install pydantic-ai-variantgate`):
+**Pydantic AI** (`pip install pydantic-ai-variantgate`) · [Try a local test model](packages/pydantic-ai#try-one-approval-without-a-model-api-key):
 
 ```python
 from pydantic_ai import Agent

@@ -8,7 +8,34 @@ Works with Pydantic AI 2.16 or newer, with `run_sync`, `run` and agent spec file
 pip install pydantic-ai-variantgate
 ```
 
-Set `VARIANTGATE_KEY` to an agent key. You can make one free at [variantgate.com/login](https://variantgate.com/login?from=pypi-pydantic-ai), no email needed.
+## Try one approval without a model API key
+
+[Open a free inbox](https://variantgate.com/login?from=pypi-pydantic-ai&utm_source=pypi&utm_medium=readme&utm_campaign=pydantic-ai) and choose **Agents** to create an agent key. You can start as a guest. Keep the inbox open.
+
+Save this as `hello.py` and run `python hello.py` in a terminal. Paste the key at the hidden prompt. A local test model asks to call one tool. The approval request goes to VariantGate. The tool only prints a greeting.
+
+```python
+from getpass import getpass
+from variantgate import ApprovalClient
+from pydantic_ai import Agent
+from pydantic_ai.models.test import TestModel
+from pydantic_ai_variantgate import VariantGateCapability
+
+
+def say_hello() -> str:
+    """Print a greeting in this terminal."""
+    print("Hello from the tool!")
+    return "Greeting printed"
+
+
+client = ApprovalClient("hello-demo", key=getpass("Agent key: "))
+agent = Agent(TestModel(), tools=[say_hello], capabilities=[VariantGateCapability(client=client)])
+print(agent.run_sync("Say hello").output)
+```
+
+Deny `tool.say_hello` in the inbox first. You should see a refusal and no greeting. Run it again and approve. This time the terminal prints `Hello from the tool!`.
+
+For your own agent, set `VARIANTGATE_KEY` in its environment. The examples below use your existing model and tools.
 
 ## Ask before some tools run
 
