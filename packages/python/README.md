@@ -2,11 +2,18 @@
 
 Ask a person before your agent acts. A small Python client for the [VariantGate](https://variantgate.com) approvals API, and the `variantgate` command for scripts and CI. Standard library only, Python 3.9 or newer, fully typed.
 
+## Try one approval in a terminal
+
 ```sh
-pip install variantgate
+python -m pip install --upgrade variantgate
+python -m variantgate demo
 ```
 
-Set `VARIANTGATE_KEY` to an agent key. `VARIANTGATE_API_URL` defaults to `https://api.variantgate.com`.
+[Start a free inbox](https://variantgate.com/login?from=pypi-python&utm_source=pypi&utm_medium=readme&utm_campaign=python) as a guest. Under **Agents**, create a key, paste it at the hidden terminal prompt and return to the inbox. The demo uses an existing `VARIANTGATE_KEY` if set. It never saves the key.
+
+The request asks to print a greeting on this computer. Deny it and the command exits with code 1. Run it again and approve within two minutes to see `Hello from VariantGate!` and a successful outcome in the inbox. Each run sends a real request. No AI model or payment service is involved.
+
+For your own code, set `VARIANTGATE_KEY` through your environment or secret manager. `VARIANTGATE_API_URL` defaults to `https://api.variantgate.com`. A custom API address requires an environment key for the demo.
 
 ## Run code only after a yes
 

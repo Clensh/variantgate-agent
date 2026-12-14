@@ -16,9 +16,17 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Callable, NoReturn, Optional, cast
 
+from ._demo import greet
 from .cancel_window import in_cancel_window
 from .client import ApprovalClient
-from .errors import RunStoppedError, VariantGateError, approved_version, describe
+from .errors import (
+    ChangedApprovalError,
+    NotApprovedError,
+    RunStoppedError,
+    VariantGateError,
+    approved_version,
+    describe,
+)
 from .types import Decision, Outcome, is_allowed, is_changed
 
 APPROVED_EXIT = 0
@@ -30,6 +38,7 @@ NOT_FOUND_EXIT = 127
 DEFAULT_TIMEOUT_SECONDS = 15 * 60
 
 USAGE = """Usage:
+  variantgate demo              ask to print a greeting (Python CLI)
   variantgate ask --action ACTION --summary TEXT [options]
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
@@ -88,6 +97,9 @@ def main(argv: list[str], io: Io) -> int:
         return _dispatch(argv, io)
     except UsageError as error:
         io.stderr(f"{error}\n\n{USAGE}")
+    except NotApprovedError as error:
+        io.stderr(str(error))
+        return CHANGED_EXIT if isinstance(error, ChangedApprovalError) else NOT_APPROVED_EXIT
     except RunStoppedError as error:
         io.stderr(f"Not approved: {error}. Do not retry in this run.")
         return NOT_APPROVED_EXIT
@@ -99,6 +111,9 @@ def main(argv: list[str], io: Io) -> int:
 
 
 def _dispatch(argv: list[str], io: Io) -> int:
+    if argv == ["demo"]:
+        greet(io.env, io.stdout, io.stderr)
+        return APPROVED_EXIT
     split = argv.index("--") if "--" in argv else len(argv)
     options = _parser().parse_intermixed_args(argv[:split])
     command = argv[split + 1 :]

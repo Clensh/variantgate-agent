@@ -12,7 +12,9 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
-First sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
+Using Python? [Try a real approval](packages/python#try-one-approval-in-a-terminal) with `python -m pip install --upgrade variantgate` and `python -m variantgate demo`. The only action is printing a greeting.
+
+For the coding agent plugins, sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
 
 ```sh
 npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
