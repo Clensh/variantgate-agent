@@ -165,12 +165,14 @@ Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits 
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
 
-**Claude Code plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
+**Claude Code plugin:** [test the hook offline](examples/claude-hook) with `node --test examples/claude-hook/replay.test.mjs` from this checkout. Five cases cover an approval, a refusal, a workspace pause, an edit to Claude's settings and a missing key. No model or account needed.
+
+To connect Claude Code from a terminal, install the plugin and sign in with its bundled runner. This example uses the default user install layout in Claude Code 2.1.346. If the version or path differs, check `claude plugin list --json` for the plugin's `installPath` and run `node "<installPath>/hooks/variantgate.mjs" login`. Skip login if you set `VARIANTGATE_KEY`.
 
 ```sh
-node hooks/variantgate.mjs login
 claude plugin marketplace add Clensh/variantgate-agent
 claude plugin install variantgate@variantgate
+node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/variantgate/variantgate/0.32.1/hooks/variantgate.mjs" login
 ```
 
 Restart Claude Code. Before it runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer or a missing key blocks the command, and Claude is told why. If the hook cannot start at all, the command is blocked too (`onFailure: block`, Claude Code 2.1.295 or later). Paste the key into the plugin's settings (`/plugin configure variantgate@variantgate`) for the MCP server. Details: [Claude Code guide](https://variantgate.com/docs/integrations/claude-code#plugin).
