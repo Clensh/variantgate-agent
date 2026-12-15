@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.32.0, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.32.1, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.32.0";
+	VERSION$1 = "0.32.1";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -4885,7 +4885,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz")) {
+	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.1.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}

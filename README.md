@@ -14,13 +14,15 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 Using Python? [Try a real approval](packages/python#try-one-approval-in-a-terminal) with `python -m pip install --upgrade variantgate` and `python -m variantgate demo`. The only action is printing a greeting.
 
-For the coding agent plugins, sign in once from the terminal. It opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
+**Copilot CLI** users can [sign in with the installed plugin](#github-copilot-cli) and skip the clone. For other plugins, run the bundled command with Node.js 20+ from a checkout you trust. If you already have this repository, skip the first two lines. Login opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
+git clone --depth 1 https://github.com/Clensh/variantgate-agent.git
+cd variantgate-agent
+node hooks/variantgate.mjs login
 ```
 
-Then one line for your agent:
+Then choose your agent. The relative paths below assume you are in the repository root.
 
 ```sh
 # Claude Code
@@ -44,8 +46,8 @@ goose plugin install https://github.com/Clensh/variantgate-goose.git
 crush plugin install Clensh/variantgate-crush
 # Pi (the package lives in its own repository, Clensh/variantgate-pi)
 pi install git:github.com/Clensh/variantgate-pi
-# Cursor, Cline, OpenCode, Kilo Code, Factory Droid, Amp or Crush (writes the hook into the agent's settings)
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz setup cursor
+# Cursor (requires the standalone CLI, see per-agent details below)
+variantgate setup cursor
 # Python agents (set VARIANTGATE_KEY to an agent key): client, LangChain middleware, Pydantic AI capability
 pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
 ```
@@ -98,10 +100,10 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 
 ## Per-agent details
 
-**Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): one command signs in from the terminal and writes the hook into the agent's settings. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid`, `amp`, `crush` or `pi`.
+**Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): if you already installed the standalone CLI, its setup command writes a hook into the agent’s settings. This separate setup can use npx at runtime. Skip it when using a plugin. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid`, `amp`, `crush` or `pi`.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz setup claude-code
+variantgate setup claude-code
 ```
 
 **Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
@@ -113,21 +115,25 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 **Qwen Code extension:** sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
+node hooks/variantgate.mjs login
 qwen extensions install Clensh/variantgate-agent:variantgate
 ```
 
 Before Qwen Code runs a shell command, changes a file, fetches a page or calls an MCP tool, the hook asks and waits up to 30 seconds (Qwen Code lets a call run when a hook has not answered after 60). A no, no answer or a missing key blocks the call, also under `--yolo`. The hook runs the bundled `hooks/variantgate.mjs` from the archive, so nothing is downloaded when it runs. The key Qwen Code asks for while installing goes only to the MCP server. Details: [Qwen Code guide](https://variantgate.com/docs/integrations/qwen-code).
 
-Try the [Copilot CLI hook offline](examples/copilot-hook) before signing in. From this checkout, run `node --test examples/copilot-hook/replay.test.mjs` with Node.js 20 or later. Three tests show what the bundled hook prints for a refusal, an approval and a paused workspace. No packages to install and no branch gets pushed.
+### GitHub Copilot CLI
 
-**GitHub Copilot CLI plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY` to an agent key from the Agents page), then install the plugin:
+Try the [Copilot CLI hook offline](examples/copilot-hook) before signing in. From this checkout, run `node --test examples/copilot-hook/replay.test.mjs` with Node.js 20 or later. Three tests show what the bundled hook prints for a refusal, an approval and a paused workspace. A fourth checks the login instructions when there is no key. No packages to install and no branch gets pushed.
+
+Install from this marketplace and sign in with the very file Copilot will run. In Bash or zsh with Node.js 20+, run each line after the previous one succeeds.
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
 copilot plugin marketplace add Clensh/variantgate-agent
 copilot plugin install variantgate@variantgate
+node "${COPILOT_HOME:-$HOME/.copilot}/installed-plugins/variantgate/variantgate/hooks/variantgate.mjs" login
 ```
+
+The last line opens the browser and saves an agent key locally. It uses the installation layout tested with Copilot CLI 1.0.126. For another marketplace, replace the first `variantgate` after `installed-plugins/` with the marketplace name. On other layouts, use the installed path printed by the hook when it has no key. You can also skip login and supply `VARIANTGATE_KEY` through your secret manager. Keep the key out of chat and source control.
 
 What it does, and what it doesn't:
 
@@ -136,10 +142,12 @@ What it does, and what it doesn't:
 - The two skills come along. `adding-approvals-to-code` helps when you build an agent of your own; `asking-for-approval` stays idle in Copilot, because it needs the approvals MCP server, and with the hook every call waits anyway.
 - It needs a VariantGate workspace (free for 100 requests a month). The hook runs `hooks/variantgate.mjs`, the MIT client in [`packages/agent`](packages/agent) bundled into the plugin from the same commit, so nothing is downloaded when it runs (it needs Node.js 20 or later; if it cannot start, Copilot denies the call). Details: [Copilot CLI guide](https://variantgate.com/docs/integrations/copilot-cli).
 
+### Other plugins
+
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
+node hooks/variantgate.mjs login
 codex plugin marketplace add Clensh/variantgate-agent
 codex plugin add variantgate@variantgate
 ```
@@ -160,7 +168,7 @@ Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits 
 **Claude Code plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
-npx -y https://variantgate.com/sdk/variantgate-agent-0.32.0.tgz login
+node hooks/variantgate.mjs login
 claude plugin marketplace add Clensh/variantgate-agent
 claude plugin install variantgate@variantgate
 ```

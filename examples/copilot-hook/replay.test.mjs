@@ -3,7 +3,10 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -88,4 +91,25 @@ test("a workspace pause blocks even a previously approved push", async () => {
   });
 
   assert.equal(JSON.parse(output).permissionDecision, "deny");
+});
+
+test("a missing key blocks the call and points to this runner for login", async () => {
+  const home = await mkdtemp(join(tmpdir(), "copilot home "));
+  try {
+    const child = run(process.execPath, [runner, "hook", "copilot"], {
+      env: { HOME: home, VARIANTGATE_CONFIG_DIR: home },
+      timeout: 5000,
+    });
+    child.child.stdin.end(JSON.stringify(event));
+    const { stdout } = await child;
+
+    const answer = JSON.parse(stdout);
+    assert.equal(answer.permissionDecision, "deny");
+    assert.ok(
+      answer.permissionDecisionReason.includes(`node "${runner}" login`)
+    );
+    assert.ok(!answer.permissionDecisionReason.includes("npx"));
+  } finally {
+    await rm(home, { force: true, recursive: true });
+  }
 });
