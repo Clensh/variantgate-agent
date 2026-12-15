@@ -4,14 +4,18 @@ A Hermes plugin that asks a person before Hermes runs a terminal command or code
 
 ## Install
 
-You need a VariantGate workspace (free for 100 requests a month, at [variantgate.com](https://variantgate.com/login)) and an agent key from its Agents page. The key can ask and read its own requests; it can never approve anything.
+Run one line at a time in an interactive terminal. Review the Hermes community catalog entry and accept the Python dependency to enable the plugin.
 
 ```sh
-hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable
-hermes plugins config variantgate
+hermes plugins install variantgate --enable
+hermes plugins show variantgate
 ```
 
-Paste the key as the agent key (it is stored as `VARIANTGATE_KEY` in Hermes's `.env`), then restart the gateway or the Desktop app so a running Hermes loads the plugin.
+Check for `Status: enabled`. A non-interactive install can skip dependencies and leave the plugin disabled. Run `hermes plugins enable variantgate` in a terminal and check again. If your catalog lacks the entry, install directly from the latest GitHub source with `hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable`.
+
+Run `hermes plugins doctor variantgate --ci` and look for one registered hook. Create an agent key under Agents in a [free workspace](https://variantgate.com/login?from=hermes-plugin&start=guest&utm_source=github&utm_medium=readme&utm_campaign=hermes_catalog). In `hermes plugins config variantgate`, select **Agent key**, paste it and choose **Done**. Hermes keeps it as `VARIANTGATE_KEY` in its `.env`.
+
+Restart the gateway or Desktop app, or start a new CLI session. In a workspace without rules, ask Hermes to run `pwd` with the terminal tool. Deny the request and check that the command did not run. Ask again and approve the new request within 25 seconds. If the command runs without a request, stop and [check the setup](https://variantgate.com/docs/integrations/hermes#verify).
 
 ## What it does
 

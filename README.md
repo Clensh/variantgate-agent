@@ -35,8 +35,9 @@ gemini extensions install https://github.com/Clensh/variantgate-agent
 qwen extensions install Clensh/variantgate-agent:variantgate
 # GitHub Copilot CLI
 copilot plugin marketplace add Clensh/variantgate-agent && copilot plugin install variantgate@variantgate
-# Hermes Agent (paste an agent key from the Agents page when asked)
-hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable && hermes plugins config variantgate
+# Hermes Agent (run separately, accept the dependency and edit Agent key in settings)
+hermes plugins install variantgate --enable
+hermes plugins show variantgate
 # OpenClaw (the plugin lives in its own repository, Clensh/openclaw-variantgate)
 openclaw plugins install git:github.com/Clensh/openclaw-variantgate && openclaw config set plugins.entries.variantgate.config.agentKey gl_your_key
 
@@ -156,12 +157,18 @@ Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook un
 
 **Hermes Agent plugin:** [try eight offline checks](examples/hermes-hook) with `python3 -IS examples/hermes-hook/replay.py` (Python 3.9+). See why retrying a pending command in another session needs a new approval. No dependencies or key needed.
 
-To use it with Hermes, install it from this repository and paste an agent key from the Agents page when asked (it is kept as `VARIANTGATE_KEY` in Hermes's `.env`), then restart the gateway or the Desktop app:
+Run one line at a time in an interactive terminal. Review the Hermes community catalog entry and accept the Python dependency to enable the plugin.
 
 ```sh
-hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable
-hermes plugins config variantgate
+hermes plugins install variantgate --enable
+hermes plugins show variantgate
 ```
+
+Check for `Status: enabled`. A non-interactive install can skip dependencies and leave the plugin disabled. Run `hermes plugins enable variantgate` in a terminal and check again. If your catalog lacks the entry, install directly from the latest GitHub source with `hermes plugins install Clensh/variantgate-agent/integrations/hermes --enable`.
+
+Run `hermes plugins doctor variantgate --ci` and look for one registered hook. Create an agent key under Agents in a [free workspace](https://variantgate.com/login?from=hermes-public-repo&start=guest&utm_source=github&utm_medium=readme&utm_campaign=hermes_catalog). In `hermes plugins config variantgate`, select **Agent key**, paste it and choose **Done**. Hermes keeps it as `VARIANTGATE_KEY` in its `.env`.
+
+Restart the gateway or Desktop app, or start a new CLI session. In a workspace without rules, ask Hermes to run `pwd` with the terminal tool. Deny the request and check that the command did not run. Ask again and approve the new request within 25 seconds. If the command runs without a request, stop and [check the setup](https://variantgate.com/docs/integrations/hermes#verify).
 
 Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits up to 25 seconds. Only an explicit, unchanged yes lets that one call run; a no, a missing or wrong key and any error block it. A call still waiting is blocked, and the same call made again in the session runs once someone has approved it. Hermes's own dangerous-command check still applies. Details: [Hermes guide](https://variantgate.com/docs/integrations/hermes?utm_source=github&utm_medium=readme).
 
