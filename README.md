@@ -145,6 +145,8 @@ What it does, and what it doesn't:
 
 ### Other plugins
 
+**Codex CLI** users can [test the plugin before signing in](examples/codex-hook). Run `python3 -IS examples/codex-hook/check.py` from a reviewed checkout on macOS. A scripted model asks the real CLI to create a file. See which decisions stop it and why an installed but untrusted hook lets it run.
+
 **Codex plugin:** sign in once from the terminal (or set `VARIANTGATE_KEY`), add this repository as a plugin marketplace and install the plugin:
 
 ```sh
