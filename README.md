@@ -174,7 +174,7 @@ Before Hermes runs a `terminal` or `execute_code` call, the hook asks and waits 
 
 **Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token. See [the MCP docs](https://variantgate.com/docs/mcp).
 
-**Claude Code plugin:** [test the hook offline](examples/claude-hook) with `node --test examples/claude-hook/replay.test.mjs` from this checkout. Five cases cover an approval, a refusal, a workspace pause, an edit to Claude's settings and a missing key. No model or account needed.
+**Claude Code plugin:** [test the hook offline](examples/claude-hook) with `node --test examples/claude-hook/replay.test.mjs` from this checkout. Already installed? [Check for missing files and duplicate installs](examples/claude-hook#check-the-installed-copy) with `claude plugin list --json | node examples/claude-hook/check-install.mjs`. Five replay cases cover an approval, a refusal, a workspace pause, an edit to Claude's settings and a missing key. No model or account needed.
 
 To connect Claude Code from a terminal, install the plugin and sign in with its bundled runner. This example uses the default user install layout in Claude Code 2.1.346. If the version or path differs, check `claude plugin list --json` for the plugin's `installPath` and run `node "<installPath>/hooks/variantgate.mjs" login`. Skip login if you set `VARIANTGATE_KEY`.
 
