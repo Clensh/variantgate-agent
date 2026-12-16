@@ -92,8 +92,8 @@ def refund(state: Refund, config: RunnableConfig) -> Refund:
     if amount is None or not is_allowed(decision) or not matches(state, decision):
         waiting.pop(state["approval_id"], None)
         return {"result": "Not refunded. Check the proposal and request fresh approval."}
-    refund_id = shop.refund(state["order_id"], amount)
-    # The money moved: never fail the node over the record, or a retry refunds twice.
+    refund_id = shop.refund(state["order_id"], amount, idempotency_key=state["approval_id"])
+    # A lost outcome report must not fail the payment node.
     record(state["approval_id"], "succeeded", f"refund {refund_id}")
     waiting.pop(state["approval_id"], None)  # settled: only now stop watching it
     return {"result": f"Refunded €{amount} for order {state['order_id']}."}

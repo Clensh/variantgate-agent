@@ -18,7 +18,20 @@ python3 -m venv .venv
 The tests pause a real graph, edit its checkpoint and resume with scripted
 decisions. A note keeps the €20 approval for a €49 request. Changing the order
 or proposed amount stops the refund, even if the new amount is lower.
-The shop is mocked. No model or account is involved.
+No model or account is involved.
+
+## Replay a lost receipt
+
+The replay tests let the shop accept €20, then raise a timeout before the
+worker gets the receipt. One retries the failed node directly. The other
+edits the support note and replays from the checkpoint after the ask.
+In each test the shop sees the same approval request ID twice and issues one receipt.
+The shop refuses a different payment under that key.
+
+The shop and checkpointer live in memory. Restarting Python clears both.
+For a real provider, pass the key through its idempotency option and check
+how long it retains results. Reconcile uncertain payments before retrying,
+especially once that window closes. A new approval ID creates a new key.
 
 ## Try a real inbox decision
 
@@ -48,8 +61,8 @@ Points the code handles, each explained in the
 - It checks `allowed` through `is_allowed`, never `status`: an approved request
   is not allowed while the workspace is paused.
 - The request id is saved in the checkpoint, so a resume never asks twice.
-- `durability="sync"` keeps a crash during the refund from rolling the graph
-  back to its interrupt, where a resume would refund again.
+- `durability="sync"` saves graph steps. Only the provider can deduplicate
+  calls when the payment succeeds before the next checkpoint.
 - The webhook is only a wake-up. The graph reads the answer from the API.
 
 Keep the request-to-thread mapping in trusted storage. Give each new refund

@@ -2,10 +2,12 @@
 
 import unittest
 from contextlib import ExitStack
-from unittest.mock import patch
+from unittest.mock import call, patch
 from uuid import uuid4
 
 from langgraph.types import Command
+
+from shop import Shop
 
 with patch.dict("os.environ", VARIANTGATE_KEY="offline-demo"):
     import refund_graph as demo
@@ -19,13 +21,14 @@ class ApprovalScope(unittest.TestCase):
         self.addCleanup(patches.close)
         self.api = patches.enter_context(patch.object(demo, "approvals"))
         self.shop = patches.enter_context(patch.object(demo.shop, "refund"))
-        self.api.ask.return_value = {"id": self.thread}
-        self.api.check.return_value = {"id": self.thread, "status": "pending", "allowed": False}
+        self.request = str(uuid4())
+        self.api.ask.return_value = {"id": self.request}
+        self.api.check.return_value = {"id": self.request, "status": "pending", "allowed": False}
         demo.run({"order_id": "1182", "amount_eur": "49.00"}, self.thread)
         self.assertTrue(demo.graph.get_state(self.config).interrupts)
         summary = self.api.ask.call_args.args[1]
         self.answer = dict(
-            id=self.thread,
+            id=self.request,
             status="approved",
             allowed=True,
             paused=False,
@@ -38,7 +41,7 @@ class ApprovalScope(unittest.TestCase):
             approved_summary=summary,
         )
         self.api.check.return_value = self.answer
-        self.addCleanup(demo.waiting.pop, self.thread, None)
+        self.addCleanup(demo.waiting.pop, self.request, None)
 
     def edit(self, **changes):
         demo.graph.update_state(self.config, changes, as_node="ask")
@@ -61,7 +64,7 @@ class ApprovalScope(unittest.TestCase):
         self.edit(note="Customer called back")
         self.resume()
         self.assertEqual(demo.graph.get_state(self.config).values["note"], "Customer called back")
-        self.shop.assert_called_once_with("1182", "20.00")
+        self.shop.assert_called_once_with("1182", "20.00", idempotency_key=self.request)
 
     def test_a_pause_between_nodes_blocks_execution(self):
         self.api.check.side_effect = [self.answer, dict(self.answer, paused=True, allowed=False)]
@@ -122,4 +125,42 @@ class ApprovalScope(unittest.TestCase):
         self.assertTrue(demo.graph.get_state(self.config).interrupts)
         self.answer.update(paused=False, allowed=True, pause=None)
         self.resume()
-        self.shop.assert_called_once_with("1182", "20.00")
+        self.shop.assert_called_once_with("1182", "20.00", idempotency_key=self.request)
+
+    def test_lost_reply_and_edited_note_replay_the_same_refund(self):
+        self.replay(edit_note=True)
+
+    def test_retrying_the_failed_node_reuses_the_same_refund(self):
+        self.replay(edit_note=False)
+
+    def replay(self, *, edit_note):
+        provider = Shop()
+        receipts = []
+
+        def lose_first_reply(*args, **kwargs):
+            receipts.append(provider.refund(*args, **kwargs))
+            if len(receipts) == 1:
+                raise TimeoutError("Lost reply after acceptance")
+            return receipts[-1]
+
+        self.shop.side_effect = lose_first_reply
+        with self.assertRaises(TimeoutError):
+            self.resume()
+        self.api.report_outcome.assert_not_called()
+        if edit_note:
+            self.edit(note="Called again")
+        demo.run(None, self.thread)
+
+        expected = call("1182", "20.00", idempotency_key=self.request)
+        self.assertEqual(self.shop.call_args_list, [expected, expected])
+        self.assertEqual(receipts[0], receipts[1])
+        self.api.ask.assert_called_once()
+        self.api.report_outcome.assert_called_once_with(
+            self.request, "succeeded", f"refund {receipts[0]}"
+        )
+
+    def test_provider_rejects_reusing_a_key_for_different_terms(self):
+        provider = Shop()
+        provider.refund("1182", "20.00", idempotency_key=self.request)
+        with self.assertRaises(ValueError):
+            provider.refund("1182", "49.00", idempotency_key=self.request)
