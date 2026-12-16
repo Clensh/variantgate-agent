@@ -6,13 +6,14 @@ wakes it in production.
 """
 
 import contextlib
+from decimal import Decimal, InvalidOperation
 from typing import TypedDict
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
-from variantgate import ApprovalClient, VariantGateError, is_allowed
+from variantgate import ApprovalClient, Decision, VariantGateError, is_allowed
 
 from shop import shop  # your payment code; shop.py is a stand-in that prints
 
@@ -23,6 +24,7 @@ waiting: dict[str, str] = {}  # request id -> thread id; a table in production
 class Refund(TypedDict, total=False):
     order_id: str
     amount_eur: str
+    note: str  # internal only, never part of the payment
     approval_id: str
     result: str
 
@@ -47,40 +49,54 @@ def record(request_id: str, outcome: str, note: str) -> None:
         approvals.report_outcome(request_id, outcome, note)
 
 
-def stop(request_id: str, result: str, failure: str = "") -> Command:
-    """End without a refund. The request is settled, so stop watching it."""
-    if failure:
-        record(request_id, "failed", failure)
-    waiting.pop(request_id, None)
-    return Command(goto=END, update={"result": result})
-
-
-def wait_for_person(state: Refund) -> Command:
+def wait_for_person(state: Refund, config: RunnableConfig) -> Command:
     """Pause the graph until the request is settled, then route on the answer."""
+    if waiting.get(state["approval_id"]) != config["configurable"]["thread_id"]:
+        return Command(goto=END, update={"result": "Not refunded. Wrong request."})
     decision = approvals.check(state["approval_id"])
     on_hold = decision["status"] == "approved" and decision["paused"]
-    if decision["status"] == "pending" or on_hold:
+    permanent = decision.get("pause") in ("run", "contained")
+    if decision["status"] == "pending" or (on_hold and not permanent):
         interrupt({"approval_id": state["approval_id"]})
         return Command(goto="wait_for_person")  # resumed: read the answer again
     if not is_allowed(decision):
-        return stop(decision["id"], f"Not refunded: {decision['status']}.")
-    if decision["approved_summary"] != decision["summary"]:
-        why = "approved with other wording"
-        return stop(decision["id"], f"Not refunded: {why}.", why)
-    if decision["approved_amount"] is None:
-        # It was asked with an amount, so an approval carries one. Never guess it.
-        why = "approved without an amount"
-        return stop(decision["id"], f"Not refunded: {why}.", why)
-    # A person may approve less than was asked: refund what was approved.
-    return Command(goto="refund", update={"amount_eur": decision["approved_amount"]})
+        waiting.pop(state["approval_id"], None)
+        return Command(goto=END, update={"result": f"Not refunded: {decision['status']}."})
+    return Command(goto="refund")
 
 
-def refund(state: Refund) -> Refund:
-    refund_id = shop.refund(state["order_id"], state["amount_eur"])
+def matches(state: Refund, decision: Decision) -> bool:
+    """Compare the proposal, leaving the reviewer's reduction separate."""
+    try:
+        proposed = Decimal(state["amount_eur"])
+        return (
+            decision["id"] == state["approval_id"]
+            and decision["action"] == "payment.refund"
+            and decision["details"].get("order") == state["order_id"]
+            and decision["currency"] == "EUR"
+            and decision["approved_summary"] == decision["summary"]
+            and proposed.is_finite()
+            and proposed == Decimal(decision["amount"] or "")
+            and 0 < Decimal(decision["approved_amount"] or "") <= proposed
+        )
+    except InvalidOperation:
+        return False
+
+
+def refund(state: Refund, config: RunnableConfig) -> Refund:
+    if waiting.get(state["approval_id"]) != config["configurable"]["thread_id"]:
+        return {"result": "Not refunded. This request does not belong to this thread."}
+    # A checkpoint can change even after the wait node has finished.
+    decision = approvals.check(state["approval_id"])
+    amount = decision["approved_amount"]
+    if amount is None or not is_allowed(decision) or not matches(state, decision):
+        waiting.pop(state["approval_id"], None)
+        return {"result": "Not refunded. Check the proposal and request fresh approval."}
+    refund_id = shop.refund(state["order_id"], amount)
     # The money moved: never fail the node over the record, or a retry refunds twice.
     record(state["approval_id"], "succeeded", f"refund {refund_id}")
     waiting.pop(state["approval_id"], None)  # settled: only now stop watching it
-    return {"result": f"Refunded €{state['amount_eur']} for order {state['order_id']}."}
+    return {"result": f"Refunded €{amount} for order {state['order_id']}."}
 
 
 builder = StateGraph(Refund)
