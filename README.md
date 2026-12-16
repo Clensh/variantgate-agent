@@ -87,7 +87,7 @@ The open-source (MIT) clients that agents use to ask:
 | [`gemini-extension.json`](gemini-extension.json), [`hooks`](hooks), [`skills`](skills) | A Gemini CLI extension: a hook that sends shell commands, file writes and edits for approval (run from `hooks/variantgate.mjs`, the same bundled copy of `packages/agent` the Copilot CLI plugin runs, so nothing is downloaded when it runs), the approvals MCP server and the same two skills. Each release also carries `variantgate-extension.tar.gz`, the same extension plus a `qwen-extension.json`, which Gemini CLI and Qwen Code install from. |
 | [`plugin.json`](plugin.json), [`com.github.copilot`](com.github.copilot), [`skills`](skills) | A GitHub Copilot CLI plugin (Agent Plugins 1.0): a `preToolUse` hook that sends shell commands, file changes and MCP tool calls for approval (run from [`hooks/variantgate.mjs`](hooks), a bundled copy of `packages/agent`, so nothing is downloaded when it runs), and the same two skills. |
 | [`integrations/codex`](integrations/codex), [`.agents/plugins`](.agents/plugins) | A Codex plugin and its marketplace file: a `PreToolUse` hook that sends shell commands for approval, and the same two skills. |
-| [`examples`](examples) | Reproduce a [double refund in Pydantic AI](examples/pydantic-refund) with no account or model key. Test [which LangGraph edits need fresh approval](examples/langgraph-refund) with no account, and a [LangChain tool](examples/langchain-tool) that asks before it emails an invoice. |
+| [`examples`](examples) | Reproduce a [double refund in Pydantic AI](examples/pydantic-refund) with no account or model key. Test [which LangGraph edits need fresh approval](examples/langgraph-refund) with no account, or [approve one LangChain invoice and deny the next](examples/langchain-tool) locally. |
 
 The approval service itself (the inbox, rules, record and API) is hosted at [variantgate.com](https://variantgate.com/?utm_source=github&utm_medium=readme). It is free for 100 requests a month, with no card, and hosted in Germany.
 
@@ -215,7 +215,7 @@ def deploy():
     ...
 ```
 
-**LangChain** (`pip install langchain-variantgate`) · [Try a local test model](packages/langchain#try-one-approval-without-a-model-api-key):
+**LangChain** (`pip install langchain-variantgate`) · [Try two decisions without an account](examples/langchain-tool):
 
 ```python
 from langchain.agents import create_agent

@@ -7,4 +7,4 @@ line-length = 100
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N"]
 
 [lint.isort]
-known-first-party = ["refund_graph", "send_invoice", "shop"]
+known-first-party = ["refund_graph", "send_invoice", "shop", "two_invoices"]
