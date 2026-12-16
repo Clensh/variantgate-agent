@@ -32,6 +32,27 @@ process. Concurrent workers need a durable, atomic check, for example a
 unique refund ID that the service doing the work accepts as an idempotency
 key. Give legitimate partial refunds separate IDs and reuse each ID on retry.
 
+## What if the order changes after review?
+
+Run two independent experiments with the same scripted model.
+
+```sh
+uv run examples/pydantic-refund/refund.py --scope
+```
+
+Type `approve` for A1 at €25 each time. The script edits the saved conversation
+after each prompt. First it changes the amount to €2,500. Then, in a fresh run,
+it changes the order to B2. Both runs should print `Entries: [('A1', 25)]`.
+Press Enter to decline and that run prints `Entries: []`.
+
+The call ID stays the same through each edit. The demo keeps the two reviewed
+fields separately and passes them back in `ToolApproved(override_args=shown)`.
+With a plain `ToolApproved()` we observed A1 at €2,500 and B2 at €25 instead.
+The demo checks the tool name and call ID too. It only handles a single
+refund with two scalar arguments. In a real app, protect the review record
+and check that the original order is still refundable before acting.
+If you want to refund B2, ask for a new decision.
+
 ## Try one real inbox decision
 
 [Open an inbox](https://variantgate.com/login?from=pydantic-refund&utm_source=github&utm_medium=example&utm_campaign=pydantic_refund)

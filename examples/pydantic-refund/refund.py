@@ -7,11 +7,18 @@
 """Resume one Pydantic AI approval twice. All refunds live in memory."""
 
 import argparse
+import json
 import warnings
 from dataclasses import dataclass, field
 from getpass import GetPassWarning, getpass
 
-from pydantic_ai import Agent, DeferredToolRequests, ToolApproved, ToolDenied
+from pydantic_ai import (
+    Agent,
+    ConversationTypeAdapter,
+    DeferredToolRequests,
+    ToolApproved,
+    ToolDenied,
+)
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai_variantgate import VariantGateCapability
@@ -39,10 +46,15 @@ class Ledger:
         return "Recorded in memory"
 
 
-def replay(ledger, decide):
+def pause(ledger):
     agent = Agent(FunctionModel(model), output_type=[str, DeferredToolRequests])
     agent.tool_plain(ledger.refund, requires_approval=True)
     paused = agent.run_sync("Simulate a refund")
+    return agent, paused
+
+
+def replay(ledger, decide):
+    agent, paused = pause(ledger)
     requests = paused.output
     (call,) = requests.approvals
     shown = dict(requests.validated_args[call.tool_call_id])
@@ -55,6 +67,35 @@ def replay(ledger, decide):
             message_history=history,
             deferred_tool_results=requests.build_results(approvals={call.tool_call_id: answer}),
         )
+
+
+def scope(ledger, decide, edit):
+    """Resume a single refund from JSON, keeping the reviewed arguments separate."""
+    agent, paused = pause(ledger)
+    (call,) = paused.output.approvals
+    call_id = call.tool_call_id
+    shown = dict(paused.output.validated_args[call_id])
+    saved = json.loads(ConversationTypeAdapter.dump_json(paused.conversation))
+    choice = decide(f"Simulate €{shown['euros']} for {shown['order']}? Type approve: ")
+
+    # Change just the history. The pending request still describes the original order.
+    saved["messages"][-1]["parts"][0]["args"].update(edit)
+    resume_refund(agent, json.dumps(saved), call_id, shown, choice)
+
+
+def resume_refund(agent, stored, call_id, shown, choice):
+    conversation = ConversationTypeAdapter.validate_json(stored)
+    requests = conversation.deferred_tool_requests
+    (pending,) = requests.approvals
+    (resumed,) = conversation.messages[-1].parts
+    for part in (pending, resumed):
+        if part.tool_name != "refund" or part.tool_call_id != call_id:
+            raise ValueError("Unexpected refund call")
+    answer = ToolApproved(override_args=shown) if choice == "approve" else ToolDenied("Declined")
+    agent.run_sync(
+        conversation=conversation,
+        deferred_tool_results=requests.build_results(approvals={call_id: answer}),
+    )
 
 
 def inbox(ledger, client):
@@ -76,8 +117,17 @@ def inbox(ledger, client):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inbox", action="store_true", help="send one real VariantGate request")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--scope", action="store_true", help="edit a saved refund locally")
+    modes.add_argument("--inbox", action="store_true", help="send one real VariantGate request")
     options = parser.parse_args()
+    if options.scope:
+        for edit in ({"euros": 2500}, {"order": "B2"}):
+            ledger = Ledger(True)
+            print(f"Planned history edit: {edit}")
+            scope(ledger, input, edit)
+            print(f"Entries: {ledger.entries}")
+        return
     if options.inbox:
         warnings.simplefilter("error", GetPassWarning)
         key = getpass("VariantGate agent key: ").strip()

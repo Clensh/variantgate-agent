@@ -1,9 +1,11 @@
 """Run with python -m unittest discover -s examples/pydantic-refund."""
 
+import json
 import unittest
 from unittest.mock import Mock
 
-from refund import Ledger, inbox, replay
+from pydantic_ai import ConversationTypeAdapter
+from refund import Ledger, inbox, pause, replay, resume_refund, scope
 
 
 class ReplayTests(unittest.TestCase):
@@ -59,3 +61,37 @@ class InboxTests(unittest.TestCase):
                 )
                 inbox(self.ledger, self.client)
                 self.assertEqual(self.ledger.calls, 0)
+
+
+class ScopeTests(unittest.TestCase):
+    def test_changed_amount_uses_the_reviewed_euros(self):
+        ledger = Ledger(True)
+        decide = Mock(return_value="approve")
+        scope(ledger, decide, {"euros": 2500})
+        decide.assert_called_once_with("Simulate €25 for A1? Type approve: ")
+        self.assertEqual(ledger.entries, [("A1", 25)])
+
+    def test_changed_recipient_order_cannot_take_the_approval(self):
+        ledger = Ledger(True)
+        scope(ledger, Mock(return_value="approve"), {"order": "B2"})
+        self.assertEqual(ledger.entries, [("A1", 25)])
+
+    def test_edited_history_cannot_turn_a_refusal_into_a_refund(self):
+        for choice in ("", "yes", "Approve", "deny"):
+            with self.subTest(choice=choice):
+                ledger = Ledger(True)
+                scope(ledger, Mock(return_value=choice), {"order": "B2", "euros": 2500})
+                self.assertEqual(ledger.calls, 0)
+
+    def test_a_different_call_needs_its_own_review(self):
+        for edit in ({"tool_name": "other"}, {"tool_call_id": "unreviewed"}):
+            with self.subTest(edit=edit):
+                ledger = Ledger(True)
+                agent, paused = pause(ledger)
+                (call,) = paused.output.approvals
+                saved = json.loads(ConversationTypeAdapter.dump_json(paused.conversation))
+                saved["messages"][-1]["parts"][0].update(edit)
+                shown = dict(paused.output.validated_args[call.tool_call_id])
+                with self.assertRaisesRegex(ValueError, "Unexpected refund call"):
+                    resume_refund(agent, json.dumps(saved), call.tool_call_id, shown, "approve")
+                self.assertEqual(ledger.calls, 0)
