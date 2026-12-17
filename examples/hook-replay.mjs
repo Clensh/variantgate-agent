@@ -37,7 +37,11 @@ export async function withoutKey(plugin) {
   }
 }
 
-export async function simulate(plugin, decision) {
+export function simulate(plugin, decision) {
+  return withReviewer(decision, (env) => invoke(plugin, env));
+}
+
+export async function withReviewer(decision, runClient) {
   const calls = [];
   const server = createServer((request, response) => {
     let body = "";
@@ -54,11 +58,11 @@ export async function simulate(plugin, decision) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
-    const result = await invoke(plugin, {
+    const result = await runClient({
       VARIANTGATE_API_URL: `http://127.0.0.1:${server.address().port}`,
       VARIANTGATE_KEY: "offline-demo",
     });
-    assert.equal(calls.length, 1);
+    assert.equal(calls.length, 1, "Expected exactly one approval request");
     const [call] = calls;
     assert.equal(call.method, "POST");
     assert.equal(call.path, "/v1/requests");

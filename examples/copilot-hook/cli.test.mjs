@@ -8,13 +8,17 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { withReviewer } from "../hook-replay.mjs";
 import { localModel } from "./local-model.mjs";
 
 const refusal = /Denied by preToolUse hook: No VariantGate agent key/u;
+const ruleDenial = /denied due to the following rules: `shell\(touch\)`/u;
+const pauseMessage = /paused/iu;
+const reviewNote = /Denied by preToolUse hook: .*Keep it local/u;
 const plugin = fileURLToPath(new URL("../../", import.meta.url));
 const run = promisify(execFile);
 
-async function probe(t, extraArgs) {
+async function probe(t, extraArgs, reviewer = {}) {
   const home = await mkdtemp(join(tmpdir(), "copilot-check-"));
   t.after(() => rm(home, { force: true, recursive: true }));
   const cwd = join(home, "project");
@@ -38,6 +42,7 @@ async function probe(t, extraArgs) {
       COPILOT_PROVIDER_BASE_URL: model.url,
       COPILOT_PROVIDER_TYPE: "openai",
       COPILOT_TELEMETRY: "off",
+      ...reviewer,
       HOME: home,
       PATH: process.env.PATH,
       VARIANTGATE_CONFIG_DIR: home,
@@ -64,4 +69,50 @@ test("Copilot returns the plugin's missing-key refusal and leaves no marker", as
   const { created, result } = await probe(t, ["--plugin-dir", plugin]);
   assert.equal(created, false);
   assert.match(result, refusal);
+});
+
+const approved = { allowed: true, paused: false, status: "approved" };
+
+async function reviewed(t, decision, flags = []) {
+  const { created, request, result } = await withReviewer(decision, (env) =>
+    probe(t, ["--plugin-dir", plugin, ...flags], env)
+  );
+  assert.equal(request.action, "shell.run");
+  assert.ok(request.summary.includes("touch marker.txt"));
+  return { created, result };
+}
+
+test("Copilot creates the marker after explicit approval", async (t) => {
+  const { created } = await reviewed(t, approved);
+  assert.equal(created, true);
+});
+
+test("Copilot passes the reviewer's refusal back to the model", async (t) => {
+  const { created, result } = await reviewed(t, {
+    allowed: false,
+    decision_note: "Keep it local",
+    paused: false,
+    status: "denied",
+  });
+  assert.equal(created, false);
+  assert.match(result, reviewNote);
+});
+
+test("a workspace pause prevents the approved command from running", async (t) => {
+  const { created, result } = await reviewed(t, {
+    ...approved,
+    allowed: false,
+    paused: true,
+  });
+  assert.equal(created, false);
+  assert.match(result, pauseMessage);
+});
+
+test("Copilot's own deny rule still blocks an approved command", async (t) => {
+  const { created, result } = await reviewed(t, approved, [
+    "--deny-tool",
+    "shell(touch)",
+  ]);
+  assert.equal(created, false);
+  assert.match(result, ruleDenial);
 });

@@ -26,13 +26,19 @@ With `copilot` and `touch` on your path, run this from the same directory.
 node --test examples/copilot-hook/cli.test.mjs
 ```
 
-A scripted local model asks the real CLI for one command, `touch marker.txt`. Only `touch` gets a shell permission. Each run uses a temporary home and project. The model name selects the local response format. The test passes no credentials to Copilot.
+A scripted local model asks the real CLI to run `touch marker.txt`. Each test gives Copilot a temporary home and project and allows only `touch` as a shell command. The last test also adds an explicit deny rule. The tests use no real credentials.
 
-| Run | File created | What to check |
+| Setup | File created | Evidence |
 | --- | --- | --- |
-| Without the plugin | Yes | A command that Copilot already refuses would prove nothing about the hook. |
-| With this checkout loaded via `--plugin-dir` | No | The tool result must name the VariantGate missing-key refusal. |
+| No plugin | Yes | Copilot can run the command in this environment. |
+| Plugin without a key | No | The model receives the missing-key refusal. |
+| Reviewer approves | Yes | The plugin asked about the exact command and Copilot ran it. |
+| Reviewer declines | No | The model receives the reviewer's “Keep it local” note. |
+| Approved request in a paused workspace | No | The model receives a pause message. |
+| Reviewer approves, Copilot denies | No | The tool result names Copilot’s `shell(touch)` rule. |
 
-Expect two passing tests. On macOS with Copilot CLI 1.0.127 both CLI processes exited 0. The check loads this checkout explicitly. In your usual profile, run `copilot plugin list` and look for `variantgate@variantgate` after installing.
+Expect six passing tests. On macOS with Copilot CLI 1.0.127 every process exited 0. Check the file and tool result to see what ran. The last four tests each require exactly one request to a simulated reviewer on the loopback interface. If the approval case fails, a missing file in the other cases proves little.
 
-To try a real decision, follow the [Copilot CLI setup guide](https://variantgate.com/docs/integrations/copilot-cli?utm_source=github&utm_medium=example&utm_campaign=copilot_replay#plugin). Start in a scratch directory with a harmless command such as `pwd`. Decline it first and check the inbox history before trying an approval.
+The tests load this checkout with `--plugin-dir`. In your usual profile, run `copilot plugin list` and look for `variantgate@variantgate` after installing.
+
+To try a real decision, follow the [Copilot CLI setup guide](https://variantgate.com/docs/integrations/copilot-cli?utm_source=github&utm_medium=example&utm_campaign=copilot_decisions#plugin). Start in a scratch directory with a harmless command such as `pwd`. Decline it first and check the inbox history before trying an approval.
