@@ -183,7 +183,7 @@ To connect Claude Code from a terminal, install the plugin and sign in with its 
 ```sh
 claude plugin marketplace add Clensh/variantgate-agent
 claude plugin install variantgate@variantgate
-node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/variantgate/variantgate/0.32.1/hooks/variantgate.mjs" login
+node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/variantgate/variantgate/0.32.2/hooks/variantgate.mjs" login
 ```
 
 Restart Claude Code. Before it runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer or a missing key blocks the command, and Claude is told why. If the hook cannot start at all, the command is blocked too (`onFailure: block`, Claude Code 2.1.295 or later). Paste the key into the plugin's settings (`/plugin configure variantgate@variantgate`) for the MCP server. Details: [Claude Code guide](https://variantgate.com/docs/integrations/claude-code#plugin).

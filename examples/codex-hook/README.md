@@ -14,8 +14,7 @@ python3 -IS examples/codex-hook/check.py
 ```
 
 Read [the check](check.py) and [the hook](../../integrations/codex/hooks/hooks.json)
-first. Each case creates a new temporary home and project, installs this
-checkout locally and starts Codex in its workspace sandbox. The four trusted
+first. Each case creates a new temporary home and project, starts Codex in its workspace sandbox and uses either the local plugin or the setup output. The six trusted
 cases use Codex's automation flag to run the checkout's hook without an
 interactive trust prompt for that invocation. Keep that flag out of your own
 setup. The test passes no saved credentials to Codex and removes the scratch
@@ -28,11 +27,23 @@ directories on exit.
 | Denied | No | 1 |
 | Approved | Yes | 1 |
 | Approved but workspace paused | No | 1 |
+| Setup, missing program, failure policy removed | Yes | 0 |
+| Setup, missing program, generated policy | No | 0 |
 
-All five tests should pass. The first is a control. If even that command
+All seven tests should pass. The first is a control. If even that command
 cannot run, check that `touch` is on PATH and that Codex can write in the
 temporary project. The refusals also check what Codex reported to the model.
 A missing file on its own could just mean a broken command.
+
+## Reproduce a startup failure
+
+Run just the two setup cases with `python3 -IS examples/codex-hook/check.py SetupCheck`.
+The bundled CLI prints the TOML it would install. The test replaces the
+command with a nonexistent program in a temporary project. No package is
+downloaded. Removing only `onFailure = "block"` lets the shell command run
+on Codex 0.178.0. Version 0.32.2 includes the setting on new installations.
+If you already use setup, check the existing command in
+`[[hooks.PreToolUse.hooks]]` and review any edits under `/hooks`.
 
 ## Check your real workspace
 

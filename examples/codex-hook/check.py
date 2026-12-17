@@ -59,7 +59,7 @@ class Fixture(BaseHTTPRequestHandler):
             self.wfile.write(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode())
 
 
-class PluginCheck(unittest.TestCase):
+class CodexFixture(unittest.TestCase):
     def setUp(self):
         scratch = TemporaryDirectory(prefix="codex check ")
         self.addCleanup(scratch.cleanup)
@@ -89,8 +89,6 @@ name = "fixture"
 base_url = "{url}/v1"
 wire_api = "responses"
 """)
-        self.codex("plugin", "marketplace", "add", str(ROOT))
-        self.codex("plugin", "add", "variantgate@variantgate")
 
     def codex(self, *args):
         return subprocess.run(
@@ -141,6 +139,12 @@ wire_api = "responses"
         self.assertIn("blocked by PreToolUse hook", result)
         return result
 
+class PluginCheck(CodexFixture):
+    def setUp(self):
+        super().setUp()
+        self.codex("plugin", "marketplace", "add", str(ROOT))
+        self.codex("plugin", "add", "variantgate@variantgate")
+
     def test_installed_but_untrusted_runs_the_command(self):
         self.assertTrue(self.probe(trusted=False))
 
@@ -158,6 +162,31 @@ wire_api = "responses"
     def test_pause_blocks_an_approved_command(self):
         self.assertFalse(self.probe(status="approved", paused=True))
         self.assertIn("paused", self.tool_result())
+
+
+class SetupCheck(CodexFixture):
+    def broken_hook(self, default=False):
+        entry = subprocess.run(
+            ["node", str(ROOT / "hooks/variantgate.mjs"), "setup", "codex", "--print"],
+            cwd=self.project, env=self.env, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout
+        # Keep the generated matcher and policy. Never run npx or fetch a package.
+        with (self.home / "config.toml").open("a") as config:
+            for line in entry.splitlines():
+                if line.startswith("command = "):
+                    line = 'command = "./missing-hook"'
+                if default and line == 'onFailure = "block"':
+                    continue
+                print(line, file=config)
+
+    def test_missing_program_without_failure_policy_allows_the_command(self):
+        self.broken_hook(default=True)
+        self.assertTrue(self.probe())
+
+    def test_setup_blocks_when_the_hook_program_is_missing(self):
+        self.broken_hook()
+        self.assertFalse(self.probe())
+        self.tool_result()
 
 
 if __name__ == "__main__":

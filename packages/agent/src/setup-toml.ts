@@ -28,6 +28,7 @@ matcher = "^Bash$"
 type = "command"
 command = ${JSON.stringify(command)}
 timeout = ${timeout}
+onFailure = "block"
 `;
 }
 
@@ -35,7 +36,10 @@ timeout = ${timeout}
 export function addTomlHook(text: string | undefined, spec: HookSpec): Added {
   const before = text ?? "";
   if (tomlGates(before, CODEX_HOOK)) {
-    return { present: true };
+    return {
+      note: 'Check the existing VariantGate command in [[hooks.PreToolUse.hooks]]. Set onFailure = "block" next to command so a startup failure stops the shell command. Review and trust the hook under /hooks.',
+      present: true,
+    };
   }
   if (CLASHES.some((clash) => clash.test(before))) {
     return {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.32.1, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.32.2, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.32.1";
+	VERSION$1 = "0.32.2";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -3028,12 +3028,16 @@ matcher = "^Bash$"
 type = "command"
 command = ${JSON.stringify(command)}
 timeout = ${timeout}
+onFailure = "block"
 `;
 }
 /** The config with the hook appended, unless one is there or it would clash. */
 function addTomlHook(text, spec) {
 	const before = text ?? "";
-	if (tomlGates(before, CODEX_HOOK)) return { present: true };
+	if (tomlGates(before, CODEX_HOOK)) return {
+		note: "Check the existing VariantGate command in [[hooks.PreToolUse.hooks]]. Set onFailure = \"block\" next to command so a startup failure stops the shell command. Review and trust the hook under /hooks.",
+		present: true
+	};
 	if (CLASHES.some((clash) => clash.test(before))) return { refused: "it already sets \"hooks\" in a way a new entry would clash with" };
 	return { text: `${before}${before === "" || before.endsWith("\n") ? "" : "\n"}${before === "" ? "" : "\n"}# Added by variantgate setup: shell commands wait for a yes.\n${tomlEntry(spec)}` };
 }
@@ -3141,6 +3145,7 @@ var init_setup_targets = __esmMin((() => {
 	CODEX = {
 		add: addTomlHook,
 		entry: tomlEntry,
+		failsClosed: true,
 		name: "Codex",
 		next: "Start Codex and trust the new hook under /hooks: Codex runs no hook until you do. Then every shell command waits for a yes.",
 		path: ({ env, home }) => join(env.CODEX_HOME || join(home, ".codex"), "config.toml")
@@ -4885,7 +4890,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.1.tgz")) {
+	if (done === "added" && command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.2.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}

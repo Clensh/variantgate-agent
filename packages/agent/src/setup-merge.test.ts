@@ -64,7 +64,10 @@ matcher = "^Bash$"
 [[hooks.PreToolUse.hooks]]
 command = 'variantgate hook codex' # ours`;
 
-    expect(addCodex(entry)).toEqual({ present: true });
+    expect(addCodex(entry)).toEqual({
+      note: expect.stringContaining('onFailure = "block"'),
+      present: true,
+    });
   });
 
   it("does not count the hook for another event or tool", () => {

@@ -166,6 +166,7 @@ const CLAUDE: Target = {
 const CODEX: Target = {
   add: addTomlHook,
   entry: tomlEntry,
+  failsClosed: true,
   name: "Codex",
   next: "Start Codex and trust the new hook under /hooks: Codex runs no hook until you do. Then every shell command waits for a yes.",
   path: ({ env, home }) =>

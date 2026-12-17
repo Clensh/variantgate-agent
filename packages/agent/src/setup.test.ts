@@ -129,8 +129,22 @@ describe("variantgate setup", () => {
       true
     );
     expect(after).toContain(
-      `command = ${JSON.stringify(localHook("codex"))}\ntimeout = 180\n`
+      `command = ${JSON.stringify(localHook("codex"))}\ntimeout = 180\nonFailure = "block"\n`
     );
+  });
+
+  it("warns about an existing Codex hook without rewriting it", async () => {
+    const old =
+      '[[hooks.PreToolUse]]\n[[hooks.PreToolUse.hooks]]\ncommand = "variantgate hook codex"';
+    const { files, err } = await setupRun(
+      ["codex"],
+      connectedFiles({ [CODEX_PATH]: old }),
+      { script: NPX_SCRIPT }
+    );
+
+    expect(files.writes).toEqual([]);
+    expect(err.join("\n")).toContain('onFailure = "block"');
+    expect(err.join("\n")).not.toContain("Codex blocks the call");
   });
 
   it("tells Codex users to trust the hook first", async () => {
@@ -185,6 +199,7 @@ describe("variantgate setup", () => {
 
     expect(code).toBe(APPROVED_EXIT);
     expect(out[0]).toContain("[[hooks.PreToolUse]]");
+    expect(out[0]).toContain('onFailure = "block"');
     expect(files.writes).toEqual([]);
   });
 

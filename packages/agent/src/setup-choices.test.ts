@@ -159,14 +159,20 @@ describe("reading Codex hooks written other ways", () => {
     const text =
       '[[hooks."PreToolUse"]]\n[[hooks."PreToolUse".hooks]]\ncommand = "variantgate hook codex"\n';
 
-    expect(addTomlHook(text, SPEC)).toEqual({ present: true });
+    expect(addTomlHook(text, SPEC)).toEqual({
+      note: expect.stringContaining('onFailure = "block"'),
+      present: true,
+    });
   });
 
   it("does not take an item of a multi-line array for a table", () => {
     const text =
       '[[hooks.PreToolUse]]\nargs = [\n  ["x"],\n  "]",\n]\n[[hooks.PreToolUse.hooks]]\ncommand = "variantgate hook codex"\n';
 
-    expect(addTomlHook(text, SPEC)).toEqual({ present: true });
+    expect(addTomlHook(text, SPEC)).toEqual({
+      note: expect.stringContaining('onFailure = "block"'),
+      present: true,
+    });
   });
 });
 

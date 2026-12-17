@@ -172,7 +172,7 @@ async function nextSteps(
     `Approve or deny each one in ${inbox}, or from your phone with notifications on.`
   );
   io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-  if (command.startsWith(NPX_COMMAND)) {
+  if (done === "added" && command.startsWith(NPX_COMMAND)) {
     const stopped = target.failsClosed
       ? `${target.name} blocks the call`
       : "the call is not stopped";

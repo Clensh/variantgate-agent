@@ -85,6 +85,7 @@ describe("variantgate setup never writes a hook that cannot start", () => {
     const { err } = await setupRun(["codex"], files, { script: NPX_SCRIPT });
 
     expect(files.stored.has(CODEX_PATH)).toBe(true);
+    expect(err.join("\n")).toContain("Codex blocks the call");
     expect(err.join("\n")).toContain(
       'with "variantgate" in the hook\'s command'
     );
