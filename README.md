@@ -107,7 +107,7 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 variantgate setup claude-code
 ```
 
-**Gemini CLI extension:** it asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
+**Gemini CLI extension:** [Test a blocked command locally](examples/gemini-hook) without either account. Both test runs exit successfully, but only one creates a file. The full extension asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
 
 ```sh
 gemini extensions install https://github.com/Clensh/variantgate-agent
