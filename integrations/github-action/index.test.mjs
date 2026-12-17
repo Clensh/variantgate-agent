@@ -5,7 +5,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { inputsOf, run } from "./index.mjs";
 
-const PENDING = { allowed: false, id: "r1", paused: false, status: "pending" };
+const PENDING = {
+  allowed: false,
+  changed: false,
+  id: "r1",
+  paused: false,
+  status: "pending",
+};
 const APPROVED = {
   ...PENDING,
   allowed: true,

@@ -17,7 +17,13 @@ const BAD_DETAILS_SAID = /details must be a JSON object/u;
 const CHANGED_SAID = /changed version \("Deploy to staging"\)/u;
 const PAUSED_SAID = /paused/u;
 const CURRENCY_SAID = /currency/u;
-const PENDING = { allowed: false, id: "r1", paused: false, status: "pending" };
+const PENDING = {
+  allowed: false,
+  changed: false,
+  id: "r1",
+  paused: false,
+  status: "pending",
+};
 const APPROVED = { ...PENDING, allowed: true, status: "approved" };
 
 /** A client that answers each call with the next decision and counts checks. */
@@ -137,3 +143,19 @@ test("a check that answers at once is followed by a pause, not a busy loop", asy
 
   assert.equal(clock.t, 5000);
 });
+
+for (const status of ["pending", "denied", "expired", "withdrawn", undefined]) {
+  test(`an allowed flag cannot override status ${status}`, () => {
+    assert.equal(goesAhead({ ...APPROVED, status }), false);
+  });
+}
+for (const [field, value] of [
+  ["paused", true],
+  ["paused", undefined],
+  ["changed", undefined],
+  ["changed", "false"],
+]) {
+  test(`an approval with ${field} set to ${JSON.stringify(value)} stops the job`, () => {
+    assert.equal(goesAhead({ ...APPROVED, [field]: value }), false);
+  });
+}

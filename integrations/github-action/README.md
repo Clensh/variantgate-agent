@@ -19,6 +19,24 @@ jobs:
       - run: ./deploy.sh
 ```
 
+## Try a refusal locally
+
+With Node 24, run `node --test trial.test.mjs` from this checkout. The
+[test](trial.test.mjs) starts the actual action in a fresh process for each
+case. It passes a dummy key and a loopback API address. No account, GitHub
+runner or deployment is involved.
+
+All six tests should pass. Read the exit code in each test name. Only the
+unchanged approval exits 0 and writes `allowed=true` to the step output.
+Denial, expiry, a pause and an edit all exit 1. The sixth response deliberately
+contradicts itself by saying both denied and allowed. That fails too.
+
+For a [first inbox decision](https://variantgate.com/docs/integrations/github-actions?utm_source=github&utm_medium=example&utm_campaign=actions_local#step-1),
+replace the deploy command above with `echo approved` on a trusted branch.
+Deny the first request and check that GitHub skips the echo step. Approve a
+second run and check that it prints the message. Keep the default failure
+handling on the approval step.
+
 ## Set up
 
 1. Make a free VariantGate workspace at [variantgate.com](https://variantgate.com/login?from=github-action-readme) (free for 100 requests a month, one person).

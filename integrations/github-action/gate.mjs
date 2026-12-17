@@ -109,7 +109,12 @@ export function stillOpen(decision) {
 
 /** Whether the job may go on: an explicit, unchanged approval. */
 export function goesAhead(decision) {
-  return decision.allowed === true && decision.changed !== true;
+  return (
+    decision.status === "approved" &&
+    decision.allowed === true &&
+    decision.paused === false &&
+    decision.changed === false
+  );
 }
 
 /** Why the job stops, in a sentence for the log. */

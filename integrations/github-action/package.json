@@ -1,6 +1,6 @@
 {
   "name": "variantgate-approval-action",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A GitHub Action that pauses a job until a person approves it in VariantGate.",
   "homepage": "https://variantgate.com/docs/integrations/github-actions",
