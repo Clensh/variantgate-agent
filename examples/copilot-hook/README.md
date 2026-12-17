@@ -1,5 +1,26 @@
 # Test a GitHub Copilot CLI preToolUse hook offline
 
+## Try a decision before installing Copilot
+
+Run this from the checkout with Node.js 20 or later. No package install or model needed.
+
+```sh
+node examples/copilot-hook/trial.mjs
+```
+
+A local reviewer declines a sample shell call. This first run ignores your saved key and sends nothing to your workspace. Neither mode runs the command.
+
+To try your [own inbox](https://variantgate.com/docs/integrations/copilot-cli?utm_source=github&utm_medium=example&utm_campaign=copilot_trial#inbox-trial), sign in once. Skip the first line if you already have the right key configured. Login opens a browser and saves an agent key on this computer.
+
+```sh
+node hooks/variantgate.mjs login
+node examples/copilot-hook/trial.mjs --inbox
+```
+
+Each `--inbox` run asks for one real `shell.run` decision about `echo variantgate-copilot-trial`. Check the workspace before sending. Rules and notifications apply. You have up to two minutes to answer each request. Deny the first call, then repeat the last line and approve. Look in History for the actual decisions. A block can also mean the service was unreachable. An empty hook response leaves Copilot’s own checks in place. The trial never starts Copilot or installs a plugin.
+
+## Run the offline tests
+
 From the root of [variantgate-agent](https://github.com/Clensh/variantgate-agent), run this with Node.js 20 or later.
 
 ```sh

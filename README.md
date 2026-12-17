@@ -124,6 +124,8 @@ Before Qwen Code runs a shell command, changes a file, fetches a page or calls a
 
 ### GitHub Copilot CLI
 
+With Node.js 20+, run `node examples/copilot-hook/trial.mjs` to see a local refusal. Then [send the same sample to your inbox](examples/copilot-hook#try-a-decision-before-installing-copilot). Neither step runs the proposed command. You can try both before installing Copilot.
+
 Try the [Copilot CLI hook offline](examples/copilot-hook) before signing in. From this checkout, run `node --test examples/copilot-hook/replay.test.mjs` with Node.js 20 or later. Three tests show what the bundled hook prints for a refusal, an approval and a paused workspace. A fourth checks the login instructions when there is no key. No packages to install and no branch gets pushed. Already have Copilot CLI and `touch`? Run `node --test examples/copilot-hook/cli.test.mjs` to see which of six runs creates a file. Try a simulated approval with and without Copilot’s own deny rule.
 
 Install from this marketplace and sign in with the very file Copilot will run. In Bash or zsh with Node.js 20+, run each line after the previous one succeeds.
