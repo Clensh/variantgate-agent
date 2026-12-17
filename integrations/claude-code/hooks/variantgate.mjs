@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.32.2, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.32.3, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -641,7 +641,7 @@ var init_command = __esmMin((() => {
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.32.2";
+	VERSION$1 = "0.32.3";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -2209,7 +2209,11 @@ function clineScript({ command, npx }) {
 		"# MCP tool call Cline makes. Added by `variantgate setup cline`; delete",
 		"# this file to stop asking.",
 		`export ${WAIT_NAME$2}="\${${WAIT_NAME$2}:-${npx ? CLINE_NPX_WAIT : CLINE_WAIT}}"`,
-		`exec ${command}`,
+		`if answer=$(${command}) && [[ "$answer" == '{"cancel":false}' ]]; then
+  printf '%s\\n' "$answer"
+else
+  printf '%s\\n' '{"cancel":true,"errorMessage":"VariantGate: no approval. Check the inbox and hook installation."}'
+fi`,
 		""
 	].join("\n");
 }
@@ -2217,7 +2221,12 @@ function clineScript({ command, npx }) {
 function addClineHook(text, spec) {
 	if (spec.windows) return { refused: NO_BASH };
 	if (text === void 0 || text.trim() === "") return { text: clineScript(spec) };
-	return CLINE_HOOK.test(text) ? { present: true } : { refused: OTHER_HOOK };
+	if (!CLINE_HOOK.test(text)) return { refused: OTHER_HOOK };
+	if (!text.includes("if answer=$(")) return {
+		note: "This older Cline hook can let calls run if the command fails to start. Compare it with variantgate setup cline --print and update the file.",
+		present: true
+	};
+	return { present: true };
 }
 function clineEntry(spec) {
 	return clineScript(spec).trimEnd();
@@ -2249,7 +2258,7 @@ var init_setup_cline = __esmMin((() => {
 	CLINE_WAIT = 90;
 	CLINE_NPX_WAIT = 75;
 	WAIT_NAME$2 = "VARIANTGATE_CLINE_HOOK_WAIT";
-	CLINE_HOOK = /^\s*exec\s.*\bhook cline(?=\s|$)/mu;
+	CLINE_HOOK = /^\s*(?:exec\s|if answer=\$\().*\bhook cline(?=\s|\)|$)/mu;
 	NO_BASH = "Cline runs a hook file with bash, which Windows does not have by default; the Cline guide shows how to add it there by hand";
 	OTHER_HOOK = "it is another PreToolUse hook. Cline runs every PreToolUse file in the folder, so save the VariantGate one beside it as PreToolUse.sh";
 	TWICE$1 = "Cline also runs another VariantGate PreToolUse hook (in ~/Documents/Cline/Hooks, or a PreToolUse.sh beside this one), so each call would be asked about twice. Delete one of them.";
@@ -3183,6 +3192,7 @@ var init_setup_targets = __esmMin((() => {
 	CLINE = {
 		add: addClineHook,
 		entry: clineEntry,
+		failsClosed: true,
 		name: "Cline",
 		next: "Start a new Cline task. Every shell command, file change, web fetch and MCP tool call it makes now waits for a yes; a no stops the task.",
 		ownFile: true,
@@ -4890,7 +4900,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (done === "added" && command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.2.tgz")) {
+	if (done === "added" && command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.3.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}

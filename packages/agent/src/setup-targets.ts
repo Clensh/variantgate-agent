@@ -220,6 +220,7 @@ const COPILOT: Target = {
 const CLINE: Target = {
   add: addClineHook,
   entry: clineEntry,
+  failsClosed: true,
   name: "Cline",
   next: "Start a new Cline task. Every shell command, file change, web fetch and MCP tool call it makes now waits for a yes; a no stops the task.",
   ownFile: true,

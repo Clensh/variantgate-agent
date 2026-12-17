@@ -16,7 +16,7 @@ const CLINE_WAIT = 90;
 const CLINE_NPX_WAIT = 75;
 const WAIT_NAME = "VARIANTGATE_CLINE_HOOK_WAIT";
 /** A line that runs the hook, as the file setup writes does. */
-const CLINE_HOOK = /^\s*exec\s.*\bhook cline(?=\s|$)/mu;
+const CLINE_HOOK = /^\s*(?:exec\s|if answer=\$\().*\bhook cline(?=\s|\)|$)/mu;
 
 const NO_BASH =
   "Cline runs a hook file with bash, which Windows does not have by default; the Cline guide shows how to add it there by hand";
@@ -32,7 +32,13 @@ function clineScript({ command, npx }: HookSpec): string {
     "# MCP tool call Cline makes. Added by `variantgate setup cline`; delete",
     "# this file to stop asking.",
     `export ${WAIT_NAME}="\${${WAIT_NAME}:-${seconds}}"`,
-    `exec ${command}`,
+    // Cline ignores a failed process or unreadable output. Only forward
+    // the exact affirmative response emitted by clineAnswer on success.
+    `if answer=$(${command}) && [[ "$answer" == '{"cancel":false}' ]]; then
+  printf '%s\\n' "$answer"
+else
+  printf '%s\\n' '{"cancel":true,"errorMessage":"VariantGate: no approval. Check the inbox and hook installation."}'
+fi`,
     "",
   ].join("\n");
 }
@@ -45,7 +51,16 @@ export function addClineHook(text: string | undefined, spec: HookSpec): Added {
   if (text === undefined || text.trim() === "") {
     return { text: clineScript(spec) };
   }
-  return CLINE_HOOK.test(text) ? { present: true } : { refused: OTHER_HOOK };
+  if (!CLINE_HOOK.test(text)) {
+    return { refused: OTHER_HOOK };
+  }
+  if (!text.includes("if answer=$(")) {
+    return {
+      note: "This older Cline hook can let calls run if the command fails to start. Compare it with variantgate setup cline --print and update the file.",
+      present: true,
+    };
+  }
+  return { present: true };
 }
 
 export function clineEntry(spec: HookSpec): string {

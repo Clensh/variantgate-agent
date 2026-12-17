@@ -30,7 +30,7 @@ describe("variantgate setup cline", () => {
 
     const script = files.stored.get(CLINE_PATH) ?? "";
     expect(script.startsWith("#!/bin/bash\n")).toBe(true);
-    expect(script).toContain(`exec ${localHook("cline")}\n`);
+    expect(script).toContain(`if answer=$(${localHook("cline")})`);
   });
 
   it("waits 90 seconds, inside the 120 Cline gives a hook", async () => {
@@ -45,8 +45,15 @@ describe("variantgate setup cline", () => {
     });
 
     const script = files.stored.get(CLINE_PATH);
-    expect(script).toContain(`exec ${NPX_COMMAND} hook cline`);
+    expect(script).toContain(`if answer=$(${NPX_COMMAND} hook cline`);
     expect(waitIn(script)).toBe("75");
+  });
+
+  it("explains the cancellation if npx fails", async () => {
+    const { err } = await setupRun(["cline"], connectedFiles(), {
+      script: NPX_SCRIPT,
+    });
+    expect(err.join("\n")).toContain("Cline blocks the call");
   });
 
   it("puts the file under CLINE_DIR when it is set", async () => {
@@ -65,6 +72,13 @@ describe("variantgate setup cline", () => {
 
     expect(code).toBe(0);
     expect(files.stored.get(CLINE_PATH)).toBe(before);
+  });
+
+  it("warns about a legacy hook without overwriting it", async () => {
+    const old = "#!/bin/bash\nexec variantgate hook cline\n";
+    const { files, err } = await setupWith({ [CLINE_PATH]: old });
+    expect(files.stored.get(CLINE_PATH)).toBe(old);
+    expect(err.join("\n")).toContain("variantgate setup cline --print");
   });
 
   it("refuses to replace someone else's PreToolUse hook", async () => {
