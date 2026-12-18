@@ -5,7 +5,16 @@ A LangGraph graph that refunds an order only after a person approves it in
 `interrupt` while the person decides (no worker held), and refunds only the
 amount that was approved. A person may approve less than was asked.
 
-## Try a checkpoint edit without an account
+## Try a checkpoint edit without a VariantGate account
+
+[Open the checkpoint notebook in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/langgraph-refund/checkpoint.ipynb)
+or [download it for Jupyter](checkpoint.ipynb). Run all cells in a fresh runtime.
+Try a different order number and watch the shop call count drop to zero.
+The notebook uses a pinned version of the example, a simulated inbox and a
+simulated shop. Keep real keys out of the notebook. Colab requires Google
+sign-in to run cells.
+
+### Run the tests locally
 
 From this directory with Python 3.11+ on macOS or Linux:
 
