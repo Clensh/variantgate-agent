@@ -107,6 +107,8 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 variantgate setup claude-code
 ```
 
+**OpenCode:** [Replay five tool calls locally](examples/opencode-hook) to see which calls the plugin stops, which it leaves to OpenCode, and what happens to an approved order if a later plugin tries to edit it. Requires only Node.js.
+
 **Gemini CLI extension:** [Test a blocked command locally](examples/gemini-hook) without either account. Both test runs exit successfully, but only one creates a file. The full extension asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
 
 ```sh
