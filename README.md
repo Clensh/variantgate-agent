@@ -190,6 +190,8 @@ node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/variantgate/variantgate/
 
 Restart Claude Code. Before it runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer or a missing key blocks the command, and Claude is told why. If the hook cannot start at all, the command is blocked too (`onFailure: block`, Claude Code 2.1.295 or later). Paste the key into the plugin's settings (`/plugin configure variantgate@variantgate`) for the MCP server. Details: [Claude Code guide](https://variantgate.com/docs/integrations/claude-code#plugin).
 
+**Mastra:** [Run six refund tests](examples/mastra-refund) with Node.js 22.13+. See why an edited approval leaves the ledger empty, then decide a simulated refund from your own inbox. No model or payment provider needed.
+
 **TypeScript:**
 
 ```ts
