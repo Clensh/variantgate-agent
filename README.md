@@ -221,7 +221,7 @@ def deploy():
     ...
 ```
 
-**LangChain** (`pip install langchain-variantgate`) · [Try two decisions without an account](examples/langchain-tool):
+**LangChain** (`pip install langchain-variantgate`) · [Try two invoices in one turn in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/langchain-tool/batch.ipynb) or [run them one at a time locally](examples/langchain-tool):
 
 ```python
 from langchain.agents import create_agent

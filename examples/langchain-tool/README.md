@@ -1,5 +1,9 @@
 # Try two LangChain approvals
 
+[Run two invoices in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/langchain-tool/batch.ipynb) to try two calls in a single model turn. Approve A1, reverse the proposals and check the ledger. Then change the proposed amount while keeping the original approval. No VariantGate account or model key is needed. Colab may require a Google sign-in.
+
+## Run one call at a time in a terminal
+
 Does approving one invoice let the next one through? Run a real LangChain
 agent with a scripted model and the published VariantGate middleware.
 You need [uv](https://docs.astral.sh/uv/) to fetch the Python dependencies.
