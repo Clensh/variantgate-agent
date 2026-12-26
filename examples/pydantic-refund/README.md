@@ -4,6 +4,19 @@ Yes. Two workers can pick up the same paused conversation. This example
 resumes it twice in sequence and counts what the tool actually recorded.
 The shop, order A1 and €25 refund exist only in memory.
 
+## Run two workers in a notebook
+
+[Open in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/pydantic-refund/workers.ipynb) with a Google account or download
+[workers.ipynb](workers.ipynb) for Jupyter. Run all cells to deny, then set
+`decision` to `"approve"` and rerun the last code cell. Each worker resumes
+a copy of one Pydantic AI conversation and writes through its own SQLite
+connection. Compare €50 in the first shop with €25 in the second.
+
+Try changing the amount in a retry with the same refund ID. The protected
+shop rejects conflicting details. A new partial refund needs a separate ID.
+The insert is the only effect here. A real payment provider must also enforce
+idempotency if it processes the charge outside that transaction.
+
 ## Reproduce it locally
 
 Review [refund.py](refund.py), then run this from the repository root with
