@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+[Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
+
 **OpenAI Agents SDK for Python** · [Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
 
 Using Python? [Try a real approval](packages/python#try-one-approval-in-a-terminal) with `python -m pip install --upgrade variantgate` and `python -m variantgate demo`. The only action is printing a greeting.
