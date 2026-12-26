@@ -1,0 +1,2 @@
+openai-agents==0.30.0
+variantgate==0.9.3
