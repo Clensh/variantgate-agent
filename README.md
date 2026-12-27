@@ -133,7 +133,9 @@ variantgate setup claude-code
 gemini extensions install https://github.com/Clensh/variantgate-agent
 ```
 
-**Qwen Code extension:** sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
+**Qwen Code extension** · [Run five checks without an account](examples/qwen-hook). Qwen Code reported success even when a reviewer denied the command. The tests check the file it was asked to create.
+
+To connect your inbox, sign in once from the terminal (or set `VARIANTGATE_KEY`), then install it. Qwen Code takes it from this repository's release archive, which carries a `qwen-extension.json` with the hook.
 
 ```sh
 node hooks/variantgate.mjs login

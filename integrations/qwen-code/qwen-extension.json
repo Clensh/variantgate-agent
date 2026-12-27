@@ -1,0 +1,41 @@
+{
+  "name": "variantgate",
+  "version": "0.33.0",
+  "description": "Ask a person before Qwen Code runs a shell command, changes a file, fetches a page or calls an MCP tool. Approve from the VariantGate inbox, Slack, Teams, Telegram or email; rules answer the routine calls.",
+  "contextFileName": "variantgate-context.md",
+  "mcpServers": {
+    "variantgate": {
+      "type": "http",
+      "url": "https://api.variantgate.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${VARIANTGATE_KEY}"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "Agent key",
+      "description": "An agent key (gl_...) from the Agents page of your workspace at https://variantgate.com/login. Free for 100 requests a month.",
+      "envVar": "VARIANTGATE_KEY",
+      "sensitive": true
+    }
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "node \"${extensionPath}${/}hooks${/}variantgate.mjs\" hook qwen-code",
+            "env": {
+              "VARIANTGATE_QWEN_HOOK_WAIT": "30"
+            },
+            "name": "variantgate",
+            "timeout": 60,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(?!(?:read_file|zoom_image|grep_search|glob|list_directory|lsp|todo_write|search_memory|ask_user_question|enter_plan_mode|exit_plan_mode|agent|list_agents|task_list|tool_search|structured_output|get_goal|display_image)$).*$"
+      }
+    ]
+  }
+}
