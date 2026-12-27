@@ -12,7 +12,9 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
-**MCP** · [Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
+**MCP** · [Add VariantGate to VS Code or Cursor](examples/mcp-editors) and test a denial in chat.
+
+[Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
 
 [Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
 
