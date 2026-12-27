@@ -1,0 +1,18 @@
+name: Try an approval
+on: workflow_dispatch
+permissions: {}
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ask before printing
+        uses: Clensh/variantgate-approval@7e9c83655e49ede0d1774195f3c40ea06911fa45 # v1.0.1
+        with:
+          key: ${{ secrets.VARIANTGATE_KEY }}
+          action: demo.print
+          summary: Print a greeting for run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+          ttl-seconds: 120
+      - name: Print the greeting
+        run: echo "Hello from VariantGate!"
