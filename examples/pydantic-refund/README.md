@@ -2,7 +2,7 @@
 
 Yes. Two workers can pick up the same paused conversation. This example
 resumes it twice in sequence and counts what the tool actually recorded.
-The shop, order A1 and €25 refund exist only in memory.
+The orders and refunds are simulated.
 
 ## Run two workers in a notebook
 
@@ -44,6 +44,41 @@ The second ledger assumes one refund per order. Its list is local to one
 process. Concurrent workers need a durable, atomic check, for example a
 unique refund ID that the service doing the work accepts as an idempotency
 key. Give legitimate partial refunds separate IDs and reuse each ID on retry.
+
+## Approve one of two calls
+
+One model response asks for €25 on A1 and €25 on B2. Review them in reverse
+order from the repository root with the same pinned packages.
+
+```sh
+uv run examples/pydantic-refund/refund.py --pair
+```
+
+Type `approve` for B2, then press Enter for A1. Expect `Entries: [('B2', 25)]`.
+Swap your answers to record only A1. Press Enter twice to record nothing.
+
+Both calls have the same tool name and amount. The local example looks up
+each call's validated arguments by `tool_call_id` and puts the answer under
+that same ID. It resumes once with both answers. The IDs belong to this
+pause. Keep separate conversations separate even if their call IDs match.
+
+### Review both in the inbox
+
+[Start a free guest workspace](https://variantgate.com/login?from=pydantic-pair&utm_source=github&utm_medium=example&utm_campaign=pydantic_pair)
+without automatic rules. Under **Agents**, create a short-lived key scoped to
+`demo.refund`. Leave the inbox open and paste the key at the hidden prompt.
+
+```sh
+uv run examples/pydantic-refund/refund.py --pair --inbox
+```
+
+This sends two real requests using the Pydantic AI capability. Deny A1 and
+approve B2 unchanged within two minutes. Look for B2 alone in the entries.
+Each tool can run as soon as its own approval arrives. Closing the terminal
+or denying A1 cannot undo B2. No payment service is involved. Revoke the key
+afterwards.
+
+[See the deferred tool patterns](https://variantgate.com/articles/pydantic-ai-human-in-the-loop-examples?utm_source=github&utm_medium=example&utm_campaign=pydantic_pair#pair).
 
 ## What if the order changes after review?
 

@@ -4,7 +4,7 @@
 #   "pydantic-ai-slim==2.79.0", "pydantic-ai-variantgate==0.1.1", "variantgate==0.9.3"
 # ]
 # ///
-"""Resume one Pydantic AI approval twice. All refunds live in memory."""
+"""Review Pydantic AI refunds or resume one approval twice. All refunds live in memory."""
 
 import argparse
 import json
@@ -46,8 +46,44 @@ class Ledger:
         return "Recorded in memory"
 
 
-def pause(ledger):
-    agent = Agent(FunctionModel(model), output_type=[str, DeferredToolRequests])
+PAIR = {"call_17": "A1", "call_42": "B2"}
+
+
+def pair_model(messages, info):
+    if len(messages) == 1:
+        return ModelResponse(
+            parts=[
+                ToolCallPart("refund", {"order": order, "euros": 25}, tool_call_id=call_id)
+                for call_id, order in PAIR.items()
+            ]
+        )
+    results = []
+    for part in messages[-1].parts:
+        result = "recorded" if part.content == "Recorded in memory" else "not recorded"
+        results.append(f"{PAIR[part.tool_call_id]}: {result}")
+    return ModelResponse(parts=[TextPart("\n".join(results))])
+
+
+def pair(ledger, decide):
+    """Review in reverse order so a positional match would refund the wrong order."""
+    agent, paused = pause(ledger, pair_model)
+    requests = paused.output
+    answers = {}
+    for call in reversed(requests.approvals):
+        call_id = call.tool_call_id
+        shown = dict(requests.validated_args[call_id])
+        choice = decide(f"Simulate €{shown['euros']} for {shown['order']}? Type approve: ")
+        answers[call_id] = (
+            ToolApproved(override_args=shown) if choice == "approve" else ToolDenied("Declined")
+        )
+    agent.run_sync(
+        conversation=paused.conversation,
+        deferred_tool_results=requests.build_results(approvals=answers),
+    )
+
+
+def pause(ledger, script=model):
+    agent = Agent(FunctionModel(script), output_type=[str, DeferredToolRequests])
     agent.tool_plain(ledger.refund, requires_approval=True)
     paused = agent.run_sync("Simulate a refund")
     return agent, paused
@@ -98,7 +134,7 @@ def resume_refund(agent, stored, call_id, shown, choice):
     )
 
 
-def inbox(ledger, client):
+def inbox(ledger, client, script=model):
     capability = VariantGateCapability(
         {
             "refund": {
@@ -109,9 +145,10 @@ def inbox(ledger, client):
             }
         },
         client=client,
+        ttl_seconds=120,
         timeout=120,
     )
-    agent = Agent(FunctionModel(model), tools=[ledger.refund], capabilities=[capability])
+    agent = Agent(FunctionModel(script), tools=[ledger.refund], capabilities=[capability])
     return agent.run_sync("Simulate a refund").output
 
 
@@ -119,8 +156,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--scope", action="store_true", help="edit a saved refund locally")
-    modes.add_argument("--inbox", action="store_true", help="send one real VariantGate request")
+    modes.add_argument("--inbox", action="store_true", help="send real requests to VariantGate")
+    parser.add_argument(
+        "--pair", action="store_true", help="review two calls, locally or with --inbox"
+    )
     options = parser.parse_args()
+    if options.pair and options.scope:
+        parser.error("--pair cannot be combined with --scope")
+    if options.pair and not options.inbox:
+        ledger = Ledger(True)
+        pair(ledger, input)
+        print(f"Entries: {sorted(ledger.entries)}")
+        return
     if options.scope:
         for edit in ({"euros": 2500}, {"order": "B2"}):
             ledger = Ledger(True)
@@ -130,12 +177,15 @@ def main():
         return
     if options.inbox:
         warnings.simplefilter("error", GetPassWarning)
+        if options.pair:
+            print("This sends two demo.refund requests. Review A1 and B2 separately.")
         key = getpass("VariantGate agent key: ").strip()
-        client = ApprovalClient("pydantic-refund-demo", key=key, environ={})
+        name = "pydantic-refund-pair" if options.pair else "pydantic-refund-demo"
+        client = ApprovalClient(name, key=key, environ={})
         print("Check your inbox for demo.refund. Waiting up to two minutes.")
         ledger = Ledger(True)
-        print(inbox(ledger, client))
-        print(f"Entries: {ledger.entries}")
+        print(inbox(ledger, client, pair_model if options.pair else model))
+        print(f"Entries: {sorted(ledger.entries)}")
         return
     for deduplicate in (False, True):
         ledger = Ledger(deduplicate)
