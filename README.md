@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+**MCP** · [Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
+
 [Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
 
 **OpenAI Agents SDK for Python** · [Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
@@ -76,7 +78,7 @@ Before OpenClaw runs an `exec`, `process` or `code_execution` call, the hook ask
 
 **GitHub Actions:** add `uses: Clensh/variantgate-approval@v1` before the step that deploys ([the action](https://github.com/Clensh/variantgate-approval), mirrored from `integrations/github-action`). The job waits for a person and goes on only after an explicit yes; it works in private repositories on every GitHub plan.
 
-**Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token ([MCP docs](https://variantgate.com/docs/mcp?utm_source=github&utm_medium=readme)). **Open WebUI:** import the tool from [its community listing](https://openwebui.com/posts/18849562-30e8-4e6b-8028-1b2527ab9417). **Dify:** the Marketplace listing is in review; a self-hosted Dify can install [the package file](https://variantgate.com/docs/integrations/dify?utm_source=github&utm_medium=readme) now.
+**Any MCP client:** add the remote server `https://api.variantgate.com/mcp` with an agent key as the bearer token ([MCP docs](https://variantgate.com/docs/mcp?utm_source=github&utm_medium=readme)). **Open WebUI:** import the tool from [its community listing](https://openwebui.com/posts/18849562-30e8-4e6b-8028-1b2527ab9417). **Dify:** install from the [Dify Marketplace](https://marketplace.dify.ai/plugins/variantgate/variantgate) and [connect the IF/ELSE gate](https://variantgate.com/docs/integrations/dify?utm_source=github&utm_medium=readme#workflow).
 
 What each one asks about, how long it waits and what happens without an answer is under [Per-agent details](#per-agent-details). Guides for 30+ agents and frameworks: [variantgate.com/docs/integrations](https://variantgate.com/docs/integrations?utm_source=github&utm_medium=readme). To see the loop before installing anything, the [playground](https://variantgate.com/playground?utm_source=github&utm_medium=readme) runs it in your browser.
 
