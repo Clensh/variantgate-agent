@@ -8,6 +8,13 @@
 
 import { parseArgs } from "node:util";
 import { inCancelWindow } from "./cancel-window.js";
+import {
+  MS_PER_SECOND,
+  OPTIONS,
+  requestFrom,
+  seconds,
+  type Values,
+} from "./cli-options.js";
 import { type ApprovalClient, messageOf } from "./client.js";
 import { clientFor, clientOf } from "./client-for.js";
 import {
@@ -25,7 +32,7 @@ import { printable } from "./hook-answer.js";
 import { hookKey } from "./hook-no-key.js";
 import { isHookClient } from "./hook-request.js";
 import type { McpPipes } from "./mcp-proxy.js";
-import type { ApprovalRequest, Decision, Outcome } from "./types.js";
+import type { Decision, Outcome } from "./types.js";
 import { USAGE } from "./usage.js";
 
 /** Everything the command touches outside itself, so tests can stand in. */
@@ -42,30 +49,6 @@ export interface Io extends System {
   stdin: () => Promise<string>;
   stdout: (line: string) => void;
 }
-
-const OPTIONS = {
-  action: { type: "string" },
-  agent: { type: "string" },
-  amount: { type: "string" },
-  currency: { type: "string" },
-  details: { type: "string" },
-  file: { type: "string" },
-  json: { type: "boolean" },
-  "look-only": { multiple: true, type: "string" },
-  name: { type: "string" },
-  "no-browser": { type: "boolean" },
-  note: { type: "string" },
-  "pin-tools": { type: "boolean" },
-  print: { type: "boolean" },
-  run: { type: "string" },
-  summary: { type: "string" },
-  timeout: { type: "string" },
-  undo: { type: "boolean" },
-  wait: { type: "string" },
-} as const;
-
-const DEFAULT_TIMEOUT_SECONDS = 15 * 60;
-const MS_PER_SECOND = 1000;
 
 /** Runs the command and resolves the exit code. */
 export async function main(argv: string[], io: Io): Promise<number> {
@@ -86,6 +69,10 @@ export async function main(argv: string[], io: Io): Promise<number> {
 }
 
 function dispatch(argv: string[], io: Io): Promise<number> {
+  if (argv.length === 1 && ["--help", "-h", "help"].includes(argv[0] ?? "")) {
+    io.stdout(USAGE);
+    return Promise.resolve(APPROVED_EXIT);
+  }
   const split = argv.indexOf("--");
   const own = split === -1 ? argv : argv.slice(0, split);
   const command = split === -1 ? [] : argv.slice(split + 1);
@@ -96,6 +83,19 @@ function dispatch(argv: string[], io: Io): Promise<number> {
   });
   const [verb, ...rest] = positionals;
   switch (verb) {
+    case "demo":
+      if (argv.length !== 1) {
+        throw new UsageError("demo takes no arguments.");
+      }
+      return ask(
+        io,
+        {
+          action: "demo.node.greet",
+          summary: "Print Hello from VariantGate! in this terminal",
+          timeout: "120",
+        },
+        "demo"
+      );
     case "ask":
       return ask(io, values, null);
     case "run":
@@ -124,15 +124,11 @@ function dispatch(argv: string[], io: Io): Promise<number> {
   }
 }
 
-type Values = ReturnType<
-  typeof parseArgs<{ options: typeof OPTIONS }>
->["values"];
-
 /** Asks, waits, and either reports the answer or runs `command` on a yes. */
 async function ask(
   io: Io,
   values: Values,
-  command: string[] | null
+  command: string[] | "demo" | null
 ): Promise<number> {
   if (command?.length === 0) {
     throw new UsageError("Give the command to run after --.");
@@ -172,7 +168,7 @@ async function approvedWithChanges(
   client: ApprovalClient,
   decision: Decision,
   by: string,
-  command: string[] | null
+  command: string[] | "demo" | null
 ): Promise<number> {
   io.stderr(
     `Approved with changes by ${by}. Do only this, not what was asked: ${approvedVersion(decision)}.`
@@ -193,8 +189,18 @@ async function runApproved(
   io: Io,
   client: ApprovalClient,
   decision: Decision,
-  [program, ...args]: string[]
+  command: string[] | "demo"
 ): Promise<number> {
+  if (command === "demo") {
+    io.stdout("Hello from VariantGate!");
+    await client.reportOutcome(
+      decision.id,
+      "succeeded",
+      "Printed the greeting"
+    );
+    return APPROVED_EXIT;
+  }
+  const [program, ...args] = command;
   const code = await io.run(program ?? "", args);
   const result: Outcome = code === 0 ? "succeeded" : "failed";
   await client.reportOutcome(decision.id, result, `exit code ${code}`);
@@ -257,42 +263,4 @@ async function account(io: Io, verb: string, extra: string[], values: Values) {
   return verb === "logout"
     ? logout(io)
     : login(io, { name: values.name, noBrowser: values["no-browser"] });
-}
-
-/** The request the options describe. */
-export function requestFrom(values: Values): ApprovalRequest {
-  if (!(values.action && values.summary)) {
-    throw new UsageError("Give both --action and --summary.");
-  }
-  return {
-    action: values.action,
-    amount: values.amount,
-    currency: values.currency,
-    details: values.details ? detailsFrom(values.details) : undefined,
-    summary: values.summary,
-  };
-}
-
-function detailsFrom(text: string): Record<string, unknown> {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    throw new UsageError("--details must be a JSON object.", { cause: error });
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new UsageError("--details must be a JSON object.");
-  }
-  return parsed as Record<string, unknown>;
-}
-
-function seconds(text: string | undefined): number {
-  if (text === undefined) {
-    return DEFAULT_TIMEOUT_SECONDS;
-  }
-  const value = Number(text);
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new UsageError("--timeout must be a whole number of seconds.");
-  }
-  return value;
 }

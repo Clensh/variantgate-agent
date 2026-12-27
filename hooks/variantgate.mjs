@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @variantgate/agent 0.32.3, bundled from packages/agent/src/bin.ts
+// @variantgate/agent 0.33.0, bundled from packages/agent/src/bin.ts
 // by scripts/build-hook-runner.mjs (rolldown 1.2.18). Do not edit:
 // change the source and rebuild. MIT licensed (LICENSE in the repository).
 import { spawn } from "node:child_process";
@@ -81,6 +81,67 @@ function describeWithdrawn(decision) {
 	return `withdrawn: it would have gone ahead only at ${goesAheadAt(decision)}, after its cancel window, and the wait ended first, so it was taken back and nothing goes ahead`;
 }
 var init_cancel_window = __esmMin((() => {}));
+// packages/agent/src/command.ts
+var DEFAULT_API_URL, UsageError;
+var init_command = __esmMin((() => {
+	DEFAULT_API_URL = "https://api.variantgate.com";
+	UsageError = class extends Error {};
+}));
+// packages/agent/src/cli-options.ts
+init_cancel_window();
+init_command();
+const OPTIONS = {
+	action: { type: "string" },
+	agent: { type: "string" },
+	amount: { type: "string" },
+	currency: { type: "string" },
+	details: { type: "string" },
+	file: { type: "string" },
+	json: { type: "boolean" },
+	"look-only": {
+		multiple: true,
+		type: "string"
+	},
+	name: { type: "string" },
+	"no-browser": { type: "boolean" },
+	note: { type: "string" },
+	"pin-tools": { type: "boolean" },
+	print: { type: "boolean" },
+	run: { type: "string" },
+	summary: { type: "string" },
+	timeout: { type: "string" },
+	undo: { type: "boolean" },
+	wait: { type: "string" }
+};
+const DEFAULT_TIMEOUT_SECONDS$1 = 900;
+const MS_PER_SECOND$5 = 1e3;
+/** The request the options describe. */
+function requestFrom(values) {
+	if (!(values.action && values.summary)) throw new UsageError("Give both --action and --summary.");
+	return {
+		action: values.action,
+		amount: values.amount,
+		currency: values.currency,
+		details: values.details ? detailsFrom(values.details) : void 0,
+		summary: values.summary
+	};
+}
+function detailsFrom(text) {
+	let parsed;
+	try {
+		parsed = JSON.parse(text);
+	} catch (error) {
+		throw new UsageError("--details must be a JSON object.", { cause: error });
+	}
+	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new UsageError("--details must be a JSON object.");
+	return parsed;
+}
+function seconds(text) {
+	if (text === void 0) return DEFAULT_TIMEOUT_SECONDS$1;
+	const value = Number(text);
+	if (!Number.isInteger(value) || value <= 0) throw new UsageError("--timeout must be a whole number of seconds.");
+	return value;
+}
 // packages/agent/src/errors.ts
 /** A short, safe description of anything thrown. */
 function errorMessage(error) {
@@ -104,7 +165,6 @@ function approvedVersion(decision) {
 }
 var ApprovalApiError, OutOfScopeError, RunStoppedError, PlanLockedError, OnBehalfLockedError, RunLinkedError, NotApprovedError, ChangedApprovalError;
 var init_errors = __esmMin((() => {
-	init_cancel_window();
 	ApprovalApiError = class extends Error {
 		/** The error code the API sent, such as `rate_limited`, or `network`. */
 		code;
@@ -425,7 +485,7 @@ var init_run_link = __esmMin((() => {
 function messageOf(error) {
 	return errorMessage(error);
 }
-var TRAILING_SLASHES$2, MS_PER_SECOND$5, ApprovalClient;
+var TRAILING_SLASHES$2, MS_PER_SECOND$4, ApprovalClient;
 var init_client = __esmMin((() => {
 	init_cancel_window();
 	init_errors();
@@ -438,7 +498,7 @@ var init_client = __esmMin((() => {
 	init_run();
 	init_run_link();
 	TRAILING_SLASHES$2 = /\/+$/u;
-	MS_PER_SECOND$5 = 1e3;
+	MS_PER_SECOND$4 = 1e3;
 	ApprovalClient = class {
 		apiUrl;
 		key;
@@ -576,7 +636,7 @@ var init_client = __esmMin((() => {
 			const pending = latest.status === "pending";
 			if (!(pending || inCancelWindow(latest))) return latest;
 			const until = pending ? Date.parse(latest.expires_at) : windowEnds(latest);
-			const left = Math.ceil((Math.min(until, deadline) - this.now()) / MS_PER_SECOND$5);
+			const left = Math.ceil((Math.min(until, deadline) - this.now()) / MS_PER_SECOND$4);
 			if (left <= 0) return this.giveUp(latest);
 			const next = await this.check(latest.id, Math.min(left, 30));
 			return this.follow(next, deadline);
@@ -632,16 +692,10 @@ var init_client = __esmMin((() => {
 		}
 	};
 }));
-// packages/agent/src/command.ts
-var DEFAULT_API_URL, UsageError;
-var init_command = __esmMin((() => {
-	DEFAULT_API_URL = "https://api.variantgate.com";
-	UsageError = class extends Error {};
-}));
 // packages/agent/src/version.ts
 var VERSION$1, PACKAGE_SITE, NPX_COMMAND;
 var init_version = __esmMin((() => {
-	VERSION$1 = "0.32.3";
+	VERSION$1 = "0.33.0";
 	PACKAGE_SITE = "https://variantgate.com";
 	NPX_COMMAND = `npx -y ${PACKAGE_SITE}/sdk/variantgate-agent-${VERSION$1}.tgz`;
 }));
@@ -2373,7 +2427,7 @@ function timesOf$1(entry) {
 	const timeout = Number(entry.timeoutSec ?? entry.timeout);
 	const env = isObject$1(entry.env) ? entry.env : {};
 	const wait = Number(env[WAIT_NAME$1]);
-	return [Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_SECONDS$1, Number.isInteger(wait) && wait > 0 ? wait : 10];
+	return [Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_TIMEOUT_SECONDS, Number.isInteger(wait) && wait > 0 ? wait : 10];
 }
 /** What to say about hook entries already there that ask less than ours. */
 function noteOn$3(found) {
@@ -2437,13 +2491,13 @@ async function copilotWarning(system) {
 	if (settings.disableAllHooks === true) return ALL_OFF$1;
 	return isObject$1(settings.hooks) && ours$1(settings.hooks).length > 0 ? TWICE : void 0;
 }
-var EVENT$2, COPILOT_TIMEOUT_SECONDS, DEFAULT_TIMEOUT_SECONDS$1, COPILOT_WAIT, COPILOT_NPX_WAIT, AFTER_WAIT_SECONDS$2, WAIT_NAME$1, COPILOT_HOOK, MUST_PICK$2, SOME_ONLY$3, TOO_SHORT$2, ALL_OFF$1, TWICE;
+var EVENT$2, COPILOT_TIMEOUT_SECONDS, DEFAULT_TIMEOUT_SECONDS, COPILOT_WAIT, COPILOT_NPX_WAIT, AFTER_WAIT_SECONDS$2, WAIT_NAME$1, COPILOT_HOOK, MUST_PICK$2, SOME_ONLY$3, TOO_SHORT$2, ALL_OFF$1, TWICE;
 var init_setup_copilot = __esmMin((() => {
 	init_hook_copilot();
 	init_setup_json();
 	EVENT$2 = "preToolUse";
 	COPILOT_TIMEOUT_SECONDS = 150;
-	DEFAULT_TIMEOUT_SECONDS$1 = 30;
+	DEFAULT_TIMEOUT_SECONDS = 30;
 	COPILOT_WAIT = 120;
 	COPILOT_NPX_WAIT = 100;
 	AFTER_WAIT_SECONDS$2 = 20;
@@ -2888,7 +2942,7 @@ function oursIn(group) {
 function timesOf(hook) {
 	const given = Number(hook.timeout);
 	const valid = Number.isFinite(given) && given > 0;
-	const timeout = given >= MILLISECONDS_FROM ? given / MS_PER_SECOND$4 : given;
+	const timeout = given >= MILLISECONDS_FROM ? given / MS_PER_SECOND$3 : given;
 	const env = isObject$1(hook.env) ? hook.env : {};
 	const wait = Number(env[WAIT_NAME]);
 	return [valid ? Math.min(timeout, QWEN_TIMEOUT_SECONDS) : QWEN_TIMEOUT_SECONDS, Number.isInteger(wait) && wait > 0 ? Math.min(wait, 35) : 30];
@@ -2938,14 +2992,14 @@ function qwenPath({ env, home }) {
 	if (set === "~" || set.startsWith("~/")) return join(home, set.slice(1), "settings.json");
 	return join(isAbsolute(set) ? set : resolve(set), "settings.json");
 }
-var EVENT, QWEN_TIMEOUT_SECONDS, MILLISECONDS_FROM, MS_PER_SECOND$4, QWEN_WAIT, QWEN_NPX_WAIT, AFTER_WAIT_SECONDS, WAIT_NAME, QWEN_HOOK, MUST_PICK, SOME_ONLY, TOO_SHORT, ALL_OFF;
+var EVENT, QWEN_TIMEOUT_SECONDS, MILLISECONDS_FROM, MS_PER_SECOND$3, QWEN_WAIT, QWEN_NPX_WAIT, AFTER_WAIT_SECONDS, WAIT_NAME, QWEN_HOOK, MUST_PICK, SOME_ONLY, TOO_SHORT, ALL_OFF;
 var init_setup_qwen = __esmMin((() => {
 	init_hook_qwen();
 	init_setup_json();
 	EVENT = "PreToolUse";
 	QWEN_TIMEOUT_SECONDS = 60;
 	MILLISECONDS_FROM = 1e3;
-	MS_PER_SECOND$4 = 1e3;
+	MS_PER_SECOND$3 = 1e3;
 	QWEN_WAIT = 30;
 	QWEN_NPX_WAIT = 25;
 	AFTER_WAIT_SECONDS = 25;
@@ -3414,6 +3468,8 @@ var init_hook_request = __esmMin((() => {
 init_hook_request();
 /** What `variantgate` prints when it is called wrongly. */
 const USAGE = `Usage:
+  variantgate login [--name NAME] [--no-browser]
+  variantgate demo
   variantgate ask --action ACTION --summary TEXT [options]
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
@@ -3421,9 +3477,11 @@ const USAGE = `Usage:
   variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi|goose
   variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi [--print] [--name NAME] [--no-browser]
   variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
-  variantgate login [--name NAME] [--no-browser]
   variantgate logout
   variantgate mcp-proxy --name NAME [--look-only TOOLS] [--wait SECONDS] -- COMMAND [ARGS...]
+
+demo sends one real request. Approve within two minutes to print a greeting
+in this terminal. Deny it to see the command stop with exit code 1.
 
 Options for ask and run:
   --amount N --currency EUR   the money the action would move
@@ -4573,14 +4631,14 @@ async function post(send, url, body) {
 /** A `Retry-After` in seconds, as milliseconds; a date or nonsense is ignored. */
 function parseRetryAfter(header) {
 	const seconds = Number(header ?? "");
-	return header && Number.isFinite(seconds) && seconds >= 0 ? seconds * MS_PER_SECOND$3 : void 0;
+	return header && Number.isFinite(seconds) && seconds >= 0 ? seconds * MS_PER_SECOND$2 : void 0;
 }
-var TOO_MANY_REQUESTS, MS_PER_SECOND$3, BusyError;
+var TOO_MANY_REQUESTS, MS_PER_SECOND$2, BusyError;
 var init_device_login = __esmMin((() => {
 	init_errors();
 	init_http();
 	TOO_MANY_REQUESTS = 429;
-	MS_PER_SECOND$3 = 1e3;
+	MS_PER_SECOND$2 = 1e3;
 	BusyError = class extends ApprovalApiError {
 		retryAfterMs;
 		constructor(refused, retryAfterMs) {
@@ -4599,12 +4657,12 @@ var init_device_login = __esmMin((() => {
 */
 function localDeadline(startedAt, expiresIn) {
 	if (!(typeof expiresIn === "number" && Number.isFinite(expiresIn) && expiresIn > 0)) return startedAt + DEFAULT_LIFETIME_MS;
-	const left = expiresIn * MS_PER_SECOND$2;
+	const left = expiresIn * MS_PER_SECOND$1;
 	return startedAt + Math.min(MAX_LIFETIME_MS, Math.max(MIN_LIFETIME_MS, left));
 }
 /** How long to wait between checks: what the API says, but at least a second. */
 function intervalMs(seconds) {
-	return typeof seconds === "number" && Number.isFinite(seconds) ? Math.max(MIN_INTERVAL_MS, seconds * MS_PER_SECOND$2) : DEFAULT_INTERVAL_MS;
+	return typeof seconds === "number" && Number.isFinite(seconds) ? Math.max(MIN_INTERVAL_MS, seconds * MS_PER_SECOND$1) : DEFAULT_INTERVAL_MS;
 }
 /**
 * Asks every interval until the login is decided or its time is up. A 404
@@ -4622,7 +4680,7 @@ function poll(io, apiUrl, started) {
 		if ("why" in step) {
 			const backoff = Math.min(MAX_BACKOFF_MS, interval * 2 ** failures);
 			const after = Math.max(backoff, step.afterMs ?? 0);
-			io.stderr(`Could not check the login (${step.why}). Asking again in ${Math.ceil(after / MS_PER_SECOND$2)} s.`);
+			io.stderr(`Could not check the login (${step.why}). Asking again in ${Math.ceil(after / MS_PER_SECOND$1)} s.`);
 			return next(after, failures + 1);
 		}
 		return step.status === "gone" && failures > 0 ? { status: "lost" } : step;
@@ -4676,16 +4734,16 @@ function failed(error) {
 	};
 	throw error;
 }
-var MS_PER_SECOND$2, MS_PER_MINUTE, MIN_INTERVAL_MS, DEFAULT_INTERVAL_MS, MAX_BACKOFF_MS, DEFAULT_LIFETIME_MS, MIN_LIFETIME_MS, MAX_LIFETIME_MS, SERVER_ERROR, NOT_FOUND, NOT_FOUND_CODE, REFUSALS;
+var MS_PER_SECOND$1, MS_PER_MINUTE, MIN_INTERVAL_MS, DEFAULT_INTERVAL_MS, MAX_BACKOFF_MS, DEFAULT_LIFETIME_MS, MIN_LIFETIME_MS, MAX_LIFETIME_MS, SERVER_ERROR, NOT_FOUND, NOT_FOUND_CODE, REFUSALS;
 var init_login_poll = __esmMin((() => {
 	init_client();
 	init_device_login();
 	init_errors();
-	MS_PER_SECOND$2 = 1e3;
-	MS_PER_MINUTE = 60 * MS_PER_SECOND$2;
-	MIN_INTERVAL_MS = MS_PER_SECOND$2;
-	DEFAULT_INTERVAL_MS = 3 * MS_PER_SECOND$2;
-	MAX_BACKOFF_MS = 30 * MS_PER_SECOND$2;
+	MS_PER_SECOND$1 = 1e3;
+	MS_PER_MINUTE = 60 * MS_PER_SECOND$1;
+	MIN_INTERVAL_MS = MS_PER_SECOND$1;
+	DEFAULT_INTERVAL_MS = 3 * MS_PER_SECOND$1;
+	MAX_BACKOFF_MS = 30 * MS_PER_SECOND$1;
 	DEFAULT_LIFETIME_MS = 10 * MS_PER_MINUTE;
 	MIN_LIFETIME_MS = MS_PER_MINUTE;
 	MAX_LIFETIME_MS = 15 * MS_PER_MINUTE;
@@ -4900,7 +4958,7 @@ async function nextSteps$1(io, target, { done, note }, path, { apiUrl, spec: { c
 	if (warning) io.stderr(warning);
 	io.stderr(`Approve or deny each one in ${inbox}, or from your phone with notifications on.`);
 	io.stderr(`Try it: ask ${target.name} to run \`echo hello\` in the shell.`);
-	if (done === "added" && command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.32.3.tgz")) {
+	if (done === "added" && command.startsWith("npx -y https://variantgate.com/sdk/variantgate-agent-0.33.0.tgz")) {
 		const stopped = target.failsClosed ? `${target.name} blocks the call` : "the call is not stopped";
 		io.stderr(`The hook starts through npx. If npx cannot start it (its cache cleared and no network), ${stopped}. For a hook that does not need npx, run \`${INSTALL}\` and replace "${NPX_COMMAND}" with "variantgate" in the hook's command.`);
 	}
@@ -5291,7 +5349,7 @@ function hostOf(underCursor, underCopilot) {
 }
 /** Asks about the call and waits for the answer, `wait` seconds at most. */
 async function decide(client, call, { askable, kind, onRequest, run, wait }, opened) {
-	const giveUp = Date.now() + wait * MS_PER_SECOND$1;
+	const giveUp = Date.now() + wait * MS_PER_SECOND;
 	try {
 		const asking = client.ask({
 			...requestFor(call, kind),
@@ -5327,7 +5385,7 @@ async function withDeadline(client, work, wait, askable) {
 async function within(work, seconds) {
 	let timer;
 	const late = new Promise((resolve) => {
-		timer = setTimeout(() => resolve(void 0), seconds * MS_PER_SECOND$1);
+		timer = setTimeout(() => resolve(void 0), seconds * MS_PER_SECOND);
 	});
 	try {
 		return await Promise.race([work, late]);
@@ -5343,7 +5401,7 @@ function parseCall(text) {
 		return {};
 	}
 }
-var MS_PER_SECOND$1, GRACE_SECONDS, WITHDRAW_SECONDS, STDIN_SECONDS, UNANSWERED;
+var MS_PER_SECOND, GRACE_SECONDS, WITHDRAW_SECONDS, STDIN_SECONDS, UNANSWERED;
 var init_hook = __esmMin((() => {
 	init_cancel_window();
 	init_client();
@@ -5352,7 +5410,7 @@ var init_hook = __esmMin((() => {
 	init_hook_request();
 	init_hook_verdict();
 	init_run();
-	MS_PER_SECOND$1 = 1e3;
+	MS_PER_SECOND = 1e3;
 	GRACE_SECONDS = 5;
 	WITHDRAW_SECONDS = 3;
 	STDIN_SECONDS = 5;
@@ -5374,31 +5432,6 @@ init_credentials();
 init_errors();
 init_hook_answer();
 init_hook_request();
-const OPTIONS = {
-	action: { type: "string" },
-	agent: { type: "string" },
-	amount: { type: "string" },
-	currency: { type: "string" },
-	details: { type: "string" },
-	file: { type: "string" },
-	json: { type: "boolean" },
-	"look-only": {
-		multiple: true,
-		type: "string"
-	},
-	name: { type: "string" },
-	"no-browser": { type: "boolean" },
-	note: { type: "string" },
-	"pin-tools": { type: "boolean" },
-	print: { type: "boolean" },
-	run: { type: "string" },
-	summary: { type: "string" },
-	timeout: { type: "string" },
-	undo: { type: "boolean" },
-	wait: { type: "string" }
-};
-const DEFAULT_TIMEOUT_SECONDS = 900;
-const MS_PER_SECOND = 1e3;
 /** Runs the command and resolves the exit code. */
 async function main(argv, io) {
 	try {
@@ -5413,6 +5446,14 @@ async function main(argv, io) {
 	}
 }
 function dispatch(argv, io) {
+	if (argv.length === 1 && [
+		"--help",
+		"-h",
+		"help"
+	].includes(argv[0] ?? "")) {
+		io.stdout(USAGE);
+		return Promise.resolve(0);
+	}
 	const split = argv.indexOf("--");
 	const own = split === -1 ? argv : argv.slice(0, split);
 	const command = split === -1 ? [] : argv.slice(split + 1);
@@ -5423,6 +5464,13 @@ function dispatch(argv, io) {
 	});
 	const [verb, ...rest] = positionals;
 	switch (verb) {
+		case "demo":
+			if (argv.length !== 1) throw new UsageError("demo takes no arguments.");
+			return ask(io, {
+				action: "demo.node.greet",
+				summary: "Print Hello from VariantGate! in this terminal",
+				timeout: "120"
+			}, "demo");
 		case "ask": return ask(io, values, null);
 		case "run": return ask(io, values, command);
 		case "withdraw": return withdraw(io, rest);
@@ -5443,7 +5491,7 @@ async function ask(io, values, command) {
 		...requestFrom(values),
 		run
 	};
-	const timeoutMs = seconds(values.timeout) * MS_PER_SECOND;
+	const timeoutMs = seconds(values.timeout) * MS_PER_SECOND$5;
 	const client = await clientFor(io, values.agent);
 	const asked = await client.ask(request);
 	io.stderr(`Asked for approval (request ${asked.id}). Waiting for a person…`);
@@ -5473,7 +5521,13 @@ async function approvedWithChanges(io, client, decision, by, command) {
 	return 3;
 }
 /** Runs the approved command and reports how it went. */
-async function runApproved(io, client, decision, [program, ...args]) {
+async function runApproved(io, client, decision, command) {
+	if (command === "demo") {
+		io.stdout("Hello from VariantGate!");
+		await client.reportOutcome(decision.id, "succeeded", "Printed the greeting");
+		return 0;
+	}
+	const [program, ...args] = command;
 	const code = await io.run(program ?? "", args);
 	const result = code === 0 ? "succeeded" : "failed";
 	await client.reportOutcome(decision.id, result, `exit code ${code}`);
@@ -5521,33 +5575,6 @@ async function account(io, verb, extra, values) {
 		name: values.name,
 		noBrowser: values["no-browser"]
 	});
-}
-/** The request the options describe. */
-function requestFrom(values) {
-	if (!(values.action && values.summary)) throw new UsageError("Give both --action and --summary.");
-	return {
-		action: values.action,
-		amount: values.amount,
-		currency: values.currency,
-		details: values.details ? detailsFrom(values.details) : void 0,
-		summary: values.summary
-	};
-}
-function detailsFrom(text) {
-	let parsed;
-	try {
-		parsed = JSON.parse(text);
-	} catch (error) {
-		throw new UsageError("--details must be a JSON object.", { cause: error });
-	}
-	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new UsageError("--details must be a JSON object.");
-	return parsed;
-}
-function seconds(text) {
-	if (text === void 0) return DEFAULT_TIMEOUT_SECONDS;
-	const value = Number(text);
-	if (!Number.isInteger(value) || value <= 0) throw new UsageError("--timeout must be a whole number of seconds.");
-	return value;
 }
 // packages/agent/src/node-io.ts
 /** The real computer, for `bin.ts`: Node's file system, network and clock. */

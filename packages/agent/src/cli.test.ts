@@ -246,3 +246,50 @@ describe("variantgate withdraw and outcome", () => {
     });
   });
 });
+
+describe("variantgate demo", () => {
+  it("prints the greeting only after approval and records the outcome", async () => {
+    const { api, fake, seen } = io([APPROVED, APPROVED]);
+    expect(await main(["demo"], fake)).toBe(0);
+    expect(api.calls[0]?.body).toMatchObject({
+      action: "demo.node.greet",
+      summary: "Print Hello from VariantGate! in this terminal",
+    });
+    expect(seen.out).toEqual(["Hello from VariantGate!"]);
+    expect(seen.ran).toEqual([]);
+    expect(api.calls[1]?.body).toMatchObject({ outcome: "succeeded" });
+  });
+
+  it.each([
+    ["denied", decision({ status: "denied" }), 1],
+    ["paused", decision({ paused: true, status: "approved" }), 1],
+    ["expired", decision({ status: "expired" }), 1],
+    ["changed", APPROVED_WITH_CHANGES, 3],
+  ] as const)("keeps stdout empty when %s", async (_, answer, exit) => {
+    const { fake, seen } = io([answer, answer]);
+    expect(await main(["demo"], fake)).toBe(exit);
+    expect(seen.out).toEqual([]);
+    expect(seen.ran).toEqual([]);
+  });
+
+  it.each(["--action", "--", "unexpected"])(
+    "rejects extra input starting with %s",
+    async (arg) => {
+      const { api, fake, seen } = io([]);
+      expect(await main(["demo", arg, "deploy"], fake)).toBe(2);
+      expect(api.calls).toEqual([]);
+      expect(seen.ran).toEqual([]);
+    }
+  );
+});
+
+it.each(["-h", "--help", "help"])(
+  "shows first-run instructions offline with %s",
+  async (arg) => {
+    const { fake, seen, api } = io([]);
+    fake.env = {};
+    expect(await main([arg], fake)).toBe(0);
+    expect(seen.out[0]).toContain("variantgate demo");
+    expect(api.calls).toEqual([]);
+  }
+);

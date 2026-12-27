@@ -1,6 +1,8 @@
 /** What `variantgate` prints when it is called wrongly. */
 
 export const USAGE = `Usage:
+  variantgate login [--name NAME] [--no-browser]
+  variantgate demo
   variantgate ask --action ACTION --summary TEXT [options]
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
@@ -8,9 +10,11 @@ export const USAGE = `Usage:
   variantgate hook claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi|goose
   variantgate setup claude-code|codex|gemini|cursor|copilot|cline|opencode|qwen-code|kilo|droid|amp|crush|pi [--print] [--name NAME] [--no-browser]
   variantgate setup claude-desktop|vscode|mcp [--file PATH] [--print] [--undo]
-  variantgate login [--name NAME] [--no-browser]
   variantgate logout
   variantgate mcp-proxy --name NAME [--look-only TOOLS] [--wait SECONDS] -- COMMAND [ARGS...]
+
+demo sends one real request. Approve within two minutes to print a greeting
+in this terminal. Deny it to see the command stop with exit code 1.
 
 Options for ask and run:
   --amount N --currency EUR   the money the action would move
