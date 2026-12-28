@@ -10,46 +10,21 @@ pip install langchain-variantgate
 
 ## Try one approval without a model API key
 
-[Open a free inbox](https://variantgate.com/login?from=pypi-langchain&utm_source=pypi&utm_medium=readme&utm_campaign=langchain) and choose **Agents** to create an agent key. You can start as a guest. Keep the inbox open.
+With [uv](https://docs.astral.sh/uv/), run this in a terminal:
 
-Save this as `hello.py` and run `python hello.py` in a terminal. Paste the key at the hidden prompt. A local test model asks to call one tool. The approval request goes to VariantGate. The tool only prints a greeting.
-
-```python
-from getpass import getpass
-from variantgate import ApprovalClient
-from langchain.agents import create_agent
-from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage
-from langchain_variantgate import VariantGateMiddleware
-
-
-class LocalModel(GenericFakeChatModel):
-    def bind_tools(self, tools, **kwargs):
-        return self
-
-
-def say_hello() -> str:
-    """Print a greeting in this terminal."""
-    print("Hello from the tool!")
-    return "Greeting printed"
-
-
-client = ApprovalClient("hello-demo", key=getpass("Agent key: "))
-call = {"name": "say_hello", "args": {}, "id": "hello"}
-model = LocalModel(
-    messages=iter(
-        [
-            AIMessage(content="", tool_calls=[call]),
-            AIMessage(content="Done"),
-        ]
-    )
-)
-agent = create_agent(model, tools=[say_hello], middleware=[VariantGateMiddleware(client=client)])
-state = agent.invoke({"messages": [("user", "Say hello")]})
-print(state["messages"][-2].content)
+```sh
+uvx langchain-variantgate@0.1.3 demo
 ```
 
-Deny `tool.say_hello` in the inbox first. You should see a refusal and no greeting. Run it again and approve. This time the terminal prints `Hello from the tool!`.
+Already installed with pip? Run `langchain-variantgate demo` with version 0.1.3 or later.
+
+1. [Start a free inbox](https://variantgate.com/login?from=pypi-langchain&utm_source=pypi&utm_medium=readme&utm_campaign=langchain_demo) as a guest. Under **Agents**, create a key. Paste it at the hidden terminal prompt. The demo never saves it.
+2. Deny **tool.say_hello**. The command exits with code 1 without printing a greeting.
+3. Run the same command again. Approve within two minutes to see `Hello from the tool!` and a successful outcome in the inbox.
+
+Each run sends one real request. A scripted local model calls the greeting tool through LangChain’s `create_agent`. The only action is printing in your terminal. The demo uses `VARIANTGATE_KEY` if set and requires it for a custom `VARIANTGATE_API_URL`.
+
+[Read the demo source](https://github.com/Clensh/variantgate-agent/blob/main/packages/langchain/src/langchain_variantgate/demo.py) or [connect your own tools](https://variantgate.com/docs/integrations/langchain?utm_source=pypi&utm_medium=readme&utm_campaign=langchain_demo).
 
 For your own agent, set `VARIANTGATE_KEY` in its environment. The examples below use your existing model and tools.
 

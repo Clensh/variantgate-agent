@@ -16,6 +16,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 
+[project.scripts]
+langchain-variantgate = "langchain_variantgate.demo:main"
+
 [project.urls]
 Homepage = "https://variantgate.com/docs/integrations/langchain"
 Documentation = "https://variantgate.com/docs/integrations/langchain"

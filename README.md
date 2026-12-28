@@ -247,7 +247,7 @@ def deploy():
     ...
 ```
 
-**LangChain** (`pip install langchain-variantgate`) · [Try two invoices in one turn in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/langchain-tool/batch.ipynb) or [run them one at a time locally](examples/langchain-tool):
+**LangChain** · Run `uvx langchain-variantgate@0.1.3 demo` to [approve a greeting](packages/langchain#try-one-approval-without-a-model-api-key) with no model key. [Try two invoices in one turn in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/langchain-tool/batch.ipynb) or [run them one at a time locally](examples/langchain-tool):
 
 ```python
 from langchain.agents import create_agent
