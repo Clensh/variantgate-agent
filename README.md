@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+**Claude Agent SDK for Python** · [Lower a €49 refund to €20](examples/claude-agent-sdk) and check what the MCP tool receives. Try three decisions offline, then answer one from your phone. No model key or payment provider needed.
+
 **n8n** · [Import a sample invoice workflow](examples/n8n). Deny the first preview, approve the second and see which branch runs. No email or payment is sent.
 
 **Agent skills** · [Install one skill in Codex or Claude Code](examples/agent-skills) without a plugin. Try 20 offline tests, including a draft that changes while a reviewer reads it. No account needed for the tests.
