@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+**n8n** · [Import a sample invoice workflow](examples/n8n). Deny the first preview, approve the second and see which branch runs. No email or payment is sent.
+
 **Agent skills** · [Install one skill in Codex or Claude Code](examples/agent-skills) without a plugin. Try 20 offline tests, including a draft that changes while a reviewer reads it. No account needed for the tests.
 
 **MCP** · [Add VariantGate to VS Code or Cursor](examples/mcp-editors) and test a denial in chat.

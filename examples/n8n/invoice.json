@@ -1,0 +1,191 @@
+{
+  "name": "Review a sample invoice in VariantGate",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Try one invoice",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "0c50b1a9-be49-4dad-889e-7060fc140edf",
+      "position": [0, 240],
+      "parameters": {}
+    },
+    {
+      "name": "Ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "id": "89700b07-91be-408b-83e7-f64eb66aa176",
+      "position": [240, 240],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.variantgate.com/v1/requests",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"agent\": \"n8n-invoices\",\n  \"action\": \"demo.invoice.preview\",\n  \"summary\": \"Show a preview of invoice INV-42 for EUR 42.00. Nothing will be sent.\",\n  \"amount\": \"42.00\",\n  \"currency\": \"EUR\",\n  \"ttl_seconds\": 30,\n  \"wait_seconds\": 30\n}",
+        "options": {
+          "timeout": 45000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Approved as written",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "id": "9f0cc63c-8b86-4ad1-90df-08bd20ce13b7",
+      "position": [490, 240],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "50243319-a065-4b2c-863b-15343b612bba",
+              "leftValue": "={{ $json.status === 'approved' && $json.allowed === true && $json.paused === false && $json.changed === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Preview",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "7721b6a2-9836-4f84-9385-d08916665e81",
+      "position": [760, 120],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "602f3a6a-3253-4414-b5ce-a929a8c404a8",
+              "name": "result",
+              "value": "INV-42 · EUR 42.00 · preview only",
+              "type": "string"
+            },
+            {
+              "id": "e0bc73cf-081c-49c6-b854-5eacd0f08952",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "d8b8155e-d989-482c-b193-5bf610456fc8",
+              "name": "request_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Stop",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "b6311d20-b266-4783-9001-97c85ae8bf01",
+      "position": [760, 360],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1dc1899-c608-43c0-81d0-f297f8bf305d",
+              "name": "result",
+              "value": "No preview",
+              "type": "string"
+            },
+            {
+              "id": "0440b19a-c96d-4112-b415-0e3d8fbd0dd7",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "f2af49f5-3034-4d98-a2e4-158bb77332e7",
+              "name": "request_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "9641da3f-936f-4896-b584-45ea4475ea8d",
+      "position": [0, -140],
+      "parameters": {
+        "content": "## Preview an invoice in 30 seconds\nOpen your VariantGate inbox first. In Ask, choose a Header Auth credential for VariantGate. Execute the workflow and deny the request. Run again and approve without edits. Only the second run should show INV-42. Neither run sends an invoice.\n\n[Setup and troubleshooting](https://github.com/Clensh/variantgate-agent/tree/main/examples/n8n)",
+        "width": 640,
+        "height": 240
+      }
+    }
+  ],
+  "connections": {
+    "Try one invoice": {
+      "main": [
+        [
+          {
+            "node": "Ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask": {
+      "main": [
+        [
+          {
+            "node": "Approved as written",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved as written": {
+      "main": [
+        [
+          {
+            "node": "Preview",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
