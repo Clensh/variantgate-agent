@@ -18,7 +18,9 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **Agent skills** · [Install one skill in Codex or Claude Code](examples/agent-skills) without a plugin. Try 20 offline tests, including a draft that changes while a reviewer reads it. No account needed for the tests.
 
-**MCP** · [Add VariantGate to VS Code or Cursor](examples/mcp-editors) and test a denial in chat.
+**MCP** · [See which calls reach a database tool](examples/mcp-proxy) through the stdio proxy. Try four decisions offline with Node.js, then deny a query from your inbox. No SQL runs.
+
+[Add VariantGate to VS Code or Cursor](examples/mcp-editors) and test a denial in chat.
 
 [Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
 

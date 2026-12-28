@@ -41,7 +41,11 @@ export function simulate(plugin, decision) {
   return withReviewer(decision, (env) => invoke(plugin, env));
 }
 
-export async function withReviewer(decision, runClient) {
+export async function withReviewer(
+  decision,
+  runClient,
+  { acceptOutcome = false } = {}
+) {
   const calls = [];
   const server = createServer((request, response) => {
     let body = "";
@@ -50,7 +54,15 @@ export async function withReviewer(decision, runClient) {
       body += part;
     });
     request.on("end", () => {
-      calls.push({ body, method: request.method, path: request.url });
+      if (
+        !(
+          acceptOutcome &&
+          request.method === "POST" &&
+          request.url === "/v1/requests/demo/outcome"
+        )
+      ) {
+        calls.push({ body, method: request.method, path: request.url });
+      }
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify({ changed: false, id: "demo", ...decision }));
     });
