@@ -9,12 +9,17 @@ function invoke(command: string) {
     timeout: 120,
     windows: false,
   });
-  const output = execFileSync("/bin/bash", ["-c", script], {
-    encoding: "utf8",
-    env: { PATH: "/bin" },
-    input: '{"tool_call":{"name":"run_commands"}}',
-    stdio: ["pipe", "pipe", "pipe"],
-  });
+  // A fast stub can exit before Node writes to its pipe. Let Bash supply stdin.
+  const input = '{"tool_call":{"name":"run_commands"}}';
+  const output = execFileSync(
+    "/bin/bash",
+    ["-c", `{\n${script}\n} <<< "$1"`, "hook", input],
+    {
+      encoding: "utf8",
+      env: { PATH: "/bin" },
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
   return JSON.parse(output);
 }
 
