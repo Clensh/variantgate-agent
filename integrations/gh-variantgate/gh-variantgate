@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if ! command -v node >/dev/null 2>&1; then
+  echo 'gh variantgate requires Node.js 20 or newer.' >&2
+  exit 2
+fi
+exec node "$(dirname "$0")/main.mjs" "$@"
