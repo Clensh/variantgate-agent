@@ -44,7 +44,7 @@ export function simulate(plugin, decision) {
 export async function withReviewer(
   decision,
   runClient,
-  { acceptOutcome = false } = {}
+  { acceptOutcome = false, expectRequest = true } = {}
 ) {
   const calls = [];
   const server = createServer((request, response) => {
@@ -74,6 +74,10 @@ export async function withReviewer(
       VARIANTGATE_API_URL: `http://127.0.0.1:${server.address().port}`,
       VARIANTGATE_KEY: "offline-demo",
     });
+    if (!expectRequest) {
+      assert.equal(calls.length, 0, "Unexpected approval request");
+      return result;
+    }
     assert.equal(calls.length, 1, "Expected exactly one approval request");
     const [call] = calls;
     assert.equal(call.method, "POST");

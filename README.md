@@ -26,6 +26,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 [Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
 
+**Cline CLI** · [Compare a direct read with a shell command](examples/cline-hook). Try six cases offline, then deny a simulated command in your real inbox.
+
 [Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
 
 **OpenAI Agents SDK for Python** · [Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
