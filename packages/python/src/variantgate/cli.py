@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, NoReturn, Optional, cast
 
 from ._demo import greet
+from ._diff_demo import review
 from .cancel_window import in_cancel_window
 from .client import ApprovalClient
 from .errors import (
@@ -39,6 +40,7 @@ DEFAULT_TIMEOUT_SECONDS = 15 * 60
 
 USAGE = """Usage:
   variantgate demo              ask to print a greeting (Python CLI)
+  variantgate demo diff [--inbox]  review two sample patches in memory
   variantgate ask --action ACTION --summary TEXT [options]
   variantgate run --action ACTION --summary TEXT [options] -- COMMAND [ARGS...]
   variantgate withdraw REQUEST_ID
@@ -114,6 +116,9 @@ def _dispatch(argv: list[str], io: Io) -> int:
     if argv == ["demo"]:
         greet(io.env, io.stdout, io.stderr)
         return APPROVED_EXIT
+    if argv in (["demo", "diff"], ["demo", "diff", "--inbox"]):
+        complete = review(io.env, io.stdout, io.stderr, inbox="--inbox" in argv)
+        return APPROVED_EXIT if complete else NOT_APPROVED_EXIT
     split = argv.index("--") if "--" in argv else len(argv)
     options = _parser().parse_intermixed_args(argv[:split])
     command = argv[split + 1 :]

@@ -2,6 +2,33 @@
 
 Ask a person before your agent acts. A small Python client for the [VariantGate](https://variantgate.com) approvals API, and the `variantgate` command for scripts and CI. Standard library only, Python 3.9 or newer, fully typed.
 
+## Review two code changes
+
+With [uv](https://docs.astral.sh/uv/), run this in a terminal.
+
+```sh
+uvx variantgate@0.10.0 demo diff
+```
+
+Or install with `python -m pip install --upgrade variantgate` and run `python -m variantgate demo diff`. After installation the local simulation works offline. It ignores any configured agent key.
+
+1. The first patch raises the retry count from 3 to 100. Type `deny`.
+2. The second extends the timeout from 5 to 10 seconds. Type `approve`.
+
+You should see `retries = 3` and `timeout_seconds = 10`. Only the exact word `approve` applies a local edit. Both settings live in memory. No files change. Exit code 1 is expected when you refuse either edit.
+
+### Review from your phone
+
+[Start a free guest inbox](https://variantgate.com/login?from=python-diff&utm_source=pypi&utm_medium=readme&utm_campaign=python_diff). Under **Agents**, create a key, then run the same trial with `--inbox`.
+
+```sh
+uvx variantgate@0.10.0 demo diff --inbox
+```
+
+Paste the key at the hidden prompt or use an existing `VARIANTGATE_KEY`. The command sends two real `demo.diff` requests, one at a time. Review each patch within two minutes. Workspace rules apply. Try denying the first and approving the second. The Python SDK reports a successful outcome for the applied edit. A changed approval stops the trial because it can apply only the exact patch shown.
+
+In your own agent, pass `preview={"kind": "diff", "patch": patch}` to `client.require_approval` and apply that same patch inside the block. The agent is responsible for making sure the file still matches the reviewed version.
+
 ## Try one approval in a terminal
 
 ```sh

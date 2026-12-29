@@ -1,4 +1,4 @@
-"""One real approval with a fixed, local action."""
+"""Shared inbox setup and a fixed greeting."""
 
 import getpass
 import warnings
@@ -21,20 +21,26 @@ def _prompt() -> str:
             ) from None
 
 
-def greet(
-    env: Mapping[str, str], stdout: Callable[[str], None], stderr: Callable[[str], None]
-) -> None:
+def demo_client(
+    agent: str, env: Mapping[str, str], stderr: Callable[[str], None]
+) -> ApprovalClient:
     key = env.get("VARIANTGATE_KEY")
     hosted = (env.get("VARIANTGATE_API_URL") or DEFAULT_API_URL) == DEFAULT_API_URL
     if hosted and not key:
         stderr(
-            "Open https://variantgate.com/login?from=python-demo and create a key under Agents. "
+            f"Open https://variantgate.com/login?from={agent} and create a key under Agents. "
             "Keep the inbox open. This command does not save the key."
         )
         key = _prompt()
     if key and (not key.isascii() or not key.isprintable() or " " in key):
         raise ConfigurationError("Use a single agent key without spaces or line breaks.")
-    client = ApprovalClient("python-demo", key=key, environ=env)
+    return ApprovalClient(agent, key=key, environ=env)
+
+
+def greet(
+    env: Mapping[str, str], stdout: Callable[[str], None], stderr: Callable[[str], None]
+) -> None:
+    client = demo_client("python-demo", env, stderr)
     stderr("Check your VariantGate inbox for demo.greet. Waiting up to two minutes.")
     client.guard(
         lambda: stdout("Hello from VariantGate!"),
