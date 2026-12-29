@@ -4,6 +4,43 @@ Yes. Two workers can pick up the same paused conversation. This example
 resumes it twice in sequence and counts what the tool actually recorded.
 The orders and refunds are simulated.
 
+## Resume after Python exits
+
+Download [restart.py](restart.py) into a private, empty directory. With uv,
+run these commands separately. The first run downloads pinned dependencies.
+No model key or account is required.
+
+```sh
+uv run restart.py start shop.db
+uv run restart.py resume shop.db
+uv run restart.py resume shop.db
+```
+
+The first process saves the conversation and exits. Type `approve` in the
+second process. The third reports `Already reviewed` and the ledger still
+contains just `[('A1', 25)]`. Try another filename and press Enter to refuse.
+The decision and the simulated payment commit in the same SQLite transaction.
+Keep the database private. Only open files you created. Copying a pending
+file creates an independent shop with its own ledger.
+
+To answer from another device, [open a free inbox](https://variantgate.com/login?from=pydantic-restart&utm_source=github&utm_medium=example&utm_campaign=pydantic_restart)
+as a guest. Under Agents, create a short-lived key scoped to `demo.refund`
+in a workspace without rules. Use the same key at both hidden prompts.
+
+```sh
+uv run restart.py start inbox.db --inbox
+uv run restart.py resume inbox.db
+```
+
+Start sends one real request for a simulated €25 refund. Decide within ten
+minutes. Resume checks the saved request ID. If pending or paused, resume again
+later. A denial, expiry, withdrawal or edited approval leaves the ledger empty.
+The key is never saved in SQLite. Revoke it after the trial. If saving fails
+after submission, check the inbox and deny any outstanding request before
+starting again.
+
+[How to restore the conversation](https://variantgate.com/articles/pydantic-ai-human-in-the-loop-examples?utm_source=github&utm_medium=example&utm_campaign=pydantic_restart#restart)
+
 ## Run two workers in a notebook
 
 [Open in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/pydantic-refund/workers.ipynb) with a Google account or download
