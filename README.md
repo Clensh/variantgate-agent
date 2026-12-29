@@ -83,6 +83,8 @@ variantgate setup cursor
 pip install variantgate          # or langchain-variantgate, pydantic-ai-variantgate
 ```
 
+[Try Pi without an account](https://github.com/Clensh/variantgate-pi#try-a-write-without-an-account). A scripted local model asks Pi to read a note and write a file. Check which call runs, then repeat with your inbox connected.
+
 **OpenClaw plugin:** install it from its own repository (OpenClaw installs a whole repository, so the plugin in `integrations/openclaw` is mirrored there) and give it an agent key:
 
 ```sh
