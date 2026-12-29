@@ -257,7 +257,7 @@ agent = create_agent(model, tools=[send_invoice, search_docs],
                      middleware=[VariantGateMiddleware(["send_invoice"])])
 ```
 
-**Pydantic AI** (`pip install pydantic-ai-variantgate`) · [Try a local test model](packages/pydantic-ai#try-one-approval-without-a-model-api-key):
+**Pydantic AI** (`pip install pydantic-ai-variantgate`) · [Approve one of two simulated refunds](packages/pydantic-ai#approve-one-of-two-refunds) with `uvx pydantic-ai-variantgate@0.1.2 demo`. No account or model key needed. Add `--inbox` to send two real requests with an agent key.
 
 ```python
 from pydantic_ai import Agent

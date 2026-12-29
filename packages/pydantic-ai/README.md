@@ -8,6 +8,38 @@ Works with Pydantic AI 2.16 or newer, with `run_sync`, `run` and agent spec file
 pip install pydantic-ai-variantgate
 ```
 
+## Approve one of two refunds
+
+With [uv](https://docs.astral.sh/uv/), try this before creating an account.
+A scripted Pydantic AI model requests two €25 refunds in one turn. Both
+orders are fictional and the tool only writes to a list in memory.
+
+```sh
+uvx pydantic-ai-variantgate@0.1.2 demo
+```
+
+The model asks for A1 first. The terminal asks about **B2 first**.
+Type `approve` for B2 and press Enter for A1. Look for
+`Entries: [('B2', 25)]`. Pydantic AI resumes after both decisions.
+Each answer follows its tool call ID, even in reverse order.
+Press Enter twice on a fresh run to see `Entries: []`.
+
+To review the same calls on another device,
+[open a free inbox](https://variantgate.com/login?from=pydantic-demo&utm_source=pypi&utm_medium=readme&utm_campaign=pydantic_demo)
+as a guest. Under **Agents**, create a short-lived key scoped to
+`demo.refund`. Use a workspace without automatic rules. Keep the inbox open.
+
+```sh
+uvx pydantic-ai-variantgate@0.1.2 demo --inbox
+```
+
+Paste the key at the hidden prompt. If `VARIANTGATE_KEY` is set, the
+command uses it instead. This sends **two real approval requests**.
+Check the order IDs and approve only B2 unchanged within two minutes.
+The same list should appear. This time each call can run as soon as its
+own approval arrives. If neither runs, the command exits with status 1.
+Revoke the demo key afterwards.
+
 ## Try one approval without a model API key
 
 [Open a free inbox](https://variantgate.com/login?from=pypi-pydantic-ai&utm_source=pypi&utm_medium=readme&utm_campaign=pydantic-ai) and choose **Agents** to create an agent key. You can start as a guest. Keep the inbox open.

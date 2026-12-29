@@ -16,6 +16,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 
+[project.scripts]
+pydantic-ai-variantgate = "pydantic_ai_variantgate.demo:main"
+
 [project.urls]
 Homepage = "https://variantgate.com/docs/integrations/pydantic-ai"
 Documentation = "https://variantgate.com/docs/integrations/pydantic-ai"
