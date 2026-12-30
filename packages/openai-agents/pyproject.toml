@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variantgate-openai-agents"
+version = "0.1.0"
+description = "Ask for human approval before an OpenAI Agents SDK function tool runs."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["openai-agents>=0.30,<0.31", "variantgate>=0.10,<0.11"]
+keywords = ["openai-agents", "function-tool", "human in the loop", "approvals"]
+
+[project.scripts]
+variantgate-openai-agents = "variantgate_openai_agents.demo:main"
+
+[project.urls]
+Homepage = "https://variantgate.com"
+Documentation = "https://variantgate.com/docs/integrations/openai-agents"
+Source = "https://github.com/Clensh/variantgate-agent/tree/main/packages/openai-agents"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.11"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+timeout = 15

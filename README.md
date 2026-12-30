@@ -38,7 +38,9 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 [Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
 
-**OpenAI Agents SDK for Python** · [Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
+**OpenAI Agents SDK for Python** · [Approve one of two shipping labels](packages/openai-agents) with `uvx variantgate-openai-agents@0.1.0`. Run the scripted agent offline or answer from your inbox.
+
+[Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
 
 **Python** · [Review two code changes](packages/python#review-two-code-changes) with `uvx variantgate@0.10.0 demo diff`. Refuse a jump to 100 retries and approve a longer timeout. Try it offline after installation or add `--inbox` to decide from your phone. Both edits stay in memory.
 
