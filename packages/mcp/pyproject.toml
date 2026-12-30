@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variantgate-mcp"
+version = "0.1.0"
+description = "Connect a stdio MCP client to the VariantGate human approval inbox."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["mcp", "stdio", "human in the loop", "approvals", "agents"]
+
+[project.urls]
+Homepage = "https://variantgate.com"
+Documentation = "https://variantgate.com/docs/mcp"
+Source = "https://github.com/Clensh/variantgate-agent/tree/main/packages/mcp"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+
+[project.scripts]
+variantgate-mcp = "variantgate_mcp:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
