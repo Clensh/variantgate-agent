@@ -42,6 +42,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 [Resume one shipment twice in Colab](https://colab.research.google.com/github/Clensh/variantgate-agent/blob/main/examples/openai-resume/replay.ipynb) with a scripted model, or [answer a real request from your phone](examples/openai-resume#answer-in-variantgate). No OpenAI key is needed.
 
+**Go** · [Ask before a Go tool runs](https://github.com/Clensh/variantgate-go) with `go run github.com/Clensh/variantgate-go/cmd/review@v0.1.0`. Preview a greeting without a key, then try a denial from your inbox.
+
 **Python** · [Review two code changes](packages/python#review-two-code-changes) with `uvx variantgate@0.10.0 demo diff`. Refuse a jump to 100 retries and approve a longer timeout. Try it offline after installation or add `--inbox` to decide from your phone. Both edits stay in memory.
 
 **Copilot CLI** users can [sign in with the installed plugin](#github-copilot-cli) and skip the clone. For other plugins, run the bundled command with Node.js 20+ from a checkout you trust. If you already have this repository, skip the first two lines. Login opens the browser, makes a workspace (free for 100 requests a month, no card; you can start without an email) and keeps an agent key on this computer:
