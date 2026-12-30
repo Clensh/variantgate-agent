@@ -26,6 +26,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **Agent skills** · [Install one skill in Codex or Claude Code](examples/agent-skills) without a plugin. Try 20 offline tests, including a draft that changes while a reviewer reads it. No account needed for the tests.
 
+**FastMCP servers** · [Require approval before a tool runs](packages/fastmcp). Try a ticket closure in memory with `uvx variantgate-fastmcp@0.1.0`. No model needed.
+
 **MCP over stdio** · [Connect a local client](packages/mcp) with Python. Run `uvx variantgate-mcp@0.1.0 --check` to verify the four public tools without an account.
 
 **MCP** · [See which calls reach a database tool](examples/mcp-proxy) through the stdio proxy. Try four decisions offline with Node.js, then deny a query from your inbox. No SQL runs.
