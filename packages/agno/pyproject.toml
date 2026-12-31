@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variantgate-agno"
+version = "0.1.0"
+description = "Review paused Agno tool calls in a VariantGate inbox."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["agno>=3.3.7,<3.4", "variantgate>=0.10,<0.11"]
+keywords = ["agno", "function-tool", "human in the loop", "approvals"]
+
+[project.scripts]
+variantgate-agno = "variantgate_agno.demo:main"
+
+[project.urls]
+Homepage = "https://variantgate.com"
+Documentation = "https://variantgate.com/docs/integrations/agno"
+Source = "https://github.com/Clensh/variantgate-agent/tree/main/packages/agno"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.11"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+timeout = 15
