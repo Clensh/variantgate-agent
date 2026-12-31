@@ -18,6 +18,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **Git pre-push** · [Try a denial and an approval](examples/git-hook) with two temporary local remotes. Check which commit Git received, then use the hook with Git or Husky to review a GitHub branch update from your phone.
 
+**GitHub Actions** · [Decide from your phone without a runner](https://github.com/Clensh/variantgate-approval#try-a-phone-approval-without-github-minutes). Check that a denial stops a local greeting before adding a repository secret.
+
 **GitHub CLI** · [Preview a test request for one PR commit](https://github.com/Clensh/gh-variantgate) with `gh extension install Clensh/gh-variantgate`. A push between preview and submission stops the request. No checkout or workflow run.
 
 **Homebrew** · [Install the CLI](https://github.com/Clensh/homebrew-variantgate#install) with `brew install clensh/variantgate/variantgate`. Run `variantgate login`, then `variantgate demo` to approve a greeting. No clone required.

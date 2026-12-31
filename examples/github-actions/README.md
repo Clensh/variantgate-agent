@@ -1,5 +1,9 @@
 # Try a manual approval in GitHub Actions
 
+[Try a real phone decision on your own machine](https://github.com/Clensh/variantgate-approval#try-a-phone-approval-without-github-minutes)
+before adding a GitHub secret. The same approval step can stop a greeting
+locally with Node 24.
+
 [approval.yml](approval.yml) asks before printing one line. It runs only on
 manual dispatch, checks out no code and requests no GitHub token permissions.
 The runner waits for up to two minutes for a decision. A run uses runner

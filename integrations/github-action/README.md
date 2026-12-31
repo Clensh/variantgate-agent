@@ -19,6 +19,41 @@ jobs:
       - run: ./deploy.sh
 ```
 
+## Try a phone approval without GitHub minutes
+
+Use Node 24 and a trusted copy of this repo. Preview the request offline.
+
+```sh
+git clone --depth 1 --branch v1.0.2 https://github.com/Clensh/variantgate-approval.git
+cd variantgate-approval
+node local.mjs
+```
+
+[Open your inbox](https://variantgate.com/login?from=actions-inbox&utm_source=github&utm_medium=readme&utm_campaign=actions_inbox).
+Under Agents create a dedicated test key with no matching rules. Run this
+block in Bash. Paste the key only at the hidden prompt. The subshell keeps
+the new variable out of your parent shell.
+
+```bash
+(
+  read -rsp 'Test key: ' VARIANTGATE_KEY || exit 2
+  echo
+  export VARIANTGATE_KEY
+  node local.mjs --inbox
+)
+```
+
+Match the trial label on your phone. Deny within two minutes and check for
+“Greeting skipped” and exit 1. Run the block again. Approve the new request
+unchanged to print “Hello from VariantGate!” and exit 0. Check the inbox
+if the greeting is skipped, since a connection error also stops the step.
+Revoke the key afterwards.
+
+Each submission uses one request. [The local script](local.mjs) calls the
+action with a fixed greeting and no repository context. Use the
+[manual workflow](https://github.com/Clensh/variantgate-agent/tree/main/examples/github-actions)
+to check GitHub permissions and secrets separately.
+
 ## Try a refusal locally
 
 With Node 24, run `node --test trial.test.mjs` from this checkout. The
