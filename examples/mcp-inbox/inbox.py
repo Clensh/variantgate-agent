@@ -51,8 +51,8 @@ def discover():
     print("No approval requested. Run again with --inbox to try one approval.")
 
 
-def prompt():
-    print(f"Open {LOGIN}", flush=True)
+def prompt(login=LOGIN):
+    print(f"Open {login}", flush=True)
     print("Under Agents, create a key scoped to demo.greet. Keep the inbox open.", flush=True)
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
@@ -65,19 +65,21 @@ def prompt():
     return key
 
 
-def tool(key, name, **arguments):
-    result = rpc("tools/call", {"name": name, "arguments": arguments}, key)
+def tool(key, name, *, transport=None, **arguments):
+    send = transport or rpc
+    result = send("tools/call", {"name": name, "arguments": arguments}, key)
     if result.get("isError") is not False:
         raise RefusedError(f"{name} failed. Check the key and its demo.greet scope.")
     return result["structuredContent"]
 
 
-def greet(key):
+def greet(key, *, agent="mcp-demo", call=None):
+    call = call or tool
     print("Check your inbox for demo.greet. The request expires in two minutes.", flush=True)
-    view = tool(
+    view = call(
         key,
         "request_approval",
-        agent="mcp-demo",
+        agent=agent,
         action=ACTION,
         summary=SUMMARY,
         ttl_seconds=120,
@@ -87,7 +89,7 @@ def greet(key):
     for _ in range(3):
         if view.get("status") != "pending" or view.get("paused") is not False:
             break
-        view = tool(key, "check_approval", request_id=request_id, wait_seconds=30)
+        view = call(key, "check_approval", request_id=request_id, wait_seconds=30)
         if view.get("id") != request_id:
             raise RefusedError("Wrong request returned.")
     if not (
@@ -103,7 +105,7 @@ def greet(key):
         return 1
     print("Hello from MCP!", flush=True)
     try:
-        receipt = tool(key, "report_outcome", request_id=request_id, outcome="succeeded")
+        receipt = call(key, "report_outcome", request_id=request_id, outcome="succeeded")
         if receipt["id"] != request_id or receipt["outcome"] != "succeeded":
             raise RefusedError("Unexpected outcome.")
     except ERRORS:

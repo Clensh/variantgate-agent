@@ -12,7 +12,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
-**Claude Desktop** · [Download the desktop extension](https://github.com/Clensh/variantgate-desktop#install) and ask for approval in chat without editing JSON. Adds four tools. Other tools still run independently.
+**Claude Desktop** · [Download the desktop extension](https://github.com/Clensh/variantgate-desktop#install) and ask for approval in chat without editing JSON. [Check the download offline](examples/mcp-inbox#test-the-desktop-download) or try a terminal approval without a model. Other tools still run independently.
 
 **Git pre-push** · [Try a denial and an approval](examples/git-hook) with two temporary local remotes. Check which commit Git received, then use the hook with Git or Husky to review a GitHub branch update from your phone.
 
