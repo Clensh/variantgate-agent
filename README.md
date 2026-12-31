@@ -153,13 +153,13 @@ Before anyone decides, VariantGate checks the request. It flags a summary that d
 
 ## Per-agent details
 
-**Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, OpenCode, Kilo Code, Factory Droid and Amp): if you already installed the standalone CLI, its setup command writes a hook into the agent’s settings. This separate setup can use npx at runtime. Skip it when using a plugin. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid`, `amp`, `crush` or `pi`.
+**Any supported coding agent, through its settings file instead of a plugin** (the only way for Cursor, Cline, Kilo Code, Factory Droid and Amp): if you already installed the standalone CLI, its setup command writes a hook into the agent’s settings. This separate setup can use npx at runtime. Skip it when using a plugin. Name the agent: `claude-code`, `codex`, `gemini`, `cursor`, `copilot`, `cline`, `opencode`, `qwen-code`, `kilo`, `droid`, `amp`, `crush` or `pi`.
 
 ```sh
 variantgate setup claude-code
 ```
 
-**OpenCode:** [Replay five tool calls locally](examples/opencode-hook) to see which calls the plugin stops, which it leaves to OpenCode, and what happens to an approved order if a later plugin tries to edit it. Requires only Node.js.
+**OpenCode:** [Install the file plugin with its bundled runner](https://github.com/Clensh/variantgate-opencode). Run `node check.mjs` in the clone to check a refusal offline and print the local configuration. [Replay five tool calls locally](examples/opencode-hook) to see which calls the plugin stops, which it leaves to OpenCode, and what happens to an approved order if a later plugin tries to edit it. Requires only Node.js.
 
 **Gemini CLI extension:** [Test a blocked command locally](examples/gemini-hook) without either account. Both test runs exit successfully, but only one creates a file. The full extension asks for an agent key from the Agents page while it installs and keeps it in your system keychain.
 
