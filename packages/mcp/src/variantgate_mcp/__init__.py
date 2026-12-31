@@ -30,7 +30,7 @@ def _error(identifier: object, code: int, message: str) -> Message:
 def _post(request: Message, key: str) -> Message:
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "variantgate-mcp/0.1.0",
+        "User-Agent": "variantgate-mcp/0.2.0",
     }
     if key:
         headers["Authorization"] = f"Bearer {key}"
@@ -115,8 +115,15 @@ def serve(source: BinaryIO, output: BinaryIO, key: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="List public tools without a key")
-    if parser.parse_args().check:
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--inbox", action="store_true", help="Try one real greeting approval")
+    modes.add_argument("--check", action="store_true", help="List public tools without a key")
+    args = parser.parse_args()
+    if args.inbox:
+        from .trial import run
+
+        return run(forward)
+    if args.check:
         result = forward(b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}', "", discovery=True)
         tools = (result or {}).get("result", {}).get("tools")
         if (
@@ -130,6 +137,7 @@ def main() -> int:
         ):
             print(*sorted(TOOLS), sep="\n")
             print("Public tools available. No key tested and no approval requested.")
+            print("To try a decision, replace --check with --inbox in your terminal command.")
             return 0
         print("Could not verify the four public tools.", file=sys.stderr)
         return 1
