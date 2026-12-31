@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "variantgate-claude-agent-sdk"
+version = "0.1.0"
+description = "Ask for human approval before an in-process Claude Agent SDK tool runs."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["claude-agent-sdk>=0.2.205,<0.3", "variantgate>=0.10,<0.11"]
+keywords = ["claude-agent-sdk", "function-tool", "human in the loop", "approvals"]
+
+[project.scripts]
+variantgate-claude-agent-sdk = "variantgate_claude_agent_sdk.demo:main"
+
+[project.urls]
+Homepage = "https://variantgate.com"
+Documentation = "https://variantgate.com/docs/integrations/claude-agent-sdk"
+Source = "https://github.com/Clensh/variantgate-agent/tree/main/packages/claude-agent-sdk"
+Issues = "https://github.com/Clensh/variantgate-agent/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "pytest-timeout>=2.3", "ruff>=0.11"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+timeout = 15

@@ -24,7 +24,9 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **Homebrew** · [Install the CLI](https://github.com/Clensh/homebrew-variantgate#install) with `brew install clensh/variantgate/variantgate`. Run `variantgate login`, then `variantgate demo` to approve a greeting. No clone required.
 
-**Claude Agent SDK for Python** · [Lower a €49 refund to €20](examples/claude-agent-sdk) and check what the MCP tool receives. Try three decisions offline, then answer one from your phone. No model key or payment provider needed.
+**Claude Agent SDK for Python** · [Require approval inside an SDK tool](packages/claude-agent-sdk) with `uvx variantgate-claude-agent-sdk@0.1.0`.
+
+**Editing arguments** · [Lower a €49 refund to €20](examples/claude-agent-sdk) and check what the MCP tool receives. Try three decisions offline, then answer one from your phone. No model key or payment provider needed.
 
 **n8n** · [Import a sample invoice workflow](examples/n8n). Deny the first preview, approve the second and see which branch runs. No email or payment is sent.
 
