@@ -1,44 +1,98 @@
 import { fileURLToPath } from "node:url";
-import { simulate, withoutKey } from "../hook-replay.mjs";
+import { invoke, simulate, withoutKey } from "../hook-replay.mjs";
 
 const runner = fileURLToPath(
   new URL("../../hooks/variantgate.mjs", import.meta.url)
 );
-const command = "git push origin main";
-const shell = {
-  cwd: "/repo",
-  hook_event_name: "PreToolUse",
-  tool_input: { command },
-  tool_name: "Bash",
-};
-const qwen = { ...shell, tool_name: "run_shell_command" };
+function shellEvents(command) {
+  const shell = {
+    cwd: "/repo",
+    hook_event_name: "PreToolUse",
+    tool_input: { command },
+    tool_name: "Bash",
+  };
+  const qwen = { ...shell, tool_name: "run_shell_command" };
 
-export const clients = new Map([
-  ["claude-code", shell],
-  ["codex", shell],
-  ["gemini", { ...qwen, hook_event_name: "BeforeTool" }],
-  [
-    "cursor",
-    { command, cwd: "/repo", hook_event_name: "beforeShellExecution" },
-  ],
-  ["copilot", { toolArgs: { command }, toolName: "bash" }],
-  [
-    "cline",
-    {
-      hookName: "tool_call",
-      preToolUse: {
-        parameters: { commands: JSON.stringify([command]) },
-        toolName: "run_commands",
-      },
-      tool_call: {
-        id: "call_0",
-        input: { commands: [command] },
-        name: "run_commands",
-      },
+  const bash = { ...shell, tool_name: "bash" };
+  const opencode = {
+    opencode: {
+      args: { command },
+      directory: "/repo",
+      mcpServers: [],
+      tool: "bash",
     },
-  ],
-  ["qwen-code", qwen],
-]);
+  };
+  return new Map([
+    [
+      "amp",
+      {
+        amp: {
+          files: [],
+          input: { command, workdir: "/repo" },
+          shell: { command, dir: "/repo" },
+          tool: "shell_command",
+        },
+      },
+    ],
+    ["crush", bash],
+    ["droid", { ...shell, tool_name: "Execute" }],
+    ["goose", { ...shell, tool_name: "shell" }],
+    ["kilo", opencode],
+    ["opencode", opencode],
+    ["pi", bash],
+    ["claude-code", shell],
+    ["codex", shell],
+    ["gemini", { ...qwen, hook_event_name: "BeforeTool" }],
+    [
+      "cursor",
+      { command, cwd: "/repo", hook_event_name: "beforeShellExecution" },
+    ],
+    ["copilot", { toolArgs: { command }, toolName: "bash" }],
+    [
+      "cline",
+      {
+        hookName: "tool_call",
+        preToolUse: {
+          parameters: { commands: JSON.stringify([command]) },
+          toolName: "run_commands",
+        },
+        tool_call: {
+          id: "call_0",
+          input: { commands: [command] },
+          name: "run_commands",
+        },
+      },
+    ],
+    ["qwen-code", qwen],
+  ]);
+}
+
+export const clients = shellEvents("git push origin main");
+
+export async function inbox(kind) {
+  const event = shellEvents("echo variantgate-hook-comparison").get(kind);
+  if (!event) {
+    throw new Error("Unknown client");
+  }
+  const {
+    HOME,
+    XDG_CONFIG_HOME,
+    VARIANTGATE_API_URL,
+    VARIANTGATE_CONFIG_DIR,
+    VARIANTGATE_KEY,
+  } = process.env;
+  return await invoke(
+    { event, kind, runner },
+    {
+      HOME,
+      VARIANTGATE_API_URL,
+      VARIANTGATE_CONFIG_DIR,
+      VARIANTGATE_KEY,
+      XDG_CONFIG_HOME,
+    },
+    180_000
+  );
+}
 
 const approved = { allowed: true, paused: false, status: "approved" };
 const decisions = new Map([
@@ -51,6 +105,7 @@ const decisions = new Map([
       status: "denied",
     },
   ],
+  ["expired", { allowed: false, paused: false, status: "expired" }],
   ["paused", { ...approved, allowed: false, paused: true }],
   [
     "edited",

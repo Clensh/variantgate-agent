@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+[Compare 14 approval hooks offline](examples/compare-hook) with Node.js 20+. See what each hook returns when a request expires or a reviewer edits it. Then try a decision from your phone before installing an agent.
+
 **Node.js** · [Install the SDK and CLI from GitHub](https://github.com/Clensh/variantgate-node#install) with the npm 12 archive or, where Git dependencies are enabled, `npm install github:Clensh/variantgate-node#v0.33.0`. Run `npx variantgate login`, then `npx variantgate demo` to decide from your phone.
 
 **Claude Desktop** · [Download the desktop extension](https://github.com/Clensh/variantgate-desktop#install) and ask for approval in chat without editing JSON. [Check the download offline](examples/mcp-inbox#test-the-desktop-download) or try a terminal approval without a model. Other tools still run independently.
@@ -45,8 +47,6 @@ Why not just the agent's own permission prompt? That prompt only works while you
 [Check the live server with one Python file](examples/mcp-inbox). List the four tools without an account, then try a denial and an approval from your inbox. No model or package install required.
 
 **Cline CLI** · [Compare a direct read with a shell command](examples/cline-hook). Try six cases offline, then deny a simulated command in your real inbox.
-
-[Compare seven approval hooks offline](examples/compare-hook) with Node.js 20+. See why an approved push produces context in Codex and silence in Copilot CLI. No agent key required.
 
 **OpenAI Agents SDK for Python** · [Approve one of two shipping labels](packages/openai-agents) with `uvx variantgate-openai-agents@0.1.0`. Run the scripted agent offline or answer from your inbox.
 

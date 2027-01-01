@@ -11,10 +11,10 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-async function invoke({ runner, kind, event }, env) {
+export async function invoke({ runner, kind, event }, env, timeout = 5000) {
   const child = run(process.execPath, [runner, "hook", kind], {
     env,
-    timeout: 5000,
+    timeout,
   });
   child.child.stdin.end(JSON.stringify(event));
   try {
