@@ -4,13 +4,18 @@ const SHA = /^[a-f0-9]{40}$/u;
 
 export const usage = `Ask before testing a GitHub pull request. Never runs PR code or writes to GitHub.
 
-  gh variantgate preview OWNER/REPO NUMBER
+  gh variantgate trial
+  gh variantgate trial --inbox
+  gh variantgate preview [OWNER/REPO NUMBER]
   gh variantgate login
   gh variantgate ask OWNER/REPO NUMBER HEAD_SHA
   gh variantgate logout
 
-Preview reads GitHub only. Ask sends the PR URL and commit to VariantGate.
+Trial checks a fictional push offline. Add --inbox for a real demo request.
+Preview reads GitHub only, defaulting to the current branch. Ask sends the PR URL and commit to VariantGate.
 Only a successful ask applies to that exact commit. Never test a moving ref.`;
+
+export class ChangedHead extends Error {}
 
 export function plan([verb, repo, number, sha, ...extra], read) {
   if (
@@ -40,7 +45,7 @@ export function plan([verb, repo, number, sha, ...extra], read) {
     );
   }
   if (sha && sha !== headRefOid) {
-    throw new Error(
+    throw new ChangedHead(
       "The PR head changed. Preview the new commit before asking."
     );
   }
@@ -66,4 +71,16 @@ export function plan([verb, repo, number, sha, ...extra], read) {
       "120",
     ],
   };
+}
+
+const PULL_URL =
+  /^https:\/\/github\.com\/(?<repo>[^/]+\/[^/]+)\/pull\/(?<number>\d+)$/u;
+
+/** Use one snapshot for both the repository identity and the head. */
+export function current(pr) {
+  const match = typeof pr?.url === "string" && PULL_URL.exec(pr.url);
+  if (!match) {
+    throw new Error("Expected a GitHub.com pull request for this branch.");
+  }
+  return plan(["preview", match.groups.repo, match.groups.number], () => pr);
 }

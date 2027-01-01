@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { plan } from "./request.mjs";
+import { current, plan } from "./request.mjs";
 
 const changed = /head changed/u;
 const invalid = /Expected an open pull request/u;
@@ -70,3 +70,25 @@ for (const [reason, args] of [
     assert.throws(() => plan(args, () => assert.fail()), usage);
   });
 }
+
+test("current branch gives the same pinned preview as an explicit PR", () => {
+  assert.deepEqual(
+    current(pr),
+    plan(["preview", repo, "42"], () => pr)
+  );
+});
+
+for (const bad of [
+  "https://example.org/acme/service/pull/42",
+  `${url}/files`,
+  `${url}?x`,
+  "https://github.com/acme/../pull/42",
+]) {
+  test(`current branch refuses ${bad}`, () => {
+    assert.throws(() => current({ ...pr, url: bad }));
+  });
+}
+
+test("current branch refuses a merged pull request", () => {
+  assert.throws(() => current({ ...pr, state: "MERGED" }), invalid);
+});

@@ -20,7 +20,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **GitHub Actions** · [Decide from your phone without a runner](https://github.com/Clensh/variantgate-approval#try-a-phone-approval-without-github-minutes). Check that a denial stops a local greeting before adding a repository secret.
 
-**GitHub CLI** · [Preview a test request for one PR commit](https://github.com/Clensh/gh-variantgate) with `gh extension install Clensh/gh-variantgate`. A push between preview and submission stops the request. No checkout or workflow run.
+**GitHub CLI** · [Try a push between preview and approval](https://github.com/Clensh/gh-variantgate#try-it-without-a-pull-request) with `gh extension install Clensh/gh-variantgate` and `gh variantgate trial`. No open PR or runner needed. Then use `gh variantgate preview` on your PR branch.
 
 **Homebrew** · [Install the CLI](https://github.com/Clensh/homebrew-variantgate#install) with `brew install clensh/variantgate/variantgate`. Run `variantgate login`, then `variantgate demo` to approve a greeting. No clone required.
 
