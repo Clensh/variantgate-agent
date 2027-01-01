@@ -2,6 +2,12 @@
 
 A Hermes plugin that asks a person before Hermes runs a terminal command or code. The question goes to the VariantGate inbox, a phone notification, Slack, Teams, Telegram or email; the call runs only after an explicit yes. Rules a workspace owner writes answer the routine calls, and every decision is recorded with who made it.
 
+## Check a decision before installing
+
+[Run the sample tool](../../examples/hermes-hook#try-a-real-decision-without-installing-hermes)
+with Python and a free inbox. Deny a print, then approve a fresh one after
+the hook stops waiting. No Hermes installation or model key needed.
+
 ## Install
 
 Run one line at a time in an interactive terminal. Review the Hermes community catalog entry and accept the Python dependency to enable the plugin.

@@ -219,7 +219,7 @@ codex plugin add variantgate@variantgate
 
 Then start Codex and trust the hook under `/hooks`: Codex runs no plugin hook until you do. Before Codex runs a shell command, the hook asks and waits up to two minutes for a person or a rule. A no, no answer, a missing key or an unreachable approvals service blocks the command, and Codex is told why. The hook runs the `variantgate` command bundled into the plugin (`integrations/codex/hooks/variantgate.mjs`) with `node`, so nothing is downloaded when it runs, and the plugin tells Codex to block the command if the hook cannot start at all, for example with no Node.js on the PATH. On Windows it starts the same command through npx, pinned to one version. Details: [Codex guide](https://variantgate.com/docs/integrations/codex).
 
-**Hermes Agent plugin:** [try eight offline checks](examples/hermes-hook) with `python3 -IS examples/hermes-hook/replay.py` (Python 3.9+). See why retrying a pending command in another session needs a new approval. No dependencies or key needed.
+**Hermes Agent plugin:** [deny a print and try a late approval](examples/hermes-hook#try-a-real-decision-without-installing-hermes) with a real inbox before installing Hermes. Or [try eight offline checks](examples/hermes-hook) with `python3 -IS examples/hermes-hook/replay.py` (Python 3.9+). See why retrying a pending command in another session needs a new approval. The offline checks need no dependencies or key.
 
 Run one line at a time in an interactive terminal. Review the Hermes community catalog entry and accept the Python dependency to enable the plugin.
 
