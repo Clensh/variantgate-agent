@@ -12,6 +12,8 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
+**Moving from HumanLayer** · [Find Python approval decorators locally](examples/humanlayer). Check a sample draft against a denial, an edit and an approval before changing your agent. No mail is sent.
+
 [Compare 14 approval hooks offline](examples/compare-hook) with Node.js 20+. See what each hook returns when a request expires or a reviewer edits it. Then try a decision from your phone before installing an agent.
 
 **Node.js** · [Install the SDK and CLI from GitHub](https://github.com/Clensh/variantgate-node#install) with the npm 12 archive or, where Git dependencies are enabled, `npm install github:Clensh/variantgate-node#v0.33.0`. Run `npx variantgate login`, then `npx variantgate demo` to decide from your phone.
