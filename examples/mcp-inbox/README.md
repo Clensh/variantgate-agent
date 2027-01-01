@@ -4,14 +4,19 @@ Does a successful tool listing mean an agent can ask for approval? Check both st
 
 ## Test the desktop download
 
-Already have [variantgate.mcpb v0.1.0](https://github.com/Clensh/variantgate-desktop/releases/tag/v0.1.0)?
-You can check the unsigned file before opening Claude Desktop. Use Python 3.10+
-and Node.js 20+ on your PATH. Save [desktop.py](desktop.py) and [inbox.py](inbox.py)
-in a clean folder with the download. Review both scripts, then run this there.
+[Download desktop-check.pyz](https://github.com/Clensh/variantgate-desktop/releases/download/v0.1.0/desktop-check.pyz)
+to try the actual v0.1.0 extension without installing it. This unsigned Python
+archive includes the original `variantgate.mcpb`. Use Python 3.10+ and Node.js
+20+ on your PATH. Compare the archive's SHA-256 with the
+[release notes](https://github.com/Clensh/variantgate-desktop/releases/tag/v0.1.0)
+before running it. The internal check covers the extension only.
 
 ```sh
-python3 -EsS desktop.py variantgate.mcpb
+python3 -IS desktop-check.pyz
 ```
+
+Already downloaded `variantgate.mcpb` separately? Append its path to the
+command to test that copy instead. A mismatch stops the check.
 
 The script checks the exact file against the SHA-256 pinned in the script
 and [published in the MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.variantgate%2Fapprovals/versions/2026.12.31).
@@ -23,7 +28,7 @@ checks the file and local startup, leaving your Desktop settings untouched.
 To use the downloaded bridge for one real decision, run
 
 ```sh
-python3 -EsS desktop.py variantgate.mcpb --inbox
+python3 -IS desktop-check.pyz --inbox
 ```
 
 Open the printed link. In a workspace without automatic rules, create a
@@ -32,12 +37,28 @@ the hidden terminal prompt. The script passes it to each Node process in
 its environment. The bridge sends the key and tool arguments to
 `https://api.variantgate.com/mcp` over HTTPS. No model or chat is involved.
 
-Deny the request from `desktop-trial`. Expect **Greeting skipped** and exit 1.
+Deny the request from `desktop-check`. Expect **Greeting skipped** and exit 1.
 Run again and approve within two minutes to see one greeting and its outcome.
 If the connection drops, check the inbox before retrying. Revoke the test key.
 This uses a fresh process for each call to the stateless bridge. To check the
 actual chat client, [install the extension](https://github.com/Clensh/variantgate-desktop#install)
 and repeat its denial exercise with a separate key.
+
+### Rebuild the checker
+
+Download the original [bundle](https://github.com/Clensh/variantgate-desktop/releases/download/v0.1.0/variantgate.mcpb).
+From this directory in a clean checkout, run the following with a new output
+filename. Compare the resulting bytes with the published checker.
+
+```sh
+python3 -EsS build_check.py variantgate.mcpb rebuilt.pyz
+python3 -IS -m zipfile -l rebuilt.pyz
+```
+
+The archive contains [the entry point](standalone.py), [the bridge check](desktop.py),
+[the approval logic](inbox.py) and the original bundle. To run directly from
+source, use `python3 -EsS desktop.py variantgate.mcpb`. The source version
+labels real requests `desktop-trial` and also accepts `--inbox`.
 
 ## Check the live server
 

@@ -23,12 +23,16 @@ LOGIN = (
 )
 
 
-def unpack(bundle, directory):
+def verified_bytes(bundle):
     with bundle.open("rb") as stream:
         data = stream.read(1_048_577)
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise inbox.RefusedError("Expected the original v0.1.0 bundle. Nothing launched.")
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+    return data
+
+
+def unpack(bundle, directory):
+    with zipfile.ZipFile(io.BytesIO(verified_bytes(bundle))) as archive:
         for name in ("main.mjs", "bridge.mjs"):
             (directory / name).write_bytes(archive.read("server/" + name))
 
@@ -66,7 +70,7 @@ def send(exchange_call, method, params, key):
     return reply["result"]
 
 
-def trial(bundle, live):
+def trial(bundle, live, *, agent="desktop-trial", login=LOGIN):
     with tempfile.TemporaryDirectory() as folder:
         directory = Path(folder)
         unpack(bundle, directory)
@@ -82,7 +86,7 @@ def trial(bundle, live):
             print("Add --inbox to try one real decision.")
             return 0
         call = partial(inbox.tool, transport=partial(send, bridge))
-        return inbox.greet(inbox.prompt(LOGIN), agent="desktop-trial", call=call)
+        return inbox.greet(inbox.prompt(login), agent=agent, call=call)
 
 
 def main():
