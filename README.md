@@ -38,7 +38,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 **Agno** · [Review a paused tool call](packages/agno) with `uvx variantgate-agno@0.1.0`. Resume a scripted agent after an inbox refusal and check the archive. No model needed.
 
-**FastMCP servers** · [Require approval before a tool runs](packages/fastmcp). Try a ticket closure in memory with `uvx variantgate-fastmcp@0.1.0`. No model needed.
+**FastMCP servers** · [Require approval before a tool runs](packages/fastmcp). [Run a ticket server in your editor](examples/fastmcp-ticket) and read back the ticket after a denial. One Python file, no model needed for the terminal check.
 
 **MCP over stdio** · [Connect a local client](packages/mcp) with Python. List tools without an account with `uvx variantgate-mcp@0.2.0 --check`. Swap `--check` for `--inbox` to deny, approve or withdraw a greeting before configuring a chat app.
 
