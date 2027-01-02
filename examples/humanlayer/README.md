@@ -2,6 +2,34 @@
 
 Have a Python agent using `@hl.require_approval()`? Find the places to review, then see what a refusal does to a real decorated function before touching your agent. The example saves a draft in a list. It has no mail transport.
 
+## Try it with one download
+
+[Download migration.pyz](https://github.com/Clensh/variantgate-agent/releases/download/python-migration-1/migration.pyz) and check its SHA-256 against the [release notes](https://github.com/Clensh/variantgate-agent/releases/tag/python-migration-1). The archive includes the Python SDK and runs with Python 3.9 or later. No pip, uv, model or account needed for local review.
+
+```sh
+python3 -IS migration.pyz
+```
+
+The sample lists a decorator and an open question, then runs the real decorator with five scripted API replies. Only the last one should save a draft in memory.
+
+```text
+denied | blocked
+expired | blocked
+paused | blocked
+edited | changed
+approved | saved
+```
+
+To review your own code, pass trusted UTF-8 Python files in order, for example `python3 -IS migration.pyz agent.py tools.py`. Each must be at most 1 MiB. Match file numbers to argument order. The tool parses locally and prints function names and line numbers. It never imports the files. A read or syntax error exits 2. A zero exit means the simulation passed, even if the name search found nothing.
+
+For a real decision, [open a guest inbox](https://variantgate.com/login?from=decorator-trial&start=guest&utm_source=github&utm_medium=readme&utm_campaign=decorator_bundle) and create a key under **Agents** limited to `demo.email.draft`. Run the following separately. This mode refuses file arguments and submits only the fixed example. See [the decision steps](#decide-from-your-phone) below.
+
+```sh
+python3 -IS migration.pyz --inbox
+```
+
+To reproduce the release, check out the public repository at `python-migration-1` with LF line endings and run `python3 -IS examples/humanlayer/build_trial.py migration.pyz` from its root. The builder refuses to overwrite an existing file.
+
 ## Find the calls locally
 
 From a clean checkout of this repository, run the sample with Python 3.9 or newer.

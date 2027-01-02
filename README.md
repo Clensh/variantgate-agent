@@ -12,7 +12,7 @@ Why not just the agent's own permission prompt? That prompt only works while you
 
 ## Install
 
-**Moving from HumanLayer** · [Find Python approval decorators locally](examples/humanlayer). Check a sample draft against a denial, an edit and an approval before changing your agent. No mail is sent.
+**Moving from HumanLayer** · [Download the Python migration trial](examples/humanlayer#try-it-with-one-download). Find approval decorators in local files and check five sample decisions offline. Run `python3 -IS migration.pyz --inbox` to decide on a fixed draft from your phone. No mail is sent.
 
 [Inspect 84 hook responses](examples/compare-hook/responses) without installing anything. See why Cline can exit successfully and still cancel a push. [Replay the comparison or decide from your phone](examples/compare-hook) with Node.js 20+.
 

@@ -36,11 +36,12 @@ def prepare(client, outbox):
     return save_draft
 
 
-def connect():
+def connect(*, bundled):
     print("Create a key under Agents and keep your inbox open.")
+    campaign = "decorator_bundle" if bundled else "decorator_trial"
     print(
         "https://variantgate.com/login?from=decorator-trial&utm_source=github"
-        "&utm_medium=cli&utm_campaign=decorator_trial"
+        f"&utm_medium=cli&utm_campaign={campaign}"
     )
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
@@ -54,9 +55,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--inbox", required=True, action="store_true", help="request a decision")
     parser.parse_args()
+    return review(bundled=False)
+
+
+def review(*, bundled):
     outbox = []
     try:
-        save = prepare(connect(), outbox)
+        save = prepare(connect(bundled=bundled), outbox)
         print("Review demo.email.draft within two minutes.")
         print(save("reader@example.invalid", "Delivery", "Order 42 is ready."))
     except ChangedApprovalError:
