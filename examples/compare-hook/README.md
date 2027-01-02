@@ -1,5 +1,7 @@
 # What does an approval hook actually print?
 
+[Browse the recorded inputs and outputs for all 14 agents](https://github.com/Clensh/variantgate-agent/tree/main/examples/compare-hook/responses). No installation needed.
+
 A reviewer changes “push to main” to “push only to staging”. What does your agent see? Compare 14 shell events using the same bundled VariantGate runner. You need Git and Node.js 20+. The comparison runs offline without a model, account or agent installation.
 
 ```sh
